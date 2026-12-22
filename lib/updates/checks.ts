@@ -244,7 +244,7 @@ export function fold(inbox: Inbox, kb: KnowledgeBase, outcomes: Outcome[], today
       ? [...signals.filter(s => s.check !== id || (looked && !looked.has(s.id))), ...fresh.map(s => (id === 'dates' ? s : { ...s, date: have.get(s.id) ?? s.date }))]
       : [...signals, ...fresh.filter(s => !have.has(s.id))];
   }
-  return tidy({ runs: CHECKS.flatMap(c => runs.get(c.id) ?? []), cursors, signals }, kb, today);
+  return tidy({ ...inbox, runs: [...runs.values()], cursors, signals }, kb, today);
 }
 
 /** A notice leaves the inbox once its page is cited in the data, or after six months. A dead page leaves with its source. */

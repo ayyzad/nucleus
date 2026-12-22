@@ -49,7 +49,7 @@ export function AskView({ names, examples }: { names: Record<string, string>; ex
 
   const working = !!id && (!s || s.status === 'working') && !error, over = s && ['budget', 'failed'].includes(s.status);
   return (
-    <Gate state={gate} what="Ask">
+    <Gate state={gate} what="Ask" only={['A password', 'A place to save', 'A Claude API key', 'The analyst']}>
       <div className="ask">
         {s?.turns.map((t, i) => <TurnView key={i} t={t} i={i} s={s} names={names} live={working && i === s.turns.length - 1} onSaved={() => poke(n => n + 1)} />)}
         {id && !s && !error && <div className="cells"><div className="cell muted small" aria-live="polite">Starting…</div></div>}

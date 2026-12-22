@@ -39,6 +39,7 @@ ul, ol { list-style: none; }
 h1 { font-size: var(--t-2xl); font-weight: 600; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; }
 h2 { font-size: var(--t-lg); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
 h3 { font-size: var(--t-md); font-weight: 600; line-height: 1.3; }
+.sub { margin: 22px 0 10px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .muted { color: var(--muted); } .faint { color: var(--faint); } .small { font-size: var(--t-sm); } .xs { font-size: var(--t-xs); }

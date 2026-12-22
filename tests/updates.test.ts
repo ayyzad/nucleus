@@ -19,7 +19,7 @@ import { asFile, fileStore, StaleError } from '@/lib/updates/store';
 import type { Changeset, Inbox } from '@/lib/updates/types';
 import { config, ind as filled, sample } from './data';
 
-const NOW = '2027-01-05T12:00:00.000Z', EMPTY: Inbox = { runs: [], cursors: {}, signals: [] };
+const NOW = '2027-01-05T12:00:00.000Z', EMPTY: Inbox = { runs: [], cursors: {}, signals: [], pages: [], held: [] };
 const ind: Industry = { ...filled, inbox: EMPTY }, snap = { ...sample(), inbox: EMPTY };
 const src = (ref = 's1', url = 'https://example.com/new') => ({ ref, url, title: 'Page', publisher: 'Example', published_date: '2027-01-04', source_type: 'press_release', quote: 'words that are on the page' });
 const change = (x: object): Changeset => parseChangeset({ title: 'A test change', note: '', sources: [src()], ...x });

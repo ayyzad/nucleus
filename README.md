@@ -26,6 +26,7 @@ Open http://localhost:3000. You see the sample until you add data of your own.
 | `npm run typecheck` | TypeScript. |
 | `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`. |
 | `npm run check` | Runs the daily checks that are due. `-- --force` runs all, `-- filings dates` runs some. |
+| `npm run research` | Finds news, takes facts from it, checks them and adds them. `-- --dry` saves nothing, `-- --search` only shows what it finds. |
 | `npm run apply -- change.json` | Checks a change file and saves it. `--dry-run` only checks. |
 | `npm run agent` | Creates or updates the Ask analyst in your Claude account. The set-up page does this too. |
 | `npm run new-industry` | Creates another industry. See below. |
@@ -44,7 +45,7 @@ Open http://localhost:3000. You see the sample until you add data of your own.
 | Events | What is due, what happened, what has passed without a recorded outcome |
 | Watchlist | Your stars and notes, saved in your browser only |
 | Ask | Questions to an analyst that knows this data and searches the web. You approve what it saves |
-| Updates | What the daily checks noticed, and the log of every change with its sources |
+| Updates | What the automatic research found and what waits for your decision, what the daily checks noticed, and the log of every change with its sources |
 | All entities, Links, Metrics, Sources | The reference tables, with filters and CSV export |
 | People, Open questions, Data model | Who works where and did which deal, what the sources do not settle, and the schemas |
 | Set-up and backup | What is still missing, loading data, downloading a backup |
@@ -65,7 +66,8 @@ And one about people: a person counts as acting for a firm when they work there 
 | Schemas, database tables, the code | Companies, people, deals, links, figures, dates |
 | The steps, topics and wording of the nuclear pages | Every source and quote |
 | The made-up sample | Saved answers and the log of changes |
-| | Your picks: which names are in the TRISO view, what the checks watch for, example questions |
+| The topics the automatic research searches for | The pages it has read and what waits for you |
+| | Your picks: which names are in the TRISO view, what the checks watch for, searches of your own, example questions |
 
 ```
 schemas/
@@ -78,6 +80,7 @@ sample/nuclear.json                          the made-up data
 industries/nuclear/                          steps, topics, wording, link colours, the TRISO page
 lib/                                         everything derived from the data
   updates/                                   checks, the Ask analyst, and the one path that writes data
+  research/                                  finding pages, reading them, and the rules for what may be saved
 components/graph/                            React Flow layouts, nodes and explorer
 data/                                        your own files, if you keep any. Git ignores this folder
 ```
@@ -101,7 +104,9 @@ They never mix. As soon as you have data of your own, the sample is gone.
    | `APP_PASSWORD` | Signing in. At least 12 characters |
    | `CRON_SECRET` | The daily checks. 16 or more random letters and digits |
    | `SEC_CONTACT` | The email address the SEC asks automated visitors for |
-   | `ANTHROPIC_API_KEY` | The Ask page. From [platform.claude.com](https://platform.claude.com) |
+   | `ANTHROPIC_API_KEY` | The Ask page and the automatic research. From [platform.claude.com](https://platform.claude.com) |
+   | `EXA_API_KEY` | The automatic research. From [dashboard.exa.ai](https://dashboard.exa.ai) |
+   | `FIRECRAWL_API_KEY` | The same. From [firecrawl.dev](https://www.firecrawl.dev). One of the two is enough, both is better |
 
 4. **Deploy again**, so the settings take effect.
 5. **Open `/setup`** on the site and sign in. Load your data file there, and create the analyst. The page lists anything still missing.
@@ -126,7 +131,7 @@ Any host that runs Next.js and any Postgres will do. Without Vercel, have a sche
 
 ## Keep it current
 
-Three things can change the data, and all of them go through the same steps in `lib/updates`: build a change, open each cited page and look for the quoted words, test the result against the schemas and references, then save it in one step with a log entry. A change that fails any step is not saved.
+Four things can change the data, and all of them go through the same steps in `lib/updates`: build a change, open each cited page and look for the quoted words, test the result against the schemas and references, then save it in one step with a log entry. A change that fails any step is not saved.
 
 **1. Daily checks. No AI.** They compare the data with official registers, using fixed rules.
 
@@ -142,9 +147,36 @@ Three things can change the data, and all of them go through the same steps in `
 
 What they find appears on the Updates page as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
 
-**2. Ask.** Type a question. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
+**2. Automatic research.** Once a day, or with `npm run research`, it looks for news and adds what it can prove.
 
-**3. A file you write.** `npm run apply -- change.json`, in the format described in `lib/updates/proposal.ts`. To edit the data or the picks directly, export the file, change it and load it again:
+| Step | Who does it | What happens |
+| --- | --- | --- |
+| Find | Exa, or Firecrawl | Searches for each topic in `industries/nuclear/config.ts` and for a seventh of the companies, so each company gets a turn every week. New filings from the daily checks join in |
+| Choose | Claude | Picks the pages worth reading, one per story, and passes over the rest |
+| Read | The server, or Firecrawl | Opens the page directly. Firecrawl takes PDFs and sites that block programs |
+| Take facts | Claude | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact |
+| Check | Code | The words must be on the page and give each amount. Ids, units and dates must fit the data |
+| Check again | Claude, a second time | Judges each finished fact against the page, without knowing how it was arrived at |
+| Add or hold | Code | Adds what passed. Holds the rest on the Updates page for you, with the reason |
+
+It holds a fact when:
+
+- it corrects or removes something already on file
+- it looks like something on file under another name, or differs from it
+- it is the first page used from that site
+- the page itself is not sure
+
+A fact the second reading rejects is left out, and the page's row on the Updates page says why. A page it has read is remembered and not read again.
+
+- One run stops at about $2 of Claude. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
+- Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
+- `RESEARCH_SAVE=review` holds everything for you.
+- `npm run research -- --url https://…` reads one page you choose. `-- --about its_id` searches for one company, by its id in the data.
+- Your own searches and sites to skip go in your data, under `picks.research`.
+
+**3. Ask.** Type a question. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
+
+**4. A file you write.** `npm run apply -- change.json`, in the format described in `lib/updates/proposal.ts`. To edit the data or the picks directly, export the file, change it and load it again:
 
 ```bash
 npm run db -- export nuclear

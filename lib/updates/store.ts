@@ -6,6 +6,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Dataset, IndustryConfig } from '@/industries/types';
 import { pgStore } from './pg';
+import { inboxOf } from './types';
 
 export interface Snapshot extends Dataset { /** Changes with every save. */ version: string }
 export type Where = 'database' | 'files';
@@ -48,7 +49,7 @@ export function fileStore(root = process.cwd(), deployed = false): Store {
     async list() { const { dir, list } = await held(); return Promise.all(list.map(async industry => ({ industry, version: await version(dir, industry), sample: dir === 'sample' }))); },
     async read(ind) {
       const { dir } = await held(), v = await version(dir, ind.slug), { kb, log, inbox, picks } = await json(dir, ind.slug);
-      return { version: v, kb, log, inbox, picks };
+      return { version: v, kb, log, inbox: inboxOf(inbox), picks };
     },
     async write(ind, base, change) {
       const no = await store.blocked();
@@ -65,6 +66,16 @@ export function fileStore(root = process.cwd(), deployed = false): Store {
     async setSetting(key, value) { await mkdir(at('data', 'settings'), { recursive: true }); await writeFile(at('data', 'settings', `${key}.json`), `${JSON.stringify(value, null, 2)}\n`); },
   };
   return store;
+}
+
+/** Holds everything in memory and writes nowhere: for trying something out on real data. */
+export function memoryStore(first: Dataset): Store {
+  let v = 1, d = first;
+  const no = async () => { throw new Error('Not in a trial run.'); };
+  return {
+    where: 'files', blocked: async () => null, list: async () => [], read: async () => ({ ...d, version: String(v) }), create: no, setting: async () => null, setSetting: no,
+    async write(_, base, change) { if (base !== String(v)) throw new StaleError('The data changed while this was being saved.'); v++; d = { ...d, ...Object.fromEntries(Object.entries(change).filter(([, x]) => x)) } as Dataset; },
+  };
 }
 
 export const getStore = (env: NodeJS.ProcessEnv = process.env): Store => (env.DATABASE_URL ? pgStore(env.DATABASE_URL) : fileStore(process.cwd(), !!env.VERCEL));

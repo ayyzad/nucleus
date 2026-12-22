@@ -4,6 +4,7 @@ import { CHANGE_SCHEMA } from './proposal';
 
 export const KNOWLEDGE_PATH = '/mnt/session/uploads/knowledge.txt';
 export const PROPOSE = 'propose_changes';
+export const MODEL = 'claude-opus-5-6';
 
 const INSTRUCTIONS = `You are the research analyst behind an investor's private site about one industry's supply chain. The site is generated from a knowledge base in which every fact cites a source. A copy of it is at ${KNOWLEDGE_PATH}, one fact per line. The person reading you invests in this industry and will act on what you say.
 
@@ -30,7 +31,7 @@ Your answer
 export const agentConfig = {
   name: 'Nucleus analyst',
   description: 'Answers questions about an industry knowledge base and proposes sourced changes to it.',
-  model: { id: 'claude-opus-5-6', effort: 'high' },
+  model: { id: MODEL, effort: 'high' },
   system: INSTRUCTIONS,
   tools: [
     {

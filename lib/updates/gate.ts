@@ -3,6 +3,7 @@ import { join, type Dataset, type IndustryConfig } from '@/industries/types';
 import { configCheck, integrity } from '@/lib/check';
 import { datasetSchema, kbSchema } from '@/lib/schemas';
 import { ChangesetError } from './apply';
+import { inboxOf } from './types';
 
 export function problemsIn(ind: IndustryConfig, data: Dataset): string[] {
   const { kb } = data, check = kbSchema(ind);
@@ -22,7 +23,7 @@ export function problemsIn(ind: IndustryConfig, data: Dataset): string[] {
 export function parseDataset(raw: unknown, find: (slug: string) => IndustryConfig | undefined): { ind: IndustryConfig; data: Dataset; version?: string } {
   const check = datasetSchema();
   if (!check(raw)) throw new ChangesetError((check.errors ?? []).map(e => `file: ${e.instancePath || '/'} ${e.message}`));
-  const { industry, version, kb, log, inbox, picks } = raw as Dataset & { industry: string; version?: string }, ind = find(industry), data = { kb, log, inbox, picks };
+  const { industry, version, kb, log, inbox, picks } = raw as Dataset & { industry: string; version?: string }, ind = find(industry), data = { kb, log, inbox: inboxOf(inbox), picks };
   if (!ind) throw new ChangesetError([`file: there is no config for "${industry}" in /industries`]);
   const problems = problemsIn(ind, data);
   if (problems.length) throw new ChangesetError(problems);

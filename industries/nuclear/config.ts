@@ -72,6 +72,19 @@ export const nuclear: IndustryConfig = {
   focus: triso,
 
   topics: nuclearTopics,
+  research: {
+    queries: [
+      'TRISO fuel: new production line, supply contract, license or test result',
+      'HALEU supply: enrichment contract, delivery, allocation or new plant',
+      'uranium enrichment or conversion plant: funding, license or construction milestone',
+      'venture capital funding round for a nuclear reactor or nuclear fuel startup',
+      'nuclear reactor or fuel company IPO, SPAC merger, acquisition or share offering',
+      'advanced reactor or microreactor: criticality, construction permit, NRC approval or first power',
+      'data center or utility signs nuclear power agreement with a reactor developer',
+      'nuclear fuel or reactor company appoints chief executive, chief financial officer or board member',
+      'Department of Energy award or loan for nuclear fuel or advanced reactors',
+    ],
+  },
   laneTopic: {
     stage_1: 'mining', stage_2: 'conversion', stage_3: 'enrichment', stage_4: 'deconversion',
     stage_5: 'fabrication', stage_6: 'reactors', buyers: 'utilities',

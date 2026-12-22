@@ -60,7 +60,7 @@ export interface Changeset {
 }
 export const emptyChangeset = (title: string, note = ''): Changeset => ({ title, note, sources: [], entities: [], fields: [], links: [], link_edits: [], removals: [], metrics: [], dates: [], questions: [], answered: [] });
 
-export type Origin = 'research' | 'check' | 'ask';
+export type Origin = 'research' | 'check' | 'ask' | 'auto';
 /** One line of the log: what was applied, when, and from where. */
 export interface LogEntry {
   id: string;
@@ -90,7 +90,17 @@ export interface Signal {
   detail: string | null;
   url: string | null;
 }
-export interface CheckRun { check: string; at: string; ok: boolean; found: number; error: string | null }
-export interface Inbox { runs: CheckRun[]; cursors: Record<string, string>; signals: Signal[] }
+export interface CheckRun { check: string; at: string; ok: boolean; found: number; error: string | null; /** What the run did, in a sentence. */ note?: string }
+
+/** `waiting`: to be read. `reading`: a run has it now. `saved` and `held`: it had new facts. The rest had none, and say why in `note`. */
+export type PageState = 'waiting' | 'reading' | 'saved' | 'held' | 'nothing' | 'skipped' | 'unreadable' | 'failed';
+/** A page the automatic research found. All of them are remembered, so none is paid for twice. */
+export interface Page { id: string; url: string; title: string; found: string; at: string; state: PageState; note: string | null; /** 1 is read first. */ rank: number; tries: number; /** Other pages with the same story, in case this one cannot be read. */ also: string[] }
+/** Changes the automatic research made ready but did not save, and why a person should look first. */
+export interface HeldChange { id: string; at: string; page: string; change: Changeset; why: string[] }
+
+export interface Inbox { runs: CheckRun[]; cursors: Record<string, string>; signals: Signal[]; pages: Page[]; held: HeldChange[] }
+/** Files and databases from before the automatic research have neither list. */
+export const inboxOf = (x: Omit<Inbox, 'pages' | 'held'> & Partial<Inbox>): Inbox => ({ ...x, pages: x.pages ?? [], held: x.held ?? [] });
 
 export interface Applied { kb: KnowledgeBase; entry: LogEntry; notes: string[] }

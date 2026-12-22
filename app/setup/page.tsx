@@ -6,6 +6,7 @@ import { CreateAnalyst, LoadData } from '@/components/SetupActions';
 import { industries } from '@/industries';
 import { fmtDate } from '@/lib/format';
 import { analystOf } from '@/lib/updates/analyst';
+import { researchMissing } from '@/lib/research/run';
 import { claudeKey, passwordProblem, signedIn } from '@/lib/updates/api';
 import { dbDown } from '@/lib/updates/api-errors';
 import { readNeedsPassword } from '@/lib/updates/auth';
@@ -32,9 +33,10 @@ export default async function Setup() {
     ['Database', db && !error, !db ? <>Not connected. In Vercel, open your project’s Storage tab, add Neon and connect it to this project. That sets <code>DATABASE_URL</code>. Then deploy again.</> : error ?? (have.length ? 'Connected.' : 'Connected. Its tables are made on the first load.')],
     ['Data', have.length > 0 && !sample, error ? 'Not known until the database answers.' : sample ? 'You are looking at the sample. Your own data replaces it completely.' : have.length ? have.map(h => `${h.ind.sector}: ${h.meta.counts.entities} entities, as of ${fmtDate(h.meta.as_of)}`).join('. ') : 'None yet. Load it below.'],
     ['Password', !pw, pw ?? (readNeedsPassword() ? 'Set. Every page asks for it. Set PUBLIC_SITE to 1 to let everyone read the site; saving and asking still need the password.' : 'Set. Anyone can read the site. Saving and asking need the password.')],
-    ['Claude API key', key, key ? 'Set.' : <>Set <code>ANTHROPIC_API_KEY</code>. Only the Ask page uses it.</>],
+    ['Claude API key', key, key ? 'Set.' : <>Set <code>ANTHROPIC_API_KEY</code>. The Ask page and the automatic research use it.</>],
     ['Analyst', !!analyst && !analyst.outdated, !analyst ? 'Not created yet. It answers the questions on the Ask page.' : analyst.outdated ? 'Its instructions in the code have changed since it was created.' : `Ready, version ${analyst.agent_version}.`],
     ['Daily checks', (process.env.CRON_SECRET ?? '').length >= 16, (process.env.CRON_SECRET ?? '').length >= 16 ? 'Set. The host runs them once a day.' : <>Set <code>CRON_SECRET</code> to 16 or more random letters and digits, and the host runs them once a day.</>],
+    ['Automatic research', !researchMissing() && key, researchMissing() ?? (!key ? 'It has a search key, and still needs the Claude API key.' : `${[process.env.EXA_API_KEY && 'Exa', process.env.FIRECRAWL_API_KEY && 'Firecrawl'].filter(Boolean).join(' and ')} set. It runs with the daily checks and ${process.env.RESEARCH_SAVE === 'review' ? 'holds everything for you' : 'adds what passes every check'}.`)],
     ['Contact for the SEC', !!process.env.SEC_CONTACT, process.env.SEC_CONTACT ? 'Set.' : <>Set <code>SEC_CONTACT</code> to an email address. The SEC asks automated visitors for one and refuses those without.</>],
   ];
   const absent = industries.filter(i => !have.some(h => h.ind.slug === i.slug && !h.sample));

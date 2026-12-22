@@ -70,7 +70,7 @@ if (!/export const industries: IndustryConfig\[\] = \[\n/.test(index)) { console
 
 mkdirSync(at('industries', slug)); mkdirSync(at('data'), { recursive: true });
 writeFileSync(at('schemas', `${slug}.overlay.schema.json`), overlay);
-writeFileSync(at('data', `${slug}.json`), asFile(slug, { kb: kb as unknown as KnowledgeBase, log: { changes: [], analyses: [] }, inbox: { runs: [], cursors: {}, signals: [] }, picks: {} }));
+writeFileSync(at('data', `${slug}.json`), asFile(slug, { kb: kb as unknown as KnowledgeBase, log: { changes: [], analyses: [] }, inbox: { runs: [], cursors: {}, signals: [], pages: [], held: [] }, picks: {} }));
 writeFileSync(at('industries', slug, 'config.ts'), config);
 writeFileSync(at('industries/index.ts'), index
   .replace(/(import \{ nuclear \}.*\n)/, `$1import { ${id} } from './${slug}/config';\n`)

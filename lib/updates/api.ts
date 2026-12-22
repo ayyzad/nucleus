@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { getIndustry } from '@/industries';
+import { researchMissing } from '@/lib/research/run';
 import { analystOf } from './analyst';
 import { dbDown } from './api-errors';
 import { ChangesetError } from './apply';
@@ -26,6 +27,7 @@ export async function bodyOf(req: Request, most = 20_000): Promise<Record<string
 export const claudeKey = (env: NodeJS.ProcessEnv = process.env) => env.NODE_ENV === 'development' || !!env.ANTHROPIC_API_KEY || !!env.ANTHROPIC_AUTH_TOKEN;
 export const passwordProblem = (env: NodeJS.ProcessEnv = process.env) => (authMode(env) !== 'off' ? null : env.APP_PASSWORD ? 'APP_PASSWORD is too short. Use at least 12 characters.' : 'Set APP_PASSWORD, at least 12 characters.');
 
+const SEARCH_KEY = 'A search key';
 /** What still has to be set up before the site can be written to. Names settings, never their values. */
 export async function setup() {
   const store = getStore(), missing: { what: string; fix: string }[] = [], pw = passwordProblem(), no = await store.blocked();
@@ -33,6 +35,8 @@ export async function setup() {
   if (no) missing.push({ what: 'A place to save', fix: no });
   if (!claudeKey()) missing.push({ what: 'A Claude API key', fix: 'Set ANTHROPIC_API_KEY.' });
   if (!(await analystOf(store))) missing.push({ what: 'The analyst', fix: 'Create it on the set-up page.' });
+  const search = researchMissing();
+  if (search) missing.push({ what: SEARCH_KEY, fix: search });
   return missing;
 }
 

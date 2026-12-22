@@ -17,6 +17,8 @@ const TABLES: { name: string; part: keyof Dataset; rows: (d: Dataset) => [id: st
   { name: 'analyses', part: 'log', undo: true, newest: true, rows: d => d.log.analyses.map(x => [x.id, x]) },
   { name: 'signals', part: 'inbox', newest: true, rows: d => d.inbox.signals.map(x => [x.id, x]) },
   { name: 'check_runs', part: 'inbox', rows: d => d.inbox.runs.map(x => [x.check, x]) },
+  { name: 'pages', part: 'inbox', newest: true, rows: d => d.inbox.pages.map(x => [x.id, x]) },
+  { name: 'held_changes', part: 'inbox', newest: true, rows: d => d.inbox.held.map(x => [x.id, x]) },
 ];
 /** The parts of a dataset that are one value, not a list. They are columns of `datasets`. */
 const headOf = ({ kb }: Pick<Dataset, 'kb'>) => { const { sources: _s, entities: _e, relationships: _r, unverified_claims: _u, open_gaps: _g, ...head } = kb; return head; };
@@ -99,7 +101,8 @@ export function pgStore(url: string): PgStore {
   const store: PgStore = {
     where: 'database',
     blocked: async () => null,
-    async setup() { await pool.query(await readFile(join(process.cwd(), 'db', 'schema.sql'), 'utf8')); },
+    // one transaction, and one at a time: two servers starting together would otherwise trip over each other
+    async setup() { await pool.query(`select pg_advisory_xact_lock(7271); ${await readFile(join(process.cwd(), 'db', 'schema.sql'), 'utf8')}`); },
     async list() {
       try { return (await pool.query('select industry, version from datasets order by industry')).rows.map(r => ({ ...r, sample: false })); }
       catch (e) { if (noTables(e)) return []; throw e; }
@@ -107,13 +110,15 @@ export function pgStore(url: string): PgStore {
     // one statement, so everything in it is from the same moment
     async read(ind) {
       const lists = TABLES.map(t => `(select coalesce(json_agg(data order by pos${t.newest ? ' desc' : ''}, id), '[]') from ${t.name} where industry = d.industry) as ${t.name}`).join(', ');
-      const { rows: [r] } = await pool.query(`select version, head, picks, cursors, ${lists} from datasets d where industry = $1`, [ind.slug]);
+      const ask = () => pool.query(`select version, head, picks, cursors, ${lists} from datasets d where industry = $1`, [ind.slug]);
+      // a database from an earlier version of the code lacks the newer tables, so add them and ask again
+      const { rows: [r] } = await ask().catch(async e => { if (!noTables(e)) throw e; await store.setup(); return ask(); });
       if (!r) throw new Error(`The database has no data for ${ind.slug}.`);
       const { $schema, meta, ...rest } = r.head;
       return {
         version: r.version, picks: r.picks,
         kb: { $schema, meta, ...rest, sources: Object.fromEntries(r.sources.map((s: { id: string }) => [s.id, s])), entities: r.entities, relationships: r.relationships, unverified_claims: r.unverified_claims, open_gaps: r.open_gaps },
-        log: { changes: r.changes, analyses: r.analyses }, inbox: { runs: r.check_runs, cursors: r.cursors, signals: r.signals },
+        log: { changes: r.changes, analyses: r.analyses }, inbox: { runs: r.check_runs, cursors: r.cursors, signals: r.signals, pages: r.pages, held: r.held_changes },
       };
     },
     write: (ind, base, change, reason) => tx(async c => {

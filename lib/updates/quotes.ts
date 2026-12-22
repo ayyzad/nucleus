@@ -8,14 +8,19 @@ const LIMIT = 24_000_000;
 const squash = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...' };
 const char = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' ');
-const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => (e[0] === '#' ? char(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : NAMED[e.toLowerCase()] ?? m));
+export const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => (e[0] === '#' ? char(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : NAMED[e.toLowerCase()] ?? m));
+
+/** The passages of a quote, which "..." may join. Empty when there is too little to look for. */
+const passages = (quote: string) => quote.split(/\s*(?:\.{3}|…|\[[^\]]*\])\s*/).map(squash).filter(p => p.length >= 8);
+/** For text that has already been read. Ignores case, spacing and punctuation, nothing else. */
+export function quoteInText(text: string, quote: string): boolean { const all = squash(text), parts = passages(quote); return parts.length > 0 && parts.every(p => all.includes(p)); }
 
 export function quoteInPage(html: string, quote: string): QuoteCheck {
   const body = html.replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
   const text = squash(decode(body.replace(/<[^>]+>/g, ' ')));
   // some pages carry their text only inside a script block, as escaped JSON
   const all = squash(decode(html.replace(/\\u([0-9a-f]{4})/gi, (_, h: string) => char(parseInt(h, 16))).replace(/\\[nrt]/g, ' ').replace(/<[^>]+>/g, ' ')));
-  const parts = quote.split(/\s*(?:\.{3}|…|\[[^\]]*\])\s*/).map(squash).filter(p => p.length >= 8);
+  const parts = passages(quote);
   if (!parts.length) return 'missing';
   if (parts.every(p => text.includes(p) || all.includes(p))) return 'found';
   return text.length < 600 ? 'unread' : 'missing';

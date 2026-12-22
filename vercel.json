@@ -7,6 +7,7 @@
     { "path": "/api/cron/notices", "schedule": "15 10 * * *" },
     { "path": "/api/cron/awards", "schedule": "20 10 * * *" },
     { "path": "/api/cron/dates", "schedule": "25 10 * * *" },
-    { "path": "/api/cron/links", "schedule": "30 10 * * *" }
+    { "path": "/api/cron/links", "schedule": "30 10 * * *" },
+    { "path": "/api/cron/research", "schedule": "40 10 * * *" }
   ]
 }

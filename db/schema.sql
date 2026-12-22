@@ -91,6 +91,21 @@ create table if not exists check_runs (
   primary key (industry, id)
 );
 
+-- The automatic research: every page it found and what came of it, and the changes that wait for a person.
+create table if not exists pages (
+  industry text not null references datasets on delete cascade, id text not null, pos int not null, data json not null,
+  url   text generated always as (data->>'url') stored,
+  title text generated always as (data->>'title') stored,
+  state text generated always as (data->>'state') stored,
+  at    text generated always as (data->>'at') stored,
+  primary key (industry, id)
+);
+create table if not exists held_changes (
+  industry text not null references datasets on delete cascade, id text not null, pos int not null, data json not null,
+  at text generated always as (data->>'at') stored,
+  primary key (industry, id)
+);
+
 -- Each row as it was before a save touched it; `before` is empty for a row that save added. This is what undo reads.
 create table if not exists history (
   industry text not null references datasets on delete cascade,

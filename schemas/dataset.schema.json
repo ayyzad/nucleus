@@ -123,6 +123,109 @@
               }
             }
           }
+        },
+        "pages": {
+          "description": "Every page the automatic research found and what came of it, newest first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "url",
+              "title",
+              "found",
+              "at",
+              "state",
+              "note",
+              "rank",
+              "tries",
+              "also"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "state": {
+                "enum": [
+                  "waiting",
+                  "reading",
+                  "saved",
+                  "held",
+                  "nothing",
+                  "skipped",
+                  "unreadable",
+                  "failed"
+                ]
+              },
+              "also": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^https?://"
+                }
+              }
+            }
+          }
+        },
+        "held": {
+          "description": "Changes the automatic research made ready but left for a person to decide, newest first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "page",
+              "change",
+              "why"
+            ],
+            "properties": {
+              "change": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "note",
+                  "sources",
+                  "entities",
+                  "fields",
+                  "links",
+                  "link_edits",
+                  "removals",
+                  "metrics",
+                  "dates",
+                  "questions",
+                  "answered"
+                ],
+                "properties": {
+                  "sources": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "ref",
+                        "url",
+                        "title",
+                        "quote"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "pattern": "^https?://"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "why": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -378,6 +481,30 @@
             "type": "string"
           },
           "description": "Example questions on the Ask page."
+        },
+        "research": {
+          "description": "What the automatic research looks for besides the companies in the data.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "queries": {
+              "description": "Searches of your own.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 300
+              }
+            },
+            "skip": {
+              "description": "Sites never to read, such as example.com.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9.-]+$"
+              }
+            }
+          }
         }
       }
     }

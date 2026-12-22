@@ -1,23 +1,31 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Head, Section } from '@/components/blocks';
+import { Research, type ReadPage } from '@/components/Research';
 import { RunChecks, SignalList, type SignalRow } from '@/components/SignalList';
 import { Badge, Ent, Srcs } from '@/components/ui';
 import { ent } from '@/lib/ent';
 import { fmtDate, human, relHuman } from '@/lib/format';
 import { load, type PageProps } from '@/lib/page';
+import { RESEARCH } from '@/lib/research/run';
 import { CHECKS } from '@/lib/updates/checks';
 
 export const metadata: Metadata = { title: 'Updates' };
-const FROM = { research: 'Research', check: 'Scheduled check', ask: 'Ask page' };
+const FROM = { research: 'Research', check: 'Scheduled check', ask: 'Ask page', auto: 'Automatic research' };
 
 export default async function Updates({ params }: PageProps) {
   const { m, ind, base } = await load(params), { inbox, log } = ind;
   const name = new Map(CHECKS.map(c => [c.id, c.name])), runs = new Map(inbox.runs.map(r => [r.check, r]));
   const rows: SignalRow[] = inbox.signals.map(s => ({ ...s, ent: s.entity && m.nodeById.has(s.entity) ? ent(m, s.entity) : null, checkName: name.get(s.check) ?? s.check }));
+  const last = runs.get(RESEARCH) ?? null, open = JSON.stringify(inbox.held), read: ReadPage[] = inbox.pages.filter(p => p.state !== 'skipped' && p.state !== 'waiting').sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200).map(({ id, url, title, at, state, note }) => ({ id, url, title, at, state, note }));
+  // only the names the held changes mention
+  const names = Object.fromEntries([...m.E.map(e => [e.id, e.name]), ...m.R.map(r => [r.id, `${m.get(r.from_id).name} ${relHuman(r.type)} ${m.get(r.to_id).name}`]), ...m.kb.open_gaps.map(g => [g.id, g.topic])].filter(([id]) => open.includes(`"${id}"`)));
   return (
     <div className="page">
-      <Head title="Updates" side={<RunChecks checks={CHECKS.map(c => ({ id: c.id, name: c.name }))} />}>What official registers have published about the names here, and every change made to the data.</Head>
+      <Head title="Updates" side={<RunChecks checks={CHECKS.map(c => ({ id: c.id, name: c.name }))} />}>What the automatic research found, what official registers have published about the names here, and every change made to the data.</Head>
+      <Section title="Automatic research" note="Once a day it searches the web for news on the names and topics here, reads the pages worth reading and takes facts from them. A fact is added by itself only if its words are on the page, a second reading agrees, and it changes nothing already here.">
+        <Research held={inbox.held} pages={read} names={names} last={last} waiting={inbox.pages.filter(p => p.state === 'waiting').length} titles={Object.fromEntries(inbox.held.map(h => { const p = inbox.pages.find(x => x.id === h.page); return [h.page, { url: p?.url ?? h.change.sources[0]?.url ?? '', title: p?.title ?? h.change.title }]; }))} />
+      </Section>
       <Section title="Noticed by the checks" note="Leads, not facts. Nothing here is in the data yet. An item leaves the list when its page is cited in the data, or after six months.">
         <SignalList rows={rows} checks={CHECKS.map(c => ({ id: c.id, name: c.name }))} />
       </Section>

@@ -1,0 +1,200 @@
+/** Automatic research, from search results to saved facts. No network: search, pages and Claude are stand-ins. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { join } from '@/industries/types';
+import { Spend, type AskClaude, type Verdict } from '@/lib/research/claude';
+import { mentions, onFile } from '@/lib/research/context';
+import { factsOf, statesFigure } from '@/lib/research/facts';
+import { fromMarkdown, plainText } from '@/lib/research/page';
+import { faults, sort } from '@/lib/research/rules';
+import { decide, research, researchSettings, type Deps, type Options } from '@/lib/research/run';
+import { queries, type Found } from '@/lib/research/search';
+import { knownSite, skipped } from '@/lib/research/sites';
+import { parseChangeset } from '@/lib/updates/proposal';
+import { quoteInText } from '@/lib/updates/quotes';
+import { memoryStore } from '@/lib/updates/store';
+import { config, sample as made } from './data';
+
+/** The sample as if the research had never run. */
+const sample = () => { const d = made(); return { ...d, inbox: { ...d.inbox, pages: [], held: [] } }; };
+
+const TODAY = '2026-12-22', kb = sample().kb;
+const TEXT = 'Larchmoor Nuclear raised $120 million in a Series A round led by Willowdusk Ventures. The round closed on December 9, 2026. Zed Sample has joined Larchmoor Nuclear as chief financial officer. Elm One made fuel for the first unit.';
+const URL_ = 'https://example.com/news/larchmoor', said = (quote: string, ref = 's1') => ({ ref, url: URL_, title: 'Larchmoor raises', publisher: 'Example', published_date: '2026-12-09', source_type: 'press_release', quote });
+const ROUND = 'Larchmoor Nuclear raised $120 million in a Series A round led by Willowdusk Ventures. The round closed on December 9, 2026.', JOB = 'Zed Sample has joined Larchmoor Nuclear as chief financial officer.';
+const deal = (over: object = {}) => ({
+  title: 'Larchmoor raises a Series A', note: 'A new round and a new finance chief.', sources: [said(ROUND), said(JOB, 's2')],
+  entities: [{ id: 'larchmoor_series_a', name: 'Larchmoor Series A', entity_type: 'financing_round', roles: ['financing_transaction'], financing_details: { issuer_entity_id: 'larchmoor', instrument_type: 'equity_round', round_stage: 'series_a', amount_usd: 120_000_000, post_money_valuation_usd: null }, sources: ['s1'] },
+    { id: 'zed', name: 'Zed Sample', entity_type: 'person', roles: ['executive'], sources: ['s2'] }],
+  links: [{ from: 'larchmoor', type: 'RAISED_FINANCING', to: 'larchmoor_series_a', confidence: 'high', sources: ['s1'] }, { from: 'willowdusk', type: 'PARTICIPATES_IN_FINANCING', to: 'larchmoor_series_a', properties: { is_lead: true }, confidence: 'high', sources: ['s1'] },
+    { from: 'zed', type: 'WORKS_AT', to: 'larchmoor', properties: { role_title: 'Chief financial officer', is_current: true }, confidence: 'high', sources: ['s2'] }],
+  dates: [{ entity: 'larchmoor_series_a', event_key: 'round_closed', label: 'Round closed', event_type: 'financing', is_target: false, date_precision: 'day', start_date: '2026-12-09', end_date: '2026-12-09', sources: ['s1'] }],
+  ...over,
+});
+const parsed = (x: object) => { const c = parseChangeset(x); return { ...c, sources: c.sources.map(s => ({ ...s, check: quoteInText(TEXT, s.quote) ? 'found' as const : 'missing' as const })) }; };
+const all = (c: ReturnType<typeof parsed>, verdict: Verdict['verdict'] = 'stated'): Verdict[] => factsOf(kb, c).map((_, n) => ({ n, verdict, why: 'Because.' }));
+
+/** Claude's part: what it proposes for a page, and how the second reading judges it. */
+const claude = (o: { drafts?: (object | string)[]; judge?: (facts: string) => Verdict[]; stories?: object[]; seen?: string[] } = {}): AskClaude => {
+  let i = 0;
+  return async body => {
+    const text = (body.messages.at(-1)!.content as string), sys = JSON.stringify(body.system), json = (x: unknown) => ({ stop_reason: 'end_turn' as const, content: [{ type: 'text', text: JSON.stringify(x), citations: null }] as never });
+    o.seen?.push(typeof text === 'string' ? text : JSON.stringify(text));
+    if (sys.includes('last check')) return json({ verdicts: o.judge?.(text) ?? [...text.matchAll(/^(\d+)\. /gm)].map(m => ({ n: Number(m[1]), verdict: 'stated', why: 'It says so.' })) });
+    if (sys.includes('You choose')) return json({ stories: o.stories ?? [{ best: 0, others: [], what: 'A new round', value: 'high' }] });
+    const d = (o.drafts ?? [deal()])[i++];
+    return typeof d === 'string' ? { stop_reason: 'end_turn' as const, content: [{ type: 'text', text: d, citations: null }] as never } : { stop_reason: 'tool_use' as const, content: [{ type: 'tool_use', id: `t${i}`, name: 'propose_changes', input: d }] as never };
+  };
+};
+const RESULT: Found = { url: URL_, title: 'Larchmoor raises a Series A', date: TODAY, excerpt: 'Larchmoor Nuclear raised $120 million' };
+const deps = (ask: AskClaude, more: Partial<Deps> = {}): Deps => ({ ask, spend: new Spend(), search: async q => (q.key.startsWith('find:topic:') ? [RESULT] : []), open: async () => ({ text: TEXT, title: 'Larchmoor raises', date: '2026-12-09', via: 'direct' }), ...more });
+const go = async (d: Deps, o: Partial<Options> = {}, store = memoryStore(sample())) => { const r = await research(store, config, d, { cents: 1000, ...o }); return { r, store, data: await store.read(config) }; };
+
+test('research: a page becomes facts, a log entry and a remembered page', async () => {
+  const { r, data } = await go(deps(claude()));
+  assert.equal(r.pages.length, 1); assert.equal(r.pages[0].page.state, 'saved'); assert.equal(r.pages[0].saved.length, 6); assert.deepEqual(data.inbox.held, []);
+  assert.equal(data.kb.entities.find(e => e.id === 'larchmoor_series_a')!.financing_details!.amount_usd, 120_000_000);
+  assert.equal(data.log.changes[0].origin, 'auto'); assert.ok(data.log.changes[0].evidence.every(e => e.check === 'found'));
+  assert.equal(data.inbox.pages[0].state, 'saved'); assert.match(data.inbox.runs.find(x => x.check === 'research')!.note!, /6 facts added/);
+  assert.ok(Object.keys(data.inbox.cursors).some(k => k.startsWith('find:')));
+});
+test('research: a page is only ever read once', async () => {
+  let opened = 0; const d = () => deps(claude(), { open: async () => { opened++; return { text: TEXT, title: null, date: null, via: 'direct' }; } });
+  const { store } = await go(d()), again = await go(d(), {}, store);
+  assert.equal(opened, 1); assert.equal(again.r.pages.length, 0); assert.equal(again.r.found, 0);
+});
+test('research: two runs at once share the pages out', async () => {
+  const store = memoryStore(sample()), pages = [1, 2, 3, 4, 5].map(i => `https://example.com/p/${i}`), read: string[] = [];
+  const d = () => deps(claude({ drafts: Array(9).fill('Nothing new here.') }), { open: async u => { read.push(u); await new Promise(r => setTimeout(r, 5)); return { text: TEXT, title: null, date: null, via: 'direct' }; } });
+  await research(store, config, d(), { cents: 1000, urls: pages, pages: 1 });
+  await Promise.all([0, 1].map(() => research(store, config, { ...d(), search: null }, { cents: 1000 })));
+  assert.equal(read.length, 5); assert.equal(new Set(read).size, 5); assert.ok((await store.read(config)).inbox.pages.every(p => p.state === 'nothing'));
+});
+test('research: problems go back to Claude, which fixes them', async () => {
+  const wrong = deal({ sources: [said('Larchmoor Nuclear raised $150 million in a Series A round led by Willowdusk Ventures'), said(JOB, 's2')] }), seen: string[] = [];
+  const { r } = await go(deps(claude({ drafts: [wrong, deal()], seen })));
+  assert.equal(r.pages[0].page.state, 'saved'); assert.ok(seen.some(s => s.includes('not in the page text')));
+});
+test('research: words that are still not on the page after three tries take their facts with them', async () => {
+  const wrong = deal({ sources: [said('Larchmoor Nuclear raised $120 million from people nobody has named'), said(JOB, 's2')] });
+  const { r, data } = await go(deps(claude({ drafts: [wrong, wrong, wrong] })));
+  assert.ok(!data.kb.entities.some(e => e.id === 'larchmoor_series_a')); assert.ok(data.kb.entities.some(e => e.id === 'zed')); assert.ok(r.pages[0].out.length >= 4);
+});
+test('research: what the second reading rejects is left out, with what hangs on it', async () => {
+  const { r, data } = await go(deps(claude({ judge: t => [...t.matchAll(/^(\d+)\. (.*)$/gm)].map(m => ({ n: Number(m[1]), verdict: m[2].includes('raised Larchmoor') || m[2].includes('New entry: Larchmoor') ? 'not_stated' as const : 'stated' as const, why: 'It was only planned.' })) })));
+  assert.deepEqual(data.kb.entities.filter(e => ['larchmoor_series_a', 'zed'].includes(e.id)).map(e => e.id), ['zed']); assert.equal(r.pages[0].hold.length, 0); assert.match(data.inbox.pages[0].note!, /only planned/);
+});
+test('research: a first page from an unknown site waits for a person, who can save or dismiss it', async () => {
+  const far = 'https://unknown.test/a', d = () => deps(claude(), { search: async () => [{ ...RESULT, url: far }] });
+  for (const yes of [true, false]) {
+    const { r, store, data } = await go(d());
+    assert.equal(r.pages[0].page.state, 'held'); assert.equal(data.inbox.held.length, 1); assert.match(data.inbox.held[0].why.join(), /first page used from unknown\.test/); assert.ok(!data.kb.entities.some(e => e.id === 'zed'));
+    await decide(store, config, data.inbox.held[0].id, yes);
+    const after = await store.read(config);
+    assert.equal(after.kb.entities.some(e => e.id === 'zed'), yes); assert.equal(after.inbox.held.length, 0); assert.equal(after.inbox.pages[0].state, yes ? 'saved' : 'nothing');
+    await assert.rejects(decide(store, config, data.inbox.held[0].id, true), /already decided/);
+  }
+});
+test('research: review mode saves nothing by itself', async () => {
+  const { data } = await go(deps(claude()), { review: true });
+  assert.equal(data.log.changes.length, sample().log.changes.length); assert.equal(data.inbox.held.length, 1);
+});
+test('research: a page that cannot be opened gives way to another with the same story', async () => {
+  const two = [RESULT, { ...RESULT, url: 'https://example.com/other' }], open = async (u: string) => (u.endsWith('other') ? { text: TEXT, title: null, date: null, via: 'direct' as const } : null);
+  const { data } = await go(deps(claude({ stories: [{ best: 0, others: [1, 1, 7], what: 'x', value: 'low' }] }), { search: async () => two, open }));
+  assert.equal(data.inbox.pages[0].state, 'saved'); assert.ok(Object.values(data.kb.sources).some(s => s.url === 'https://example.com/other'));
+  const none = await go(deps(claude(), { open: async () => null })); assert.equal(none.r.pages[0].page.state, 'unreadable');
+});
+test('research: the money and the time both stop it, and a failed page gets three tries', async () => {
+  assert.equal((await go(deps(claude()), { cents: 10 })).r.pages.length, 0);
+  assert.equal((await go(deps(claude()), { until: Date.now() - 1 })).r.pages.length, 0);
+  const store = memoryStore(sample()), bad = deps(claude(), { open: async () => { throw new Error('Firecrawl answered 500'); } });
+  for (const [i, state] of (['waiting', 'waiting', 'failed'] as const).entries()) { const { data, r } = await go(bad, {}, store); assert.equal(data.inbox.pages[0].state, state); assert.equal(data.inbox.pages[0].tries, i + 1); assert.equal(r.pages.length, 1); }
+});
+test('research: a search that fails is reported, and the others still count', async () => {
+  let k = 0; const { r, data } = await go(deps(claude(), { search: async () => { if (k++ === 1) throw new Error('Exa answered 500'); return [RESULT]; } }));
+  assert.deepEqual(r.errors, ['Exa answered 500']); assert.equal(data.inbox.runs.find(x => x.check === 'research')!.ok, false); assert.equal(r.pages[0].page.state, 'saved');
+});
+
+test('the changes held in the sample can be saved', async () => {
+  const store = memoryStore(made());
+  for (const h of made().inbox.held) await decide(store, config, h.id, true);
+  const d = await store.read(config); assert.ok(d.kb.entities.some(e => e.id === 'larchmoor_series_a')); assert.deepEqual(d.inbox.held, []); assert.equal(d.log.changes.length, made().log.changes.length + 2);
+});
+
+test('rules: what needs a person', () => {
+  const held = (x: object, v?: Verdict[]) => { const c = parsed(deal(x)); return sort(kb, c, v ?? all(c), { url: URL_ }); }, why = (x: object) => held(x).hold.flatMap(h => h.why).join(' ');
+  assert.deepEqual(held({}).hold, []);
+  assert.match(why({ fields: [{ entity: 'larchmoor', field: 'status.status_note', to: 'x', sources: ['s1'] }] }), /changes something already on file/);
+  assert.match(why({ metrics: [{ entity: 'larchmoor', metric_key: 'backlog', metric_type: 'monetary', status_kind: 'actual', unit: 'USD', value: 130_000_000, sources: ['s1'] }] }), /do not give \$130/);
+  // a second chief executive, a round like one on file, another spelling of a company on file
+  assert.match(why({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!.to_id, properties: { role_title: 'CEO' }, confidence: 'high', sources: ['s2'] }] }), /current chief executive/);
+  const round = deal().entities[0] as { financing_details: object };
+  assert.match(why({ entities: [{ ...round, id: 'h2', name: 'Hazelquill raise', financing_details: { ...round.financing_details, issuer_entity_id: 'hazelquill', round_stage: 'other', amount_usd: 300_000_000 } }], links: [{ from: 'hazelquill', type: 'RAISED_FINANCING', to: 'h2', confidence: 'high', sources: ['s1'] }], dates: [] }), /similar round/);
+  assert.match(why({ entities: [{ id: 'oak', name: 'Oakumber Graphite Inc', entity_type: 'company', roles: ['component_manufacturer'], sources: ['s1'] }], links: [{ from: 'oak', type: 'SUPPLIES_COMPONENTS_TO', to: 'larchmoor', confidence: 'high', sources: ['s1'] }], dates: [] }), /may be Oakumber Graphite/);
+  // the head of one division sits beside the president, and a plant may carry its owner's name
+  const boss = kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!, crowd = { ...kb, relationships: kb.relationships.map(r => (r === boss ? { ...r, properties: { ...r.properties, role_title: 'President' } } : r)) }, as = (title: string) => { const c = parsed(deal({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title: title }, confidence: 'high', sources: ['s2'] }] })); return sort(crowd, c, all(c), { url: URL_ }).hold.length; };
+  assert.deepEqual([as('President'), as('President and Chief Operating Officer'), as('President, Fuel Division')], [1, 1, 0]);
+  const plant = (entity_type: string, name = 'Oakumber Graphite Works') => why({ entities: [{ id: 'oak2', name, entity_type, roles: ['component_manufacturer'], sources: ['s1'] }], links: [{ from: 'larchmoor', type: 'OPERATES', to: 'oak2', confidence: 'high', sources: ['s1'] }], dates: [] });
+  assert.equal(plant('facility'), ''); assert.match(plant('investor'), /may be/); assert.match(plant('facility', 'Oakumber Graphite'), /may be/);
+  // no verdict is not a yes
+  const c = parsed(deal()); assert.equal(sort(kb, c, [], { url: URL_ }).save, null); assert.equal(sort(kb, c, all(c, 'on_file'), { url: URL_ }).save, null);
+});
+test('rules: held facts take what depends on them along, and unrelated ones are decided apart', () => {
+  const c = parsed(deal()), v = all(c), at = factsOf(kb, c).findIndex(f => f.text.startsWith('New entry: Larchmoor Series A'));
+  v[at] = { n: at, verdict: 'on_file', why: 'Same as another round.' };
+  const r = sort(kb, c, v, { url: URL_ });
+  assert.deepEqual(r.save!.entities.map(e => e.id), ['zed']); assert.equal(r.hold.length, 1); assert.deepEqual([r.hold[0].change.entities.length, r.hold[0].change.links.length, r.hold[0].change.dates.length, r.hold[0].change.sources.length], [1, 2, 1, 1]);
+});
+test('rules: two unrelated doubts on one page are two decisions', () => {
+  const c = parsed(deal()), v = all(c), f = factsOf(kb, c), at = (s: string) => f.findIndex(x => x.text.startsWith(s));
+  for (const [s, w] of [['New entry: Larchmoor Series A', 'One doubt.'], ['New entry: Zed Sample', 'Another doubt.']]) v[at(s)] = { n: at(s), verdict: 'on_file', why: w };
+  const r = sort(kb, c, v, { url: URL_ }); assert.equal(r.save, null); assert.equal(r.hold.length, 2); assert.ok(r.hold.every(h => h.why.length === 1));
+});
+test('research: a page read later is told what earlier ones added', async () => {
+  const seen: string[] = [], { store } = await go(deps(claude({ seen }))); assert.ok(!seen.some(s => s.includes('added_since_the_list')));
+  const { draft } = await import('@/lib/research/claude'), { reference } = await import('@/lib/research/context'), now = join(config, await store.read(config));
+  await draft(claude({ drafts: ['Nothing.'], seen }), now, { url: URL_, title: 'x' }, { text: TEXT, title: 'x', date: null, via: 'direct' }, TODAY, reference(kb), () => []);
+  assert.match(seen.at(-1)!, /<added_since_the_list>\nlarchmoor_series_a "[^\n]*\nzed "Zed Sample" person\n<\/added/);
+});
+test('rules: what goes back to Claude', () => {
+  const bad = (x: object) => faults(kb, parsed(deal(x)), TEXT, TODAY).join('\n');
+  assert.equal(bad({}), '');
+  assert.match(bad({ entities: [...deal().entities, { id: 'ghost', name: 'Ghost Capital', entity_type: 'investor', roles: ['investor'], sources: ['s1'] }] }), /never writes the name "Ghost Capital"[\s\S]*ghost has no link/);
+  assert.match(bad({ dates: [{ ...deal().dates[0], start_date: '2027-03-01', end_date: '2027-03-01' }] }), /is_target has to be true/);
+  assert.match(bad({ links: deal().links.slice(1) }), /needs a RAISED_FINANCING link/);
+});
+
+test('figures: digits, words, scales and currencies', () => {
+  const usd = (t: string, value: number) => statesFigure(t, { value, kind: 'usd' }), num = (t: string, value: number) => statesFigure(t, { value, kind: 'number' });
+  assert.ok(usd('raised $215.6 million', 215_600_000)); assert.ok(usd('a $465M Series D at $4B', 4e9)); assert.ok(usd('$1,250,000 grant', 1_250_000)); assert.ok(usd('USD 3.5bn', 3.5e9));
+  assert.ok(!usd('raised $215.6 million', 216_000_000)); assert.ok(!usd('raised €20 million', 20e6)); assert.ok(!usd('C$20 million', 20e6)); assert.ok(!usd('20 million euros', 20e6)); assert.ok(!usd('$2.5 million', 5e6));
+  assert.ok(num('a 12-reactor plant', 12)); assert.ok(num('twelve reactors', 12)); assert.ok(num('1.9 GW of power', 1900)); assert.ok(num('up to 1,872 MW', 1872)); assert.ok(!num('up to 1,872 MW', 872));
+});
+test('pages: the main text, and markdown without its marks', () => {
+  const p = `<p>${'Fuel is made here. '.repeat(50)}</p>`;
+  const t = plainText(`<html><script>var x="secret"</script><nav>Menu</nav><article><h1>Title</h1>${p}<p>A &amp; B</p></article><footer>Foot</footer></html>`);
+  assert.match(t, /^Title\nFuel/); assert.match(t, /A & B$/); assert.doesNotMatch(t, /secret|Menu|Foot/);
+  assert.equal(fromMarkdown('# **Big** [news](https://a.test/x_(1)) from _Oak_\n\n![pic](https://a.test/p.png)\n\n> said \\$5'), 'Big news from Oak\n\nsaid $5');
+});
+test('context: a page brings only what is on file about the names in it', () => {
+  const ind = join(config, sample());
+  assert.deepEqual(mentions(ind, 'Hazelquill Reactors and hazelquill reactors signed with Yewgate Capital').slice(0, 2), ['hazelquill', 'yewgate']);
+  const s = onFile(ind, 'Hazelquill Reactors raised more'); assert.match(s, /ENTITY hazelquill /); assert.match(s, /ENTITY hazelquill_series_b/); assert.doesNotMatch(s, /ENTITY larchmoor/);
+  const two = ind.kb.entities.find(p => /^(project|facility)$/.test(p.entity_type) && new Set(ind.kb.relationships.filter(r => r.to_id === p.id).map(r => r.from_id)).size > 1)!, ends = [...new Set(ind.kb.relationships.filter(r => r.to_id === two.id).map(r => r.from_id))], called = (id: string) => ind.kb.entities.find(e => e.id === id)!.name;
+  assert.match(onFile(ind, `${called(ends[0])} and ${called(ends[1])} spoke`), new RegExp(`ENTITY ${two.id} `));
+  assert.ok(onFile(ind, ind.kb.entities.map(e => e.name).join(', '), 3000).length <= 3000);
+});
+test('searches: topics every day, companies in turn, and only what is new since', () => {
+  const ind = join(config, sample()), first = queries(ind, TODAY), about = first.filter(q => q.news).map(q => q.key), companies = kb.entities.filter(e => e.entity_type === 'company').length;
+  assert.equal(about.length, Math.ceil(companies / 7)); assert.equal(first[0].since, '2026-12-08');
+  const next = queries({ ...ind, inbox: { ...ind.inbox, cursors: Object.fromEntries(first.map(q => [q.key, TODAY])) } }, '2026-12-23');
+  assert.ok(next.filter(q => q.news).every(q => !about.includes(q.key))); assert.equal(next[0].since, '2026-12-19');
+  assert.ok(skipped('https://www.linkedin.com/x')); assert.ok(skipped('javascript:alert(1)')); assert.ok(!skipped('https://notx.com/a')); assert.ok(skipped('https://a.b.test/', ['b.test']));
+  assert.ok(knownSite(kb, 'https://news.example.com/a')); assert.ok(knownSite(kb, 'https://www.energy.gov/a')); assert.ok(!knownSite(kb, 'https://badexample.com/')); assert.ok(!knownSite(kb, 'https://energy.gov.evil.test/'));
+});
+test('settings', () => {
+  const env = (x: object) => x as NodeJS.ProcessEnv;
+  assert.deepEqual(researchSettings(env({})), { cents: 200, review: false }); assert.equal(researchSettings(env({ RESEARCH_SAVE: 'review' })).review, true);
+  assert.throws(() => researchSettings(env({ RESEARCH_BUDGET_CENTS: '2.5' })), /whole number/); assert.throws(() => researchSettings(env({ RESEARCH_SAVE: 'yes' })), /auto or review/);
+});

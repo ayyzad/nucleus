@@ -88,6 +88,9 @@ export interface IndustryConfig {
   topics: (kb: KnowledgeBase) => TopicDef[];
   /** Topic opened from a stage or demand lane. */
   laneTopic?: Record<string, string>;
+
+  /** Searches the automatic research makes every day. The companies in the data are searched for besides these. */
+  research?: { queries: string[] };
 }
 
 /** Choices that name things in the data. Schema: schemas/dataset.schema.json. */
@@ -110,6 +113,8 @@ export interface Picks {
     capacity?: Record<string, { rows: CapacityRow[]; note: string }>;
   };
   checks?: ChecksConfig;
+  /** Searches of your own for the automatic research, and sites it should never read. */
+  research?: { queries?: string[]; skip?: string[] };
   /** Example questions on the Ask page. */
   askExamples?: string[];
 }

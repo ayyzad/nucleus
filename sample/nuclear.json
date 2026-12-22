@@ -6625,6 +6625,14 @@
         "ok": true,
         "found": 0,
         "error": null
+      },
+      {
+        "check": "research",
+        "at": "2026-12-01T10:40:00.000Z",
+        "ok": true,
+        "found": 0,
+        "error": null,
+        "note": "14 searches, 31 new pages. 4 pages read: 0 facts added, 2 items waiting for you. Claude cost $0.61."
       }
     ],
     "cursors": {
@@ -6680,6 +6688,194 @@
         "title": "Firlode plant: Target start of construction at the Firlode plant",
         "detail": "The target date has passed. Did it happen?",
         "url": null
+      }
+    ],
+    "pages": [
+      {
+        "id": "example.org/news/larchmoor-series-a",
+        "url": "https://example.org/news/larchmoor-series-a",
+        "title": "Larchmoor Nuclear closes its first institutional round",
+        "found": "2026-12-01T10:40:00.000Z",
+        "at": "2026-12-01T10:40:00.000Z",
+        "state": "held",
+        "note": "A first round for Larchmoor Nuclear.",
+        "rank": 1,
+        "tries": 1,
+        "also": []
+      },
+      {
+        "id": "example.com/sample/research/elm-two",
+        "url": "https://example.com/sample/research/elm-two",
+        "title": "Elmhollow moves Elm Two forward",
+        "found": "2026-12-01T10:40:00.000Z",
+        "at": "2026-12-01T10:40:00.000Z",
+        "state": "held",
+        "note": "The company now says when Elm Two starts.",
+        "rank": 2,
+        "tries": 1,
+        "also": []
+      },
+      {
+        "id": "example.com/sample/research/outlook",
+        "url": "https://example.com/sample/research/outlook",
+        "title": "Five things to watch in made-up nuclear fuel",
+        "found": "2026-12-01T10:40:00.000Z",
+        "at": "2026-12-01T10:40:00.000Z",
+        "state": "nothing",
+        "note": "The page is an outlook. What it says about Cedarfen Enrichment and Elmhollow Fuel is on file already.",
+        "rank": 2,
+        "tries": 1,
+        "also": []
+      },
+      {
+        "id": "example.com/sample/research/members-only",
+        "url": "https://example.com/sample/research/members-only",
+        "title": "Pinelark Electric weighs more reactors",
+        "found": "2026-12-01T10:40:00.000Z",
+        "at": "2026-12-01T10:40:00.000Z",
+        "state": "unreadable",
+        "note": "The page could not be opened, or had no text to read.",
+        "rank": 3,
+        "tries": 1,
+        "also": []
+      }
+    ],
+    "held": [
+      {
+        "id": "example.org/news/larchmoor-series-a#20261201104000",
+        "at": "2026-12-01T10:40:00.000Z",
+        "page": "example.org/news/larchmoor-series-a",
+        "why": [
+          "This is the first page used from example.org."
+        ],
+        "change": {
+          "title": "Larchmoor Nuclear raises a Series A",
+          "note": "A first round for Larchmoor Nuclear.",
+          "sources": [
+            {
+              "ref": "s1",
+              "url": "https://example.org/news/larchmoor-series-a",
+              "title": "Larchmoor Nuclear closes its first institutional round",
+              "publisher": "Sample Newsletter",
+              "published_date": "2026-11-30",
+              "source_type": "web_article",
+              "quote": "Larchmoor Nuclear has closed a $55 million Series A led by Rowanfell Partners, the company said on November 30, 2026.",
+              "check": "found"
+            }
+          ],
+          "entities": [
+            {
+              "id": "larchmoor_series_a",
+              "name": "Larchmoor Series A",
+              "entity_type": "financing_round",
+              "roles": [
+                "financing_transaction"
+              ],
+              "description": "First institutional round of Larchmoor Nuclear.",
+              "financing_details": {
+                "issuer_entity_id": "larchmoor",
+                "instrument_type": "equity_round",
+                "round_stage": "series_a",
+                "amount_usd": 55000000,
+                "post_money_valuation_usd": null
+              },
+              "sources": [
+                "s1"
+              ]
+            }
+          ],
+          "fields": [],
+          "links": [
+            {
+              "from": "larchmoor",
+              "type": "RAISED_FINANCING",
+              "to": "larchmoor_series_a",
+              "confidence": "medium",
+              "sources": [
+                "s1"
+              ]
+            },
+            {
+              "from": "rowanfell",
+              "type": "PARTICIPATES_IN_FINANCING",
+              "to": "larchmoor_series_a",
+              "properties": {
+                "is_lead": true
+              },
+              "confidence": "medium",
+              "sources": [
+                "s1"
+              ]
+            }
+          ],
+          "link_edits": [],
+          "removals": [],
+          "metrics": [],
+          "dates": [
+            {
+              "entity": "larchmoor_series_a",
+              "event_key": "round_closed",
+              "label": "Series A announced",
+              "event_type": "financing",
+              "is_target": false,
+              "date_precision": "day",
+              "start_date": "2026-11-30",
+              "end_date": "2026-11-30",
+              "sources": [
+                "s1"
+              ]
+            }
+          ],
+          "questions": [],
+          "answered": []
+        }
+      },
+      {
+        "id": "example.com/sample/research/elm-two#20261201104000",
+        "at": "2026-12-01T10:40:00.000Z",
+        "page": "example.com/sample/research/elm-two",
+        "why": [
+          "Another date for the same thing is on file: H1 2028."
+        ],
+        "change": {
+          "title": "Elm Two starts in 2029",
+          "note": "The company now says when Elm Two starts.",
+          "sources": [
+            {
+              "ref": "s1",
+              "url": "https://example.com/sample/research/elm-two",
+              "title": "Elmhollow moves Elm Two forward",
+              "publisher": "Sample Wire",
+              "published_date": "2026-11-30",
+              "source_type": "web_article",
+              "quote": "Elmhollow Fuel now expects Elm Two to begin production in 2029.",
+              "check": "found"
+            }
+          ],
+          "entities": [],
+          "fields": [],
+          "links": [],
+          "link_edits": [],
+          "removals": [],
+          "metrics": [],
+          "dates": [
+            {
+              "entity": "elm_two",
+              "event_key": "production_start_target",
+              "label": "Elm Two starts production",
+              "event_type": "operations_target",
+              "is_target": true,
+              "date_precision": "year",
+              "start_date": "2029-01-01",
+              "end_date": "2029-12-31",
+              "sources": [
+                "s1"
+              ]
+            }
+          ],
+          "questions": [],
+          "answered": []
+        }
       }
     ]
   },

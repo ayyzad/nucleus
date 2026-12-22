@@ -14,6 +14,7 @@
     "new-industry": "tsx scripts/new-industry.ts",
     "test": "tsx --test tests/*.test.ts",
     "check": "tsx scripts/check.ts",
+    "research": "tsx scripts/research.ts",
     "apply": "tsx scripts/apply.ts",
     "db": "tsx scripts/db.ts",
     "agent": "tsx scripts/agent.ts"
