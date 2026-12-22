@@ -1,0 +1,3203 @@
+{
+ "industry": "nuclear",
+ "kb": {
+  "$schema": "./nuclear_triso.overlay.schema.v3.5.json",
+  "meta": {
+   "schema_version": "1.0.0",
+   "domain": "nuclear_triso_haleu",
+   "previous_schema_version": null,
+   "as_of": "2026-12-22",
+   "counts": {
+    "entities": 30,
+    "relationships": 38,
+    "sources": 11,
+    "unverified_claims": 0,
+    "open_gaps": 0
+   },
+   "canonical_units_policy": {
+    "mass_flow": "MTU/yr (converted kg/yr, t/yr, MT/yr -> MTU/yr)",
+    "mass_stock": "MTU (converted kg -> MTU)",
+    "electric_power": "MWe (disambiguated MW -> MWe where electric)",
+    "thermal_power": "MWth (converted kWth -> MWth)",
+    "currency": "USD",
+    "assay": "pct_U235",
+    "revenue": "USD (reported SEC figures)"
+   },
+   "domain_vocab": {
+    "roles": [
+     "allocation_program",
+     "allocator",
+     "authorization_program",
+     "component_manufacturer",
+     "enricher",
+     "fuel_fabricator",
+     "offtaker_customer",
+     "reactor_design",
+     "reactor_developer",
+     "regulator",
+     "site_asset",
+     "supply_chain_stage"
+    ],
+    "tags": [
+     "haleu",
+     "triso"
+    ],
+    "units": [
+     "MTU",
+     "MTU/yr",
+     "count",
+     "index",
+     "pebbles/yr",
+     "years"
+    ],
+    "relationship_types": [
+     "ALLOCATES_HALEU_TO",
+     "AWARDED_FUNDING",
+     "DEVELOPS_REACTOR_MODEL",
+     "FABRICATES_FUEL_FOR",
+     "FEEDS",
+     "LICENSED",
+     "OPERATES",
+     "OPERATES_AT",
+     "OWNS",
+     "RUNS",
+     "SELECTED_PARTICIPANT",
+     "SUPPLIES_ENRICHMENT",
+     "SUPPLIES_FUEL"
+    ]
+   },
+   "source_note": "A small real example, taken only from SEC filings and pages of the US Department of Energy. It is an excerpt, not the state of the industry, and not investment advice.",
+   "raw_v2_meta": null
+  },
+  "sources": {
+   "web:1": {
+    "id": "web:1",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Standard Nuclear, Radiant",
+    "referenced_entity_ids": [
+     "standard_nuclear",
+     "radiant"
+    ],
+    "referenced_relationship_ids": [
+     "r006"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026058139/radiant_fuelxsalexagreement.htm",
+    "title": "Standard Nuclear 8-K EX-99.1: Radiant fuel sale agreement",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-08-20"
+   },
+   "web:2": {
+    "id": "web:2",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Standard Nuclear, Antares",
+    "referenced_entity_ids": [
+     "standard_nuclear",
+     "antares"
+    ],
+    "referenced_relationship_ids": [
+     "r007"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026059165/antares_fuelxsupplyxagreem.htm",
+    "title": "Standard Nuclear 8-K EX-99.1: Antares fuel supply agreement",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-08-27"
+   },
+   "web:3": {
+    "id": "web:3",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Standard Nuclear, Framatome, Standard Nuclear x Framatome LLC, NRC",
+    "referenced_entity_ids": [
+     "standard_nuclear",
+     "framatome",
+     "snf_jv",
+     "nrc",
+     "fuel_line_pilot",
+     "sn0",
+     "snf_site"
+    ],
+    "referenced_relationship_ids": [
+     "r008",
+     "r009",
+     "r010",
+     "r011",
+     "r012",
+     "r013",
+     "r014"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2086716/000162828026073090/nucl-20260930.htm",
+    "title": "Standard Nuclear 10-Q for period ended Sep 30, 2026",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-11-12"
+   },
+   "web:4": {
+    "id": "web:4",
+    "source_type": "press_release",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers X-energy, TRISO-X, NRC, TX-1",
+    "referenced_entity_ids": [
+     "x_energy",
+     "triso_x",
+     "nrc",
+     "tx1",
+     "xe_100"
+    ],
+    "referenced_relationship_ids": [
+     "r015",
+     "r016",
+     "r017",
+     "r019",
+     "r020",
+     "r021"
+    ],
+    "url": "https://www.energy.gov/ne/articles/triso-x-receives-nrc-special-nuclear-material-license-advanced-fuel-fabrication",
+    "title": "TRISO-X Receives NRC Special Nuclear Material License",
+    "publisher": "U.S. Department of Energy",
+    "published_date": "2026-02-25"
+   },
+   "web:5": {
+    "id": "web:5",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers TRISO-X, TX-2",
+    "referenced_entity_ids": [
+     "triso_x",
+     "tx2"
+    ],
+    "referenced_relationship_ids": [
+     "r018"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2088896/000110465926040959/tm2527015-14_s1a.htm",
+    "title": "X-energy S-1/A (filed 2026-04-08)",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-04-08"
+   },
+   "web:6": {
+    "id": "web:6",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Antares, Centrus",
+    "referenced_entity_ids": [
+     "antares",
+     "centrus"
+    ],
+    "referenced_relationship_ids": [
+     "r022"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/1065059/000162828026062535/ex991_centrusandantaress.htm",
+    "title": "Centrus 8-K EX-99.1: Antares agreement",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-09-17"
+   },
+   "web:7": {
+    "id": "web:7",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Oklo, Centrus",
+    "referenced_entity_ids": [
+     "oklo",
+     "centrus"
+    ],
+    "referenced_relationship_ids": [
+     "r025"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/1849056/000184905626000055/oklo-20261111.htm",
+    "title": "Oklo 8-K (HALEU supply agreement)",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-11-17"
+   },
+   "web:8": {
+    "id": "web:8",
+    "source_type": "press_release",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Standard Nuclear, Radiant, Antares, TRISO-X",
+    "referenced_entity_ids": [
+     "standard_nuclear",
+     "radiant",
+     "antares",
+     "triso_x",
+     "doe",
+     "haleu_program",
+     "kairos",
+     "terrapower",
+     "westinghouse",
+     "nasa",
+     "abilene_christian",
+     "natura_resources"
+    ],
+    "referenced_relationship_ids": [
+     "r026",
+     "r028",
+     "r029",
+     "r030",
+     "r031",
+     "r032",
+     "r033",
+     "r034",
+     "r035",
+     "r036",
+     "r037",
+     "r038"
+    ],
+    "url": "https://www.energy.gov/ne/us-department-energy-haleu-allocation-process",
+    "title": "U.S. Department of Energy HALEU Allocation Process",
+    "publisher": "U.S. Department of Energy",
+    "published_date": "2025-08-26"
+   },
+   "web:9": {
+    "id": "web:9",
+    "source_type": "press_release",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Radiant, DOE HALEU Availability Program, NASA",
+    "referenced_entity_ids": [
+     "radiant",
+     "haleu_program",
+     "nasa"
+    ],
+    "referenced_relationship_ids": [
+     "r035",
+     "r036"
+    ],
+    "url": "https://www.energy.gov/ne/articles/energy-department-distribute-third-round-haleu-nasa-and-radiant",
+    "title": "Energy Department to Distribute Third Round of HALEU to NASA and Radiant",
+    "publisher": "U.S. Department of Energy",
+    "published_date": "2026-07-22"
+   },
+   "web:10": {
+    "id": "web:10",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers X-energy, DOE",
+    "referenced_entity_ids": [
+     "x_energy",
+     "doe"
+    ],
+    "referenced_relationship_ids": [
+     "r027"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/2088896/000119312526347740/xe-ex99_1.htm",
+    "title": "X-energy 8-K EX-99.1: Q2 2026 results",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-08-13"
+   },
+   "web:11": {
+    "id": "web:11",
+    "source_type": "sec_filing",
+    "resolution_status": "resolved",
+    "topic_scope": "Covers Radiant, X-energy, Centrus",
+    "referenced_entity_ids": [
+     "radiant",
+     "x_energy",
+     "centrus"
+    ],
+    "referenced_relationship_ids": [
+     "r023",
+     "r024"
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/1065059/000162828026070557/leu-20260930.htm",
+    "title": "Centrus Energy Form 10-Q for the quarter ended 30 September 2026",
+    "publisher": "SEC EDGAR",
+    "published_date": "2026-11-05"
+   }
+  },
+  "entities": [
+   {
+    "id": "stage_1",
+    "name": "Mining",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_1_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 1,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Mining",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "stage_2",
+    "name": "Conversion",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_2_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 2,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Conversion",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "stage_3",
+    "name": "Enrichment",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_3_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 3,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Enrichment",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "stage_4",
+    "name": "Deconversion",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_4_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 4,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Deconversion",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "stage_5",
+    "name": "TRISO fabrication",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_5_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 5,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=TRISO fabrication",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "stage_6",
+    "name": "Reactor",
+    "entity_type": "stage",
+    "roles": [
+     "supply_chain_stage"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "stage_6_m01",
+      "metric_key": "supply_chain_sequence_index",
+      "metric_type": "sequence_order",
+      "status_kind": "static_spec",
+      "value": 6,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "index",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [],
+      "raw": {
+       "raw_text": "supply_chain_sequence_index",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [],
+    "sources": [],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Reactor",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "standard_nuclear",
+    "name": "Standard Nuclear",
+    "entity_type": "company",
+    "roles": [
+     "fuel_fabricator"
+    ],
+    "description": "Makes TRISO fuel for other companies’ reactors.",
+    "location": null,
+    "status": {
+     "ownership_status": "public",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": {
+     "ticker": "STDN",
+     "exchange": "NYSE"
+    },
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:1",
+     "web:2",
+     "web:3",
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Standard Nuclear",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "radiant",
+    "name": "Radiant",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": "Developer of the Kaleidos portable microreactor.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [
+     {
+      "id": "radiant_d01",
+      "event_key": "fuel_supply_agreement",
+      "label": "Fuel supply agreement with Standard Nuclear announced",
+      "event_type": "commercial_contract",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2026-08-20",
+      "end_date": "2026-08-20",
+      "sources": [
+       "web:1"
+      ],
+      "raw": {
+       "raw_text": "Fuel supply agreement with Standard Nuclear announced",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:1",
+     "web:8",
+     "web:9",
+     "web:11"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Radiant",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "antares",
+    "name": "Antares",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": "Developer of microreactors for defense and commercial customers.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "antares_m01",
+      "metric_key": "contracted_fuel_supply_volume",
+      "metric_type": "material_mass",
+      "status_kind": "contracted",
+      "value": null,
+      "min_value": 1,
+      "max_value": 8,
+      "qualifier": "range",
+      "unit": "MTU",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:2"
+      ],
+      "raw": {
+       "raw_text": "contracted_fuel_supply_volume",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [
+     {
+      "id": "antares_d01",
+      "event_key": "haleu_supply_agreement",
+      "label": "HALEU supply contract with Centrus announced",
+      "event_type": "commercial_contract",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2026-09-17",
+      "end_date": "2026-09-17",
+      "sources": [
+       "web:6"
+      ],
+      "raw": {
+       "raw_text": "HALEU supply contract with Centrus announced",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:2",
+     "web:6",
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Antares",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "x_energy",
+    "name": "X-energy",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": "Developer of the Xe-100 reactor and of the TRISO-X fuel it uses.",
+    "location": null,
+    "status": {
+     "ownership_status": "public",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": {
+     "ticker": "XE",
+     "exchange": "NASDAQ"
+    },
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:4",
+     "web:10",
+     "web:11"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=X-energy",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "triso_x",
+    "name": "TRISO-X",
+    "entity_type": "company",
+    "roles": [
+     "fuel_fabricator"
+    ],
+    "description": "X-energy’s fuel company.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "triso_x_m01",
+      "metric_key": "nrc_license_duration",
+      "metric_type": "duration",
+      "status_kind": "cap_limit",
+      "value": 40,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "years",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:4"
+      ],
+      "raw": {
+       "raw_text": "nrc_license_duration",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:4",
+     "web:5",
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=TRISO-X",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "oklo",
+    "name": "Oklo",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": "Developer of the Aurora powerhouse.",
+    "location": null,
+    "status": {
+     "ownership_status": "public",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": {
+     "ticker": "OKLO",
+     "exchange": "NYSE"
+    },
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [
+     {
+      "id": "oklo_d01",
+      "event_key": "haleu_supply_agreement",
+      "label": "HALEU supply agreement with Centrus signed",
+      "event_type": "commercial_contract",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2026-11-11",
+      "end_date": "2026-11-11",
+      "sources": [
+       "web:7"
+      ],
+      "raw": {
+       "raw_text": "HALEU supply agreement with Centrus signed",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [
+     "haleu"
+    ],
+    "sources": [
+     "web:7"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Oklo",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "framatome",
+    "name": "Framatome",
+    "entity_type": "company",
+    "roles": [
+     "fuel_fabricator",
+     "component_manufacturer"
+    ],
+    "description": "Nuclear fuel and reactor company with a licensed fuel site in Richland, Washington.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "haleu",
+     "triso"
+    ],
+    "sources": [
+     "web:3"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Framatome",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "snf_jv",
+    "name": "Standard Nuclear x Framatome LLC",
+    "entity_type": "company",
+    "roles": [
+     "fuel_fabricator"
+    ],
+    "description": "Joint venture of Standard Nuclear and Framatome for TRISO and related fuels.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [
+     {
+      "id": "snf_jv_d01",
+      "event_key": "formed",
+      "label": "Joint venture formed",
+      "event_type": "corporate",
+      "is_target": false,
+      "date_precision": "month",
+      "start_date": "2025-09-01",
+      "end_date": "2025-09-30",
+      "sources": [
+       "web:3"
+      ],
+      "raw": {
+       "raw_text": "Joint venture formed",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:3"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Standard Nuclear x Framatome LLC",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "centrus",
+    "name": "Centrus",
+    "entity_type": "company",
+    "roles": [
+     "enricher"
+    ],
+    "description": "Supplies enriched uranium, including HALEU.",
+    "location": null,
+    "status": {
+     "ownership_status": "public",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": {
+     "ticker": "LEU",
+     "exchange": "NYSE"
+    },
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "haleu"
+    ],
+    "sources": [
+     "web:6",
+     "web:7",
+     "web:11"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Centrus",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "doe",
+    "name": "DOE",
+    "entity_type": "agency",
+    "roles": [
+     "regulator",
+     "allocator"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8",
+     "web:10"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=DOE",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "nrc",
+    "name": "NRC",
+    "entity_type": "agency",
+    "roles": [
+     "regulator"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:3",
+     "web:4"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=NRC",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "haleu_program",
+    "name": "DOE HALEU Availability Program",
+    "entity_type": "program",
+    "roles": [
+     "allocation_program"
+    ],
+    "description": "DOE’s program for allocating HALEU to reactor and fuel developers.",
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "haleu_program_m01",
+      "metric_key": "allocation_round_count",
+      "metric_type": "unit_count",
+      "status_kind": "actual",
+      "value": 3,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "count",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:8"
+      ],
+      "raw": {
+       "raw_text": "allocation_round_count",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [
+     {
+      "id": "haleu_program_d01",
+      "event_key": "round_1",
+      "label": "Round 1 of conditional HALEU selections",
+      "event_type": "regulatory",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2025-04-09",
+      "end_date": "2025-04-09",
+      "sources": [
+       "web:8"
+      ],
+      "raw": {
+       "raw_text": "Round 1 of conditional HALEU selections",
+       "v2_date": null
+      }
+     },
+     {
+      "id": "haleu_program_d02",
+      "event_key": "round_2",
+      "label": "Round 2 of conditional HALEU selections",
+      "event_type": "regulatory",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2025-08-26",
+      "end_date": "2025-08-26",
+      "sources": [
+       "web:8"
+      ],
+      "raw": {
+       "raw_text": "Round 2 of conditional HALEU selections",
+       "v2_date": null
+      }
+     },
+     {
+      "id": "haleu_program_d03",
+      "event_key": "round_3",
+      "label": "Round 3 of conditional HALEU selections",
+      "event_type": "regulatory",
+      "is_target": false,
+      "date_precision": "day",
+      "start_date": "2026-07-23",
+      "end_date": "2026-07-23",
+      "sources": [
+       "web:8"
+      ],
+      "raw": {
+       "raw_text": "Round 3 of conditional HALEU selections",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [],
+    "sources": [
+     "web:8",
+     "web:9"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=DOE HALEU Availability Program",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "fuel_line_pilot",
+    "name": "DOE Fuel Line Pilot Program",
+    "entity_type": "program",
+    "roles": [
+     "authorization_program"
+    ],
+    "description": "DOE’s program to build and run advanced fuel plants.",
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:3"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=DOE Fuel Line Pilot Program",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "sn0",
+    "name": "SN-0",
+    "entity_type": "facility",
+    "roles": [
+     "site_asset"
+    ],
+    "description": "Standard Nuclear’s TRISO plant in Oak Ridge.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "sn0_m01",
+      "metric_key": "annual_fuel_capacity",
+      "metric_type": "production_capacity_mass",
+      "status_kind": "actual",
+      "value": 0.5,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "up_to",
+      "unit": "MTU/yr",
+      "as_of_date": "2026-09-30",
+      "as_of_precision": "day",
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:3"
+      ],
+      "raw": {
+       "raw_text": "annual_fuel_capacity",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:3"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=SN-0",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "snf_site",
+    "name": "SN-F Richland",
+    "entity_type": "facility",
+    "roles": [
+     "site_asset"
+    ],
+    "description": "Planned TRISO manufacturing on Framatome’s site in Richland, Washington.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "triso"
+    ],
+    "sources": [
+     "web:3"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=SN-F Richland",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "tx1",
+    "name": "TX-1",
+    "entity_type": "facility",
+    "roles": [
+     "site_asset"
+    ],
+    "description": "TRISO-X’s first fuel plant, under construction in Oak Ridge, Tennessee.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "tx1_m01",
+      "metric_key": "annual_pebble_capacity",
+      "metric_type": "production_capacity_items",
+      "status_kind": "target",
+      "value": 700000,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "pebbles/yr",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:4"
+      ],
+      "raw": {
+       "raw_text": "annual_pebble_capacity",
+       "v2_metric": null
+      }
+     },
+     {
+      "id": "tx1_m02",
+      "metric_key": "supported_reactors_count",
+      "metric_type": "unit_count",
+      "status_kind": "target",
+      "value": 11,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "count",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:4"
+      ],
+      "raw": {
+       "raw_text": "supported_reactors_count",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [
+     {
+      "id": "tx1_d01",
+      "event_key": "construction_started",
+      "label": "Construction of TX-1 began",
+      "event_type": "construction",
+      "is_target": false,
+      "date_precision": "month",
+      "start_date": "2024-10-01",
+      "end_date": "2024-10-31",
+      "sources": [
+       "web:5"
+      ],
+      "raw": {
+       "raw_text": "Construction of TX-1 began",
+       "v2_date": null
+      }
+     },
+     {
+      "id": "tx1_d02",
+      "event_key": "completion_target",
+      "label": "Target completion of TX-1",
+      "event_type": "construction",
+      "is_target": true,
+      "date_precision": "half_year",
+      "start_date": "2028-01-01",
+      "end_date": "2028-06-30",
+      "sources": [
+       "web:5"
+      ],
+      "raw": {
+       "raw_text": "Target completion of TX-1",
+       "v2_date": null
+      }
+     }
+    ],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:4"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=TX-1",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "kairos",
+    "name": "Kairos",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Kairos",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "terrapower",
+    "name": "TerraPower",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=TerraPower",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "westinghouse",
+    "name": "Westinghouse",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Westinghouse",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "xe_100",
+    "name": "Xe-100",
+    "entity_type": "product_model",
+    "roles": [
+     "reactor_design"
+    ],
+    "description": "X-energy’s small modular reactor, fueled with TRISO pebbles.",
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:4"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Xe-100",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "nasa",
+    "name": "NASA",
+    "entity_type": "agency",
+    "roles": [
+     "offtaker_customer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8",
+     "web:9"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=NASA",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "abilene_christian",
+    "name": "Abilene Christian University",
+    "entity_type": "institution",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "not_applicable",
+     "operational_status": "not_applicable",
+     "regulatory_status": "not_applicable",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Abilene Christian University",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "natura_resources",
+    "name": "Natura Resources",
+    "entity_type": "company",
+    "roles": [
+     "reactor_developer"
+    ],
+    "description": null,
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [],
+    "dates": [],
+    "tags": [],
+    "sources": [
+     "web:8"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=Natura Resources",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "tx2",
+    "name": "TX-2",
+    "entity_type": "facility",
+    "roles": [
+     "site_asset"
+    ],
+    "description": "A larger second TRISO-X plant, in planning.",
+    "location": null,
+    "status": {
+     "ownership_status": "unknown",
+     "operational_status": "unknown",
+     "regulatory_status": "unknown",
+     "status_note": null
+    },
+    "listing": null,
+    "domain_specs": null,
+    "financing_details": null,
+    "metrics": [
+     {
+      "id": "tx2_m01",
+      "metric_key": "expected_capacity",
+      "metric_type": "production_capacity_mass",
+      "status_kind": "target",
+      "value": 25,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "MTU/yr",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:5"
+      ],
+      "raw": {
+       "raw_text": "expected_capacity",
+       "v2_metric": null
+      }
+     },
+     {
+      "id": "tx2_m02",
+      "metric_key": "anticipated_throughput",
+      "metric_type": "production_capacity_mass",
+      "status_kind": "target",
+      "value": 20,
+      "min_value": null,
+      "max_value": null,
+      "qualifier": "exact",
+      "unit": "MTU/yr",
+      "as_of_date": null,
+      "as_of_precision": null,
+      "target_start_date": null,
+      "target_end_date": null,
+      "sources": [
+       "web:5"
+      ],
+      "raw": {
+       "raw_text": "anticipated_throughput",
+       "v2_metric": null
+      }
+     }
+    ],
+    "dates": [],
+    "tags": [
+     "triso",
+     "haleu"
+    ],
+    "sources": [
+     "web:5"
+    ],
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "name=TX-2",
+     "v2_record": null
+    }
+   }
+  ],
+  "relationships": [
+   {
+    "id": "r001",
+    "from_id": "stage_1",
+    "type": "FEEDS",
+    "to_id": "stage_2",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Mining FEEDS Conversion",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r002",
+    "from_id": "stage_2",
+    "type": "FEEDS",
+    "to_id": "stage_3",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Conversion FEEDS Enrichment",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r003",
+    "from_id": "stage_3",
+    "type": "FEEDS",
+    "to_id": "stage_4",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Enrichment FEEDS Deconversion",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r004",
+    "from_id": "stage_4",
+    "type": "FEEDS",
+    "to_id": "stage_5",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Deconversion FEEDS TRISO fabrication",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r005",
+    "from_id": "stage_5",
+    "type": "FEEDS",
+    "to_id": "stage_6",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "TRISO fabrication FEEDS Reactor",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r006",
+    "from_id": "standard_nuclear",
+    "type": "SUPPLIES_FUEL",
+    "to_id": "radiant",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2026-08-20",
+     "end_date": "2031-12-31",
+     "date_precision": "year",
+     "scope_note": "Multiple metric tons of TRISO fuel through 2031, for the Kaleidos microreactor.",
+     "status_note": null
+    },
+    "sources": [
+     "web:1"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear SUPPLIES_FUEL Radiant",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r007",
+    "from_id": "standard_nuclear",
+    "type": "SUPPLIES_FUEL",
+    "to_id": "antares",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": 1,
+     "max_volume": 8,
+     "volume_unit": "MTU",
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": "2035-12-31",
+     "date_precision": "year",
+     "scope_note": "TRISO fuel through 2035.",
+     "status_note": null
+    },
+    "sources": [
+     "web:2"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear SUPPLIES_FUEL Antares",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r008",
+    "from_id": "standard_nuclear",
+    "type": "OWNS",
+    "to_id": "snf_jv",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": 66.667,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear OWNS Standard Nuclear x Framatome LLC",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r009",
+    "from_id": "framatome",
+    "type": "OWNS",
+    "to_id": "snf_jv",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": 33.333,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Framatome OWNS Standard Nuclear x Framatome LLC",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r010",
+    "from_id": "snf_jv",
+    "type": "OPERATES",
+    "to_id": "snf_site",
+    "modality": "planned",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "The venture was formed to set up TRISO manufacturing here.",
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear x Framatome LLC OPERATES SN-F Richland",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r011",
+    "from_id": "nrc",
+    "type": "LICENSED",
+    "to_id": "snf_site",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "The license is Framatome’s, for its fuel site in Richland, Washington.",
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "NRC LICENSED SN-F Richland",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r012",
+    "from_id": "standard_nuclear",
+    "type": "OPERATES",
+    "to_id": "sn0",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear OPERATES SN-0",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r013",
+    "from_id": "standard_nuclear",
+    "type": "OPERATES_AT",
+    "to_id": "stage_5",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear OPERATES_AT TRISO fabrication",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r014",
+    "from_id": "standard_nuclear",
+    "type": "SELECTED_PARTICIPANT",
+    "to_id": "fuel_line_pilot",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-08-01",
+     "end_date": "2025-08-31",
+     "date_precision": "month",
+     "scope_note": "Entered an agreement with DOE as prime contractor in September 2025.",
+     "status_note": null
+    },
+    "sources": [
+     "web:3"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Standard Nuclear SELECTED_PARTICIPANT DOE Fuel Line Pilot Program",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r015",
+    "from_id": "x_energy",
+    "type": "OWNS",
+    "to_id": "triso_x",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": 100,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "X-energy OWNS TRISO-X",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r016",
+    "from_id": "x_energy",
+    "type": "DEVELOPS_REACTOR_MODEL",
+    "to_id": "xe_100",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "X-energy DEVELOPS_REACTOR_MODEL Xe-100",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r017",
+    "from_id": "triso_x",
+    "type": "OPERATES",
+    "to_id": "tx1",
+    "modality": "planned",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": "Under construction."
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "TRISO-X OPERATES TX-1",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r018",
+    "from_id": "triso_x",
+    "type": "OPERATES",
+    "to_id": "tx2",
+    "modality": "planned",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "Expected on the same site as TX-1.",
+     "status_note": null
+    },
+    "sources": [
+     "web:5"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "TRISO-X OPERATES TX-2",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r019",
+    "from_id": "triso_x",
+    "type": "OPERATES_AT",
+    "to_id": "stage_5",
+    "modality": "planned",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": "TX-1 is under construction."
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "TRISO-X OPERATES_AT TRISO fabrication",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r020",
+    "from_id": "nrc",
+    "type": "LICENSED",
+    "to_id": "tx1",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "A 40-year license, and the first Category II fuel fabrication license the NRC has issued.",
+     "status_note": null
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "NRC LICENSED TX-1",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r021",
+    "from_id": "tx1",
+    "type": "FABRICATES_FUEL_FOR",
+    "to_id": "xe_100",
+    "modality": "planned",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": 11,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "Enough fuel to sustain 11 reactors once complete.",
+     "status_note": null
+    },
+    "sources": [
+     "web:4"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "TX-1 FABRICATES_FUEL_FOR Xe-100",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r022",
+    "from_id": "centrus",
+    "type": "SUPPLIES_ENRICHMENT",
+    "to_id": "antares",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2026-09-17",
+     "end_date": null,
+     "date_precision": "day",
+     "scope_note": "Multi-year HALEU contract. Deliveries start before the end of the decade.",
+     "status_note": null
+    },
+    "sources": [
+     "web:6"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Centrus SUPPLIES_ENRICHMENT Antares",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r023",
+    "from_id": "centrus",
+    "type": "SUPPLIES_ENRICHMENT",
+    "to_id": "x_energy",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "LEU and HALEU, under a long-term agreement with prepayments.",
+     "status_note": null
+    },
+    "sources": [
+     "web:11"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Centrus SUPPLIES_ENRICHMENT X-energy",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r024",
+    "from_id": "centrus",
+    "type": "SUPPLIES_ENRICHMENT",
+    "to_id": "radiant",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "HALEU, under a long-term agreement with prepayments.",
+     "status_note": null
+    },
+    "sources": [
+     "web:11"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Centrus SUPPLIES_ENRICHMENT Radiant",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r025",
+    "from_id": "centrus",
+    "type": "SUPPLIES_ENRICHMENT",
+    "to_id": "oklo",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2026-11-11",
+     "end_date": null,
+     "date_precision": "day",
+     "scope_note": "HALEU for the Aurora powerhouses, with prepayments toward Centrus’s new capacity.",
+     "status_note": null
+    },
+    "sources": [
+     "web:7"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "Centrus SUPPLIES_ENRICHMENT Oklo",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r026",
+    "from_id": "doe",
+    "type": "RUNS",
+    "to_id": "haleu_program",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE RUNS DOE HALEU Availability Program",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r027",
+    "from_id": "doe",
+    "type": "AWARDED_FUNDING",
+    "to_id": "x_energy",
+    "modality": "confirmed",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": null,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": null,
+     "end_date": null,
+     "date_precision": null,
+     "scope_note": "A 50/50 cost share under the Advanced Reactor Demonstration Program, approved through March 2027.",
+     "status_note": null
+    },
+    "sources": [
+     "web:10"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE AWARDED_FUNDING X-energy",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r028",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "triso_x",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 1,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-04-09",
+     "end_date": "2025-04-09",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO TRISO-X",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r029",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "kairos",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 1,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-04-09",
+     "end_date": "2025-04-09",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Kairos",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r030",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "radiant",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 1,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-04-09",
+     "end_date": "2025-04-09",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Radiant",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r031",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "westinghouse",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 1,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-04-09",
+     "end_date": "2025-04-09",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Westinghouse",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r032",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "terrapower",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 1,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-04-09",
+     "end_date": "2025-04-09",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO TerraPower",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r033",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "antares",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 2,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-08-26",
+     "end_date": "2025-08-26",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Antares",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r034",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "standard_nuclear",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 2,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-08-26",
+     "end_date": "2025-08-26",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Standard Nuclear",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r035",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "nasa",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 3,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2026-07-23",
+     "end_date": "2026-07-23",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8",
+     "web:9"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO NASA",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r036",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "radiant",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 3,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2026-07-23",
+     "end_date": "2026-07-23",
+     "date_precision": "day",
+     "scope_note": null,
+     "status_note": null
+    },
+    "sources": [
+     "web:8",
+     "web:9"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Radiant",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r037",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "abilene_christian",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 2,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-08-26",
+     "end_date": "2025-08-26",
+     "date_precision": "day",
+     "scope_note": "Selected together with Natura Resources.",
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Abilene Christian University",
+     "v2_record": null
+    }
+   },
+   {
+    "id": "r038",
+    "from_id": "haleu_program",
+    "type": "ALLOCATES_HALEU_TO",
+    "to_id": "natura_resources",
+    "modality": "conditional",
+    "properties": {
+     "ownership_pct": null,
+     "amount_usd": null,
+     "min_volume": null,
+     "max_volume": null,
+     "volume_unit": null,
+     "unit_count": null,
+     "term_years": null,
+     "program_round": 2,
+     "round_stage": null,
+     "is_lead": null,
+     "is_current": null,
+     "role_title": null,
+     "market_segment": null,
+     "start_date": "2025-08-26",
+     "end_date": "2025-08-26",
+     "date_precision": "day",
+     "scope_note": "Selected together with Abilene Christian University.",
+     "status_note": null
+    },
+    "sources": [
+     "web:8"
+    ],
+    "confidence": "high",
+    "raw": {
+     "source_origin": "primary_entry",
+     "promoted_from_ids": [],
+     "raw_text": "DOE HALEU Availability Program ALLOCATES_HALEU_TO Natura Resources",
+     "v2_record": null
+    }
+   }
+  ],
+  "unverified_claims": [],
+  "open_gaps": []
+ },
+ "log": {
+  "changes": [],
+  "analyses": []
+ },
+ "inbox": {
+  "runs": [],
+  "cursors": {},
+  "signals": [],
+  "pages": [],
+  "held": []
+ },
+ "picks": {
+  "focus": {
+   "enablers": [
+    "centrus",
+    "haleu_program",
+    "fuel_line_pilot"
+   ],
+   "extraUsers": [],
+   "capacity": {
+    "fabrication": {
+     "rows": [
+      {
+       "entity": "sn0",
+       "metric": "annual_fuel_capacity",
+       "status": "actual"
+      },
+      {
+       "entity": "tx2",
+       "metric": "expected_capacity"
+      }
+     ],
+     "note": "TX-1 is not on this scale, because its source counts pebbles: 700,000 a year."
+    }
+   }
+  }
+ }
+}

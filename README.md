@@ -10,7 +10,7 @@ Nuclear energy is the example that comes with it, with TRISO fuel as a theme tha
 
 Next.js 16 (App Router), React 19, React Flow 13, Postgres.
 
-**This repository holds the code and the schemas, not the data.** It comes with a small sample in which every company, person, number and source is made up, so you can run it and see every page work. Your own data stays in your own database.
+**This repository holds the code and the schemas, not the data.** It comes with a small sample in which every company, person, number and source is made up, so you can run it and see every page work, and a small example of real, public-record facts. Your own data stays in your own database.
 
 ## Run it
 
@@ -24,10 +24,16 @@ npm run dev
 
 Open http://localhost:3000. You see the sample until you add data of your own.
 
+To see it with real names, load the small example: about 30 links from the TRISO and HALEU supply chain, taken only from SEC filings and US Department of Energy pages. It is an excerpt and not investment advice.
+
+```bash
+mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
+```
+
 | Command | What it does |
 | --- | --- |
 | `npm run build` | Checks the data, then builds. A broken link or missing source stops the build. |
-| `npm run validate` | Checks the sample and your data against the schemas, plus links, sources, counts and picks. |
+| `npm run validate` | Checks the sample, the example and your data against the schemas, plus links, sources, counts and picks. |
 | `npm test` | Tests what is derived from the data and the whole update path, on the sample. Set `TEST_DATABASE_URL` to test the database code too. |
 | `npm run typecheck` | TypeScript. |
 | `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`. |
@@ -71,7 +77,7 @@ And one about people: a person counts as acting for a firm when they work there 
 | --- | --- |
 | Schemas, database tables, the code | Companies, people, deals, links, figures, dates |
 | The steps, topics and wording of the nuclear pages | Every source and quote |
-| The made-up sample | Saved answers and the log of changes |
+| The made-up sample, and the small real example | Saved answers and the log of changes |
 | The topics the automatic research searches for | The pages it has read and what waits for you |
 | | Your picks: which names are in the TRISO view, what the checks watch for, searches of your own, example questions |
 

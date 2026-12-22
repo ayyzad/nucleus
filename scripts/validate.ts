@@ -1,4 +1,4 @@
-/** npm run validate: the sample and the data in use, each against its schemas, then references, counts and picks. Also runs before every build. */
+/** npm run validate: the sample, the example and the data in use, each against its schemas, then references, counts and picks. Also runs before every build. */
 import './env';
 import { getIndustry } from '@/industries';
 import type { Dataset } from '@/industries/types';
@@ -17,9 +17,9 @@ const report = (name: string, d: Dataset | null, problems: string[]) => {
   if (problems.length > 40) console.log(`      …and ${problems.length - 40} more`);
   bad += problems.length;
 };
-for (const f of readdirSync('sample').filter(x => x.endsWith('.json'))) {
-  try { report(`sample/${f}`, parseDataset(JSON.parse(readFileSync(`sample/${f}`, 'utf8')), getIndustry).data, []); }
-  catch (e) { if (!(e instanceof ChangesetError)) throw e; report(`sample/${f}`, null, e.problems); }
+for (const f of ['sample', 'examples'].flatMap(dir => readdirSync(dir).filter(x => x.endsWith('.json')).map(x => `${dir}/${x}`))) {
+  try { report(f, parseDataset(JSON.parse(readFileSync(f, 'utf8')), getIndustry).data, []); }
+  catch (e) { if (!(e instanceof ChangesetError)) throw e; report(f, null, e.problems); }
 }
 const store = getStore();
 try {

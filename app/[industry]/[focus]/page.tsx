@@ -67,11 +67,11 @@ export default async function FocusPage({ params }: PageProps<{ focus: string }>
       <section className="cells hero">
         <div className="cell lead">
           <div><h1>{f.headline}</h1><p className="muted" style={{ marginTop: 10, maxWidth: '46ch' }}>{f.description}</p></div>
-          <div className="duel">
+          {main && <><div className="duel">
             <span className="v num hot">{main.running}</span><span className="v num">{main.announced}</span><span />
             <span className="l">{main.unit} of capacity running</span><span className="l">{main.unit} announced</span>
           </div>
-          <p className="muted small" style={{ maxWidth: '60ch' }}>Announced capacity is {Math.round(main.announced / main.running)} times what runs today, across the {main.bars.length} plants that report in {main.unit}.</p>
+          <p className="muted small" style={{ maxWidth: '60ch' }}>{main.running > 0 && main.announced > main.running ? <>Announced capacity is {Math.round(main.announced / main.running)} times what runs today, across</> : 'Across'} the {main.bars.length} {main.bars.length === 1 ? 'plant' : 'plants'} that report in {main.unit}.</p></>}
         </div>
         {f.layers && <div className="cell" style={{ display: 'grid', alignItems: 'center' }}><Particle layers={f.layers} /></div>}
       </section>
@@ -92,20 +92,20 @@ export default async function FocusPage({ params }: PageProps<{ focus: string }>
         </table></div>
       </Section>
 
-      <section className="cells c2">{caps.map(c => <div className="cell" key={c.id}><CapacityChart m={m} c={c} /></div>)}</section>
+      {caps.length > 0 && <section className={`cells ${caps.length > 1 ? 'c2' : ''}`}>{caps.map(c => <div className="cell" key={c.id}><CapacityChart m={m} c={c} /></div>)}</section>}
 
       <section className="cells c2">
         <div className="cell flush"><div className="cell-h"><h2>Coming up</h2><span className="muted small">{upcoming.length} dates</span></div><EventList m={m} rows={[...late, ...upcoming]} limit={7} /><Link className="more" href={`${base}/events?scope=@focus`}>All {f.name} events</Link></div>
         <div className="cell flush"><div className="cell-h"><h2>Latest developments</h2><span className="muted small">{past.length} so far</span></div><EventList m={m} rows={past} limit={7} /><Link className="more" href={`${base}/events?scope=@focus&phase=past`}>All that has happened</Link></div>
       </section>
 
-      <Section title={`Who is betting on more than one ${f.name} company`} note={`${funders.length} private backers have money in the ${f.name} chain. These ${repeat.length} are in at least two of its companies, with the person a source ties to each one.`}>
+      {repeat.length > 0 && <Section title={`Who is betting on more than one ${f.name} company`} note={`${funders.length} private backers have money in the ${f.name} chain. These ${repeat.length} are in at least two of its companies, with the person a source ties to each one.`}>
         <div className="tw cards"><table><thead><tr><th>Investor</th><th>Company</th><th>Rounds</th><th>People on it</th></tr></thead>
           <tbody>{repeat.flatMap(b => inCore(b).map((x, i) => <tr key={b.id + x.company} className={i ? 'cont' : undefined}><td>{i === 0 && <Ent {...ent(m, b.id)} focus={false} />}</td><td><Ent {...ent(m, x.company)} focus={false} /></td>
             <td>{x.rounds.length ? x.rounds.map((q, k) => <span key={q.id}>{k > 0 && ', '}<Link className="link nowrap" prefetch={false} href={`${base}/entities/${q.id}`}>{roundName(m, q.id)}</Link>{q.lead && ' (lead)'}</span>) : <span className="none">{m.get(x.company).entity_type === 'company' ? 'Round not named' : 'Backs the project'}</span>}</td>
             <td className="wide">{b.group === 'Individuals' ? <span className="muted">Own money</span> : <Helpers m={m} list={x.people} />}</td></tr>))}</tbody></table></div>
         <p style={{ marginTop: 10 }}><Link className="link" href={`${base}/capital?scope=@focus`}>Every {f.name} investor, round and person</Link></p>
-      </Section>
+      </Section>}
 
       <Section title={`The ${f.name} network`} note="Makers, reactors, plants, lead and repeat investors, founders, board members and the government programs they depend on. Click anyone to see their links; double-click to open their profile.">
         <NetworkExplorer nodes={around.nodes} edges={around.edges} view="force" height={680} />

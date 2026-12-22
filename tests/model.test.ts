@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import type { Dataset } from '@/industries/types';
 import { chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Placed } from '@/components/graph/layout';
 import { configCheck, integrity } from '@/lib/check';
 import { capacityBars, pairings } from '@/lib/focus';
@@ -15,6 +17,15 @@ const lanes = [...m.lanes, ...BANDS];
 const overlaps = (ps: Placed[]) => ps.filter((a, i) => ps.slice(i + 1).some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)).length;
 
 test('the sample passes the whole gate', () => assert.deepEqual(problemsIn(config, sample()), []));
+
+test('the example with real names holds public records only: no people, no investors, no deals', () => {
+  const d = JSON.parse(readFileSync('examples/nuclear.json', 'utf8')) as Dataset;
+  assert.deepEqual(problemsIn(config, d), []);
+  assert.deepEqual(d.kb.entities.filter(e => ['person', 'investor', 'financing_round'].includes(e.entity_type)), []);
+  assert.ok(Object.values(d.kb.sources).every(s => /^https:\/\/www\.(sec|energy|nrc)\.gov\//.test(s.url ?? '')));
+  assert.ok(d.kb.relationships.every(r => r.type === 'FEEDS' || r.sources.length));
+  assert.ok(!d.log.changes.length && !d.log.analyses.length);
+});
 
 test('a pick that names something missing is reported', () => {
   const d = sample();
