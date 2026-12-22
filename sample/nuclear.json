@@ -1,0 +1,6816 @@
+{
+  "industry": "nuclear",
+  "kb": {
+    "$schema": "./nuclear_triso.overlay.schema.json",
+    "meta": {
+      "schema_version": "3.5.0",
+      "domain": "nuclear_triso_haleu",
+      "previous_schema_version": null,
+      "as_of": "2026-12-01",
+      "counts": {
+        "entities": 55,
+        "relationships": 89,
+        "sources": 8,
+        "unverified_claims": 1,
+        "open_gaps": 3
+      },
+      "canonical_units_policy": {
+        "currency": "USD",
+        "mass_flow": "MTU/yr",
+        "electric_power": "MWe"
+      },
+      "domain_vocab": {
+        "roles": [
+          "supply_chain_stage",
+          "uranium_origin_country",
+          "miner",
+          "converter",
+          "enricher",
+          "fuel_fabricator",
+          "fuel_fabricator_planned",
+          "reactor_developer",
+          "parent_company",
+          "component_manufacturer",
+          "utility",
+          "hyperscaler",
+          "site_asset",
+          "reactor_design",
+          "regulator",
+          "allocator",
+          "offtaker_customer",
+          "allocation_program",
+          "research_institution",
+          "investor",
+          "financing_transaction",
+          "founder",
+          "executive",
+          "technical_lead",
+          "venture_partner",
+          "board_member",
+          "angel_investor"
+        ],
+        "tags": [
+          "uranium_mining",
+          "uf6_conversion",
+          "haleu",
+          "centrifuge_enrichment",
+          "laser_enrichment",
+          "triso",
+          "toll_fabrication",
+          "pebble_bed",
+          "htgr",
+          "helium_cooled",
+          "smr",
+          "microreactor",
+          "lwr",
+          "leu_plus",
+          "nuclear_graphite",
+          "data_center_power",
+          "defense_microreactor"
+        ],
+        "units": [
+          "index",
+          "MTU/yr",
+          "USD",
+          "MWe",
+          "count"
+        ],
+        "relationship_types": [
+          "FEEDS",
+          "SUPPLIES_URANIUM_TO",
+          "OPERATES_AT",
+          "OPERATES",
+          "DEVELOPS_REACTOR_MODEL",
+          "BLOCKED_FROM",
+          "RUNS",
+          "ALLOCATES_HALEU_TO",
+          "AWARDED_FUNDING",
+          "REVIEWS_LICENSE_FOR",
+          "LICENSED",
+          "TESTED_AT",
+          "SUPPLIES_FUEL",
+          "SUPPLIES_ENRICHMENT",
+          "PARTNERS_WITH",
+          "COMPETES_WITH",
+          "SUPPLIES_REACTORS_TO",
+          "DEPLOYS_REACTOR_MODEL",
+          "OFFTAKES_POWER_FROM",
+          "BACKS_PROJECT",
+          "OWNS",
+          "RAISED_FINANCING",
+          "PARTICIPATES_IN_FINANCING",
+          "WORKS_AT",
+          "BOARD_MEMBER_OF"
+        ]
+      },
+      "source_note": "Sample data. Every name, number and source here is made up.",
+      "raw_v2_meta": null
+    },
+    "sources": {
+      "web:1": {
+        "id": "web:1",
+        "source_type": "sec_filing",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "aldermoss",
+          "birchwick",
+          "cedarfen",
+          "elmhollow",
+          "maplewend",
+          "oakumber",
+          "pinelark",
+          "quincemark"
+        ],
+        "referenced_relationship_ids": [
+          "r049",
+          "r050",
+          "r051",
+          "r052"
+        ],
+        "url": "https://example.com/sample/1",
+        "title": "Sample register of listed companies",
+        "publisher": "Sample Exchange",
+        "published_date": "2026-11-02"
+      },
+      "web:2": {
+        "id": "web:2",
+        "source_type": "web_article",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "stage_1",
+          "stage_2",
+          "stage_3",
+          "stage_4",
+          "stage_5",
+          "stage_6",
+          "country_canada",
+          "country_australia",
+          "aldermoss",
+          "birchwick",
+          "cedarfen",
+          "dogthorn",
+          "elmhollow",
+          "firlode",
+          "elmfir_jv",
+          "hazelquill",
+          "junipence",
+          "larchmoor",
+          "maplewend",
+          "tamarind",
+          "oakumber",
+          "pinelark",
+          "quincemark",
+          "sprucefold_mine"
+        ],
+        "referenced_relationship_ids": [
+          "r001",
+          "r002",
+          "r003",
+          "r004",
+          "r005",
+          "r006",
+          "r007",
+          "r008",
+          "r009",
+          "r010",
+          "r011",
+          "r012",
+          "r013",
+          "r014",
+          "r015",
+          "r016",
+          "r017",
+          "r018",
+          "r019",
+          "r026",
+          "r034",
+          "r035",
+          "r036",
+          "r037",
+          "r038",
+          "r039",
+          "r040",
+          "r041"
+        ],
+        "url": "https://example.com/sample/2",
+        "title": "Who supplies whom in the sample fuel cycle",
+        "publisher": "Sample Times",
+        "published_date": "2026-10-01"
+      },
+      "web:3": {
+        "id": "web:3",
+        "source_type": "web_article",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "elm_one",
+          "elm_two",
+          "fir_plant",
+          "cedar_works"
+        ],
+        "referenced_relationship_ids": [
+          "r020",
+          "r021",
+          "r022",
+          "r023"
+        ],
+        "url": "https://example.com/sample/3",
+        "title": "Plants running and planned",
+        "publisher": "Sample Times",
+        "published_date": "2026-09-14"
+      },
+      "web:4": {
+        "id": "web:4",
+        "source_type": "press_release",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "willowdusk",
+          "yewgate",
+          "rowanfell",
+          "thornapple",
+          "hazelquill_series_a",
+          "hazelquill_series_b",
+          "junipence_seed",
+          "junipence_series_a",
+          "firlode_series_a"
+        ],
+        "referenced_relationship_ids": [
+          "r053",
+          "r054",
+          "r055",
+          "r056",
+          "r057",
+          "r058",
+          "r059",
+          "r060",
+          "r061",
+          "r062",
+          "r063",
+          "r064",
+          "r065",
+          "r066",
+          "r067",
+          "r068",
+          "r069",
+          "r079",
+          "r080",
+          "r083",
+          "r085",
+          "r088",
+          "r089"
+        ],
+        "url": "https://example.com/sample/4",
+        "title": "Sample funding rounds, a list",
+        "publisher": "Sample Times",
+        "published_date": "2026-08-20"
+      },
+      "web:5": {
+        "id": "web:5",
+        "source_type": "web_article",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "ada",
+          "ben",
+          "cleo",
+          "dev",
+          "esme",
+          "finn",
+          "gia",
+          "hugo",
+          "ines",
+          "jon"
+        ],
+        "referenced_relationship_ids": [
+          "r070",
+          "r071",
+          "r072",
+          "r073",
+          "r074",
+          "r075",
+          "r076",
+          "r077",
+          "r078",
+          "r081",
+          "r082",
+          "r084",
+          "r086",
+          "r087"
+        ],
+        "url": "https://example.com/sample/5",
+        "title": "Boards and founders in the sample",
+        "publisher": "Sample Times",
+        "published_date": "2026-08-21"
+      },
+      "web:6": {
+        "id": "web:6",
+        "source_type": "regulatory_filing",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "sample_energy_department",
+          "sample_haleu_program"
+        ],
+        "referenced_relationship_ids": [
+          "r027",
+          "r028",
+          "r029",
+          "r030"
+        ],
+        "url": "https://example.com/sample/6",
+        "title": "Sample allocations and awards",
+        "publisher": "Sample Energy Department",
+        "published_date": "2026-07-07"
+      },
+      "web:7": {
+        "id": "web:7",
+        "source_type": "web_article",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "pinelark_river",
+          "sample_army"
+        ],
+        "referenced_relationship_ids": [
+          "r042",
+          "r043",
+          "r044",
+          "r045",
+          "r046",
+          "r047",
+          "r048"
+        ],
+        "url": "https://example.com/sample/7",
+        "title": "Data centers sign for sample reactors",
+        "publisher": "Sample Times",
+        "published_date": "2026-11-18"
+      },
+      "web:8": {
+        "id": "web:8",
+        "source_type": "regulatory_filing",
+        "resolution_status": "resolved",
+        "topic_scope": "Sample",
+        "referenced_entity_ids": [
+          "hq80",
+          "jp5",
+          "sample_regulator",
+          "sample_national_lab"
+        ],
+        "referenced_relationship_ids": [
+          "r024",
+          "r025",
+          "r031",
+          "r032",
+          "r033"
+        ],
+        "url": "https://example.com/sample/8",
+        "title": "Sample license reviews",
+        "publisher": "Sample Regulator",
+        "published_date": "2026-11-20"
+      }
+    },
+    "entities": [
+      {
+        "id": "stage_1",
+        "name": "Mining & milling",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Ore to yellowcake",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_1_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 1,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 1 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Mining & milling",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "stage_2",
+        "name": "Conversion",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Yellowcake to gas",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_2_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 2,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 2 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Conversion",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "stage_3",
+        "name": "Enrichment",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Gas to LEU and HALEU",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_3_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 3,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 3 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Enrichment",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "stage_4",
+        "name": "Deconversion",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Gas back to oxide or metal",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_4_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 4,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 4 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Deconversion",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "stage_5",
+        "name": "TRISO & fuel fabrication",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Kernels, coatings and finished fuel",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_5_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 5,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 5 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=TRISO & fuel fabrication",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "stage_6",
+        "name": "Reactors",
+        "entity_type": "stage",
+        "roles": [
+          "supply_chain_stage"
+        ],
+        "description": "Designs and the sites that run them",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "stage_6_m01",
+            "metric_key": "supply_chain_sequence_index",
+            "metric_type": "sequence_order",
+            "status_kind": "static_spec",
+            "value": 6,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "index",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:2"
+            ],
+            "raw": {
+              "raw_text": "supply_chain_sequence_index: 6 index",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Reactors",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "country_canada",
+        "name": "Canada",
+        "entity_type": "country",
+        "roles": [
+          "uranium_origin_country"
+        ],
+        "description": "Source of ore in this sample",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "CA",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Canada",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "country_australia",
+        "name": "Australia",
+        "entity_type": "country",
+        "roles": [
+          "uranium_origin_country"
+        ],
+        "description": "Source of ore in this sample",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "AU",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Australia",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "aldermoss",
+        "name": "Aldermoss Mining",
+        "entity_type": "company",
+        "roles": [
+          "miner"
+        ],
+        "description": "Uranium miner",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "CA",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZALD",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "uranium_mining"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Aldermoss Mining",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "birchwick",
+        "name": "Birchwick Conversion",
+        "entity_type": "company",
+        "roles": [
+          "converter"
+        ],
+        "description": "Turns yellowcake into gas",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZBIR",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "uf6_conversion"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Birchwick Conversion",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "cedarfen",
+        "name": "Cedarfen Enrichment",
+        "entity_type": "company",
+        "roles": [
+          "enricher"
+        ],
+        "description": "Runs the one working HALEU line in this sample",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZCED",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "cedarfen_m01",
+            "metric_key": "annual_haleu_production_rate",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "actual",
+            "value": 0.9,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": "2026-12-01",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "annual_haleu_production_rate: 0.9 MTU/yr",
+              "v2_metric": null
+            }
+          },
+          {
+            "id": "cedarfen_m02",
+            "metric_key": "annual_haleu_production_rate",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "target",
+            "value": 12,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": "2029-01-01",
+            "target_end_date": "2029-12-31",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "annual_haleu_production_rate: 12 MTU/yr",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [
+          "haleu",
+          "centrifuge_enrichment"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Cedarfen Enrichment",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "dogthorn",
+        "name": "Dogthorn Laser",
+        "entity_type": "company",
+        "roles": [
+          "enricher"
+        ],
+        "description": "Laser enrichment, still a test loop",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "dogthorn_m01",
+            "metric_key": "planned_haleu_production_capacity",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "target",
+            "value": 4,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": "2030-01-01",
+            "target_end_date": "2030-12-31",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "planned_haleu_production_capacity: 4 MTU/yr",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [
+          "haleu",
+          "laser_enrichment"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Dogthorn Laser",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "elmhollow",
+        "name": "Elmhollow Fuel",
+        "entity_type": "company",
+        "roles": [
+          "fuel_fabricator"
+        ],
+        "description": "Makes TRISO fuel for others",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZELM",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "elmhollow_m01",
+            "metric_key": "total_revenue_q3_2026",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 7400000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2026-09-30",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:1"
+            ],
+            "raw": {
+              "raw_text": "total_revenue_q3_2026: 7400000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [
+          "triso",
+          "haleu",
+          "toll_fabrication"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Elmhollow Fuel",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "firlode",
+        "name": "Firlode Fuel",
+        "entity_type": "company",
+        "roles": [
+          "fuel_fabricator_planned"
+        ],
+        "description": "Plans a second TRISO plant",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "triso",
+          "haleu"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Firlode Fuel",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "elmfir_jv",
+        "name": "Elmhollow Firlode Joint Venture",
+        "entity_type": "company",
+        "roles": [
+          "fuel_fabricator"
+        ],
+        "description": "Shared pebble line",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "joint_venture",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "triso",
+          "pebble_bed"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Elmhollow Firlode Joint Venture",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "hazelquill",
+        "name": "Hazelquill Reactors",
+        "entity_type": "company",
+        "roles": [
+          "reactor_developer"
+        ],
+        "description": "Pebble-bed reactor developer",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [
+          {
+            "id": "hazelquill_d01",
+            "event_key": "pinelark_agreement",
+            "label": "Agreed to study twelve units at Pinelark River",
+            "event_type": "commercial_contract",
+            "is_target": false,
+            "date_precision": "day",
+            "start_date": "2026-11-18",
+            "end_date": "2026-11-18",
+            "sources": [
+              "web:7"
+            ],
+            "raw": {
+              "raw_text": "pinelark_agreement: 2026-11-18",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso",
+          "haleu",
+          "htgr",
+          "pebble_bed",
+          "helium_cooled",
+          "smr"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Hazelquill Reactors",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "junipence",
+        "name": "Junipence Power",
+        "entity_type": "company",
+        "roles": [
+          "reactor_developer"
+        ],
+        "description": "Truck-sized reactor developer",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [
+          {
+            "id": "junipence_d01",
+            "event_key": "first_unit_target",
+            "label": "Target start of the first JP-5",
+            "event_type": "operations_target",
+            "is_target": true,
+            "date_precision": "year",
+            "start_date": "2027-01-01",
+            "end_date": "2027-12-31",
+            "sources": [
+              "web:7"
+            ],
+            "raw": {
+              "raw_text": "first_unit_target: 2027-01-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso",
+          "haleu",
+          "microreactor",
+          "helium_cooled"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Junipence Power",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "larchmoor",
+        "name": "Larchmoor Nuclear",
+        "entity_type": "company",
+        "roles": [
+          "reactor_developer"
+        ],
+        "description": "Small light-water reactor developer",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "GB",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "smr",
+          "lwr",
+          "leu_plus"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Larchmoor Nuclear",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "maplewend",
+        "name": "Maplewend Holdings",
+        "entity_type": "company",
+        "roles": [
+          "parent_company"
+        ],
+        "description": "Industrial group that owns most of Larchmoor",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "GB",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZMAP",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Maplewend Holdings",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "tamarind",
+        "name": "Tamarind Fuel Services",
+        "entity_type": "company",
+        "roles": [
+          "fuel_fabricator"
+        ],
+        "description": "Fuel for light-water reactors, half owned by Larchmoor",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "GB",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "lwr",
+          "leu_plus"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Tamarind Fuel Services",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "oakumber",
+        "name": "Oakumber Graphite",
+        "entity_type": "company",
+        "roles": [
+          "component_manufacturer"
+        ],
+        "description": "Nuclear graphite blocks",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "JP",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZOAK",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "nuclear_graphite"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Oakumber Graphite",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "pinelark",
+        "name": "Pinelark Electric",
+        "entity_type": "company",
+        "roles": [
+          "utility"
+        ],
+        "description": "Regional utility",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZPIN",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Pinelark Electric",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "quincemark",
+        "name": "Quincemark Cloud",
+        "entity_type": "company",
+        "roles": [
+          "hyperscaler"
+        ],
+        "description": "Data-center operator",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "public",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": {
+          "ticker": "ZZQUI",
+          "exchange": "NYSE"
+        },
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "data_center_power"
+        ],
+        "sources": [
+          "web:2",
+          "web:1"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Quincemark Cloud",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "elm_one",
+        "name": "Elm One",
+        "entity_type": "facility",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Pilot TRISO line",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "subsidiary",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "elm_one_m01",
+            "metric_key": "annual_fuel_capacity",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "actual",
+            "value": 0.5,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": "2026-12-01",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "annual_fuel_capacity: 0.5 MTU/yr",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "elm_one_d01",
+            "event_key": "first_fuel",
+            "label": "First fuel shipped from Elm One",
+            "event_type": "technical_milestone",
+            "is_target": false,
+            "date_precision": "month",
+            "start_date": "2026-03-01",
+            "end_date": "2026-03-31",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "first_fuel: 2026-03-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso"
+        ],
+        "sources": [
+          "web:3"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Elm One",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "elm_two",
+        "name": "Elm Two",
+        "entity_type": "facility",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Commercial TRISO plant",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "subsidiary",
+          "operational_status": "under_construction",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "elm_two_m01",
+            "metric_key": "annual_fuel_capacity",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "target",
+            "value": 5,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": "2028-01-01",
+            "target_end_date": "2028-06-30",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "annual_fuel_capacity: 5 MTU/yr",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "elm_two_d01",
+            "event_key": "production_start_target",
+            "label": "Target start of production at Elm Two",
+            "event_type": "operations_target",
+            "is_target": true,
+            "date_precision": "half_year",
+            "start_date": "2028-01-01",
+            "end_date": "2028-06-30",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "production_start_target: 2028-01-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso"
+        ],
+        "sources": [
+          "web:3"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Elm Two",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "fir_plant",
+        "name": "Firlode plant",
+        "entity_type": "facility",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Second TRISO plant",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "subsidiary",
+          "operational_status": "planned",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "fir_plant_m01",
+            "metric_key": "design_scale_capacity",
+            "metric_type": "production_capacity_mass",
+            "status_kind": "target",
+            "value": 8,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MTU/yr",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": "2029-01-01",
+            "target_end_date": "2029-12-31",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "design_scale_capacity: 8 MTU/yr",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "fir_plant_d01",
+            "event_key": "construction_start_target",
+            "label": "Target start of construction at the Firlode plant",
+            "event_type": "construction",
+            "is_target": true,
+            "date_precision": "quarter",
+            "start_date": "2026-07-01",
+            "end_date": "2026-09-30",
+            "sources": [
+              "web:3"
+            ],
+            "raw": {
+              "raw_text": "construction_start_target: 2026-07-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso"
+        ],
+        "sources": [
+          "web:3"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Firlode plant",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "cedar_works",
+        "name": "Cedarfen works",
+        "entity_type": "facility",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Centrifuge hall",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "subsidiary",
+          "operational_status": "operating",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "centrifuge_enrichment",
+          "haleu"
+        ],
+        "sources": [
+          "web:3"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Cedarfen works",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "hq80",
+        "name": "HQ-80",
+        "entity_type": "product_model",
+        "roles": [
+          "reactor_design"
+        ],
+        "description": "80 MWe pebble-bed reactor",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "pre_operational",
+          "regulatory_status": "under_review",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": {
+          "spec_type": "nuclear_reactor",
+          "attributes": {
+            "developer_entity_id": "hazelquill",
+            "reactor_class": "smr",
+            "coolant": "helium",
+            "fuel_form": "triso_pebble",
+            "is_transportable": false,
+            "electric_output_mwe": 80,
+            "thermal_output_mwth": 200
+          }
+        },
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "hq80_m01",
+            "metric_key": "reactor_electric_output",
+            "metric_type": "power_output_electric",
+            "status_kind": "static_spec",
+            "value": 80,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MWe",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:8"
+            ],
+            "raw": {
+              "raw_text": "reactor_electric_output: 80 MWe",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "hq80_d01",
+            "event_key": "license_decision_target",
+            "label": "License decision due on the HQ-80",
+            "event_type": "regulatory",
+            "is_target": true,
+            "date_precision": "quarter",
+            "start_date": "2027-04-01",
+            "end_date": "2027-06-30",
+            "sources": [
+              "web:8"
+            ],
+            "raw": {
+              "raw_text": "license_decision_target: 2027-04-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "triso",
+          "haleu",
+          "htgr",
+          "pebble_bed"
+        ],
+        "sources": [
+          "web:8"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=HQ-80",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "jp5",
+        "name": "JP-5",
+        "entity_type": "product_model",
+        "roles": [
+          "reactor_design"
+        ],
+        "description": "5 MWe reactor that travels by truck",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "pre_operational",
+          "regulatory_status": "unknown",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": {
+          "spec_type": "nuclear_reactor",
+          "attributes": {
+            "developer_entity_id": "junipence",
+            "reactor_class": "microreactor",
+            "coolant": "helium",
+            "fuel_form": "triso",
+            "is_transportable": true,
+            "electric_output_mwe": 5,
+            "thermal_output_mwth": 15
+          }
+        },
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "jp5_m01",
+            "metric_key": "reactor_electric_output",
+            "metric_type": "power_output_electric",
+            "status_kind": "static_spec",
+            "value": 5,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "MWe",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:8"
+            ],
+            "raw": {
+              "raw_text": "reactor_electric_output: 5 MWe",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [],
+        "tags": [
+          "triso",
+          "haleu",
+          "microreactor"
+        ],
+        "sources": [
+          "web:8"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=JP-5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "pinelark_river",
+        "name": "Pinelark River site",
+        "entity_type": "project",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Twelve HQ-80 units planned beside a data center",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "unknown",
+          "operational_status": "planned",
+          "regulatory_status": "unknown",
+          "status_note": "Feasibility stage, no price disclosed"
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [
+          {
+            "id": "pinelark_river_m01",
+            "metric_key": "planned_reactor_units",
+            "metric_type": "unit_count",
+            "status_kind": "target",
+            "value": 12,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "count",
+            "as_of_date": null,
+            "as_of_precision": null,
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:7"
+            ],
+            "raw": {
+              "raw_text": "planned_reactor_units: 12 count",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "pinelark_river_d01",
+            "event_key": "investment_decision_target",
+            "label": "Target investment decision for Pinelark River",
+            "event_type": "commercial_contract",
+            "is_target": true,
+            "date_precision": "half_year",
+            "start_date": "2027-07-01",
+            "end_date": "2027-12-31",
+            "sources": [
+              "web:7"
+            ],
+            "raw": {
+              "raw_text": "investment_decision_target: 2027-07-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "htgr",
+          "data_center_power"
+        ],
+        "sources": [
+          "web:7"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Pinelark River site",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sprucefold_mine",
+        "name": "Sprucefold mine",
+        "entity_type": "project",
+        "roles": [
+          "site_asset"
+        ],
+        "description": "Uranium mine stopped by a local ban",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "AU",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "unknown",
+          "operational_status": "blocked",
+          "regulatory_status": "license_refused",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "uranium_mining"
+        ],
+        "sources": [
+          "web:2"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sprucefold mine",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sample_regulator",
+        "name": "Sample Regulator",
+        "entity_type": "agency",
+        "roles": [
+          "regulator"
+        ],
+        "description": "Licenses reactors and fuel plants in this sample",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:8"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sample Regulator",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sample_energy_department",
+        "name": "Sample Energy Department",
+        "entity_type": "agency",
+        "roles": [
+          "allocator"
+        ],
+        "description": "Hands out HALEU and awards",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:6"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sample Energy Department",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sample_army",
+        "name": "Sample Army",
+        "entity_type": "agency",
+        "roles": [
+          "offtaker_customer"
+        ],
+        "description": "Wants small reactors for its bases",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "defense_microreactor"
+        ],
+        "sources": [
+          "web:7"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sample Army",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sample_haleu_program",
+        "name": "Sample HALEU Program",
+        "entity_type": "program",
+        "roles": [
+          "allocation_program"
+        ],
+        "description": "Allocates government HALEU to developers",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [
+          {
+            "id": "sample_haleu_program_d01",
+            "event_key": "round_two",
+            "label": "Second round of HALEU allocations",
+            "event_type": "regulatory",
+            "is_target": false,
+            "date_precision": "day",
+            "start_date": "2026-07-07",
+            "end_date": "2026-07-07",
+            "sources": [
+              "web:6"
+            ],
+            "raw": {
+              "raw_text": "round_two: 2026-07-07",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [
+          "haleu"
+        ],
+        "sources": [
+          "web:6"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sample HALEU Program",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "sample_national_lab",
+        "name": "Sample National Laboratory",
+        "entity_type": "institution",
+        "roles": [
+          "research_institution"
+        ],
+        "description": "Tests TRISO fuel",
+        "location": {
+          "city": "Sampleton",
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [
+          "triso"
+        ],
+        "sources": [
+          "web:8"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Sample National Laboratory",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "willowdusk",
+        "name": "Willowdusk Ventures",
+        "entity_type": "investor",
+        "roles": [
+          "investor"
+        ],
+        "description": "Early-stage fund",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Willowdusk Ventures",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "yewgate",
+        "name": "Yewgate Capital",
+        "entity_type": "investor",
+        "roles": [
+          "investor"
+        ],
+        "description": "Growth fund",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Yewgate Capital",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "rowanfell",
+        "name": "Rowanfell Partners",
+        "entity_type": "investor",
+        "roles": [
+          "investor"
+        ],
+        "description": "Seed fund",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Rowanfell Partners",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "thornapple",
+        "name": "Thornapple Growth",
+        "entity_type": "investor",
+        "roles": [
+          "investor"
+        ],
+        "description": "Late-stage fund",
+        "location": {
+          "city": null,
+          "region_or_state": null,
+          "country_code": "US",
+          "scope_note": null
+        },
+        "status": {
+          "ownership_status": "private",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Thornapple Growth",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "hazelquill_series_a",
+        "name": "Hazelquill Series A",
+        "entity_type": "financing_round",
+        "roles": [
+          "financing_transaction"
+        ],
+        "description": null,
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": {
+          "issuer_entity_id": "hazelquill",
+          "instrument_type": "equity_round",
+          "round_stage": "series_a",
+          "amount_usd": 90000000,
+          "post_money_valuation_usd": null
+        },
+        "metrics": [
+          {
+            "id": "hazelquill_series_a_m01",
+            "metric_key": "round_proceeds",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 90000000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2025-05-31",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_proceeds: 90000000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "hazelquill_series_a_d01",
+            "event_key": "round_closed",
+            "label": "Hazelquill Series A closed",
+            "event_type": "financing",
+            "is_target": false,
+            "date_precision": "month",
+            "start_date": "2025-05-01",
+            "end_date": "2025-05-31",
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_closed: 2025-05-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Hazelquill Series A",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "hazelquill_series_b",
+        "name": "Hazelquill Series B",
+        "entity_type": "financing_round",
+        "roles": [
+          "financing_transaction"
+        ],
+        "description": null,
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": {
+          "issuer_entity_id": "hazelquill",
+          "instrument_type": "equity_round",
+          "round_stage": "series_b",
+          "amount_usd": 310000000,
+          "post_money_valuation_usd": 1900000000
+        },
+        "metrics": [
+          {
+            "id": "hazelquill_series_b_m01",
+            "metric_key": "round_proceeds",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 310000000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2026-06-16",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_proceeds: 310000000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "hazelquill_series_b_d01",
+            "event_key": "round_closed",
+            "label": "Hazelquill Series B closed",
+            "event_type": "financing",
+            "is_target": false,
+            "date_precision": "day",
+            "start_date": "2026-06-16",
+            "end_date": "2026-06-16",
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_closed: 2026-06-16",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Hazelquill Series B",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "junipence_seed",
+        "name": "Junipence seed round",
+        "entity_type": "financing_round",
+        "roles": [
+          "financing_transaction"
+        ],
+        "description": null,
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": {
+          "issuer_entity_id": "junipence",
+          "instrument_type": "equity_round",
+          "round_stage": "seed",
+          "amount_usd": 14000000,
+          "post_money_valuation_usd": null
+        },
+        "metrics": [
+          {
+            "id": "junipence_seed_m01",
+            "metric_key": "round_proceeds",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 14000000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2024-09-30",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_proceeds: 14000000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "junipence_seed_d01",
+            "event_key": "round_closed",
+            "label": "Junipence seed round closed",
+            "event_type": "financing",
+            "is_target": false,
+            "date_precision": "month",
+            "start_date": "2024-09-01",
+            "end_date": "2024-09-30",
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_closed: 2024-09-01",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Junipence seed round",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "junipence_series_a",
+        "name": "Junipence Series A",
+        "entity_type": "financing_round",
+        "roles": [
+          "financing_transaction"
+        ],
+        "description": null,
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": {
+          "issuer_entity_id": "junipence",
+          "instrument_type": "equity_round",
+          "round_stage": "series_a",
+          "amount_usd": 75000000,
+          "post_money_valuation_usd": null
+        },
+        "metrics": [
+          {
+            "id": "junipence_series_a_m01",
+            "metric_key": "round_proceeds",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 75000000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2026-02-10",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_proceeds: 75000000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "junipence_series_a_d01",
+            "event_key": "round_closed",
+            "label": "Junipence Series A closed",
+            "event_type": "financing",
+            "is_target": false,
+            "date_precision": "day",
+            "start_date": "2026-02-10",
+            "end_date": "2026-02-10",
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_closed: 2026-02-10",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Junipence Series A",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "firlode_series_a",
+        "name": "Firlode Series A",
+        "entity_type": "financing_round",
+        "roles": [
+          "financing_transaction"
+        ],
+        "description": null,
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": {
+          "issuer_entity_id": "firlode",
+          "instrument_type": "equity_round",
+          "round_stage": "series_a",
+          "amount_usd": 42000000,
+          "post_money_valuation_usd": null
+        },
+        "metrics": [
+          {
+            "id": "firlode_series_a_m01",
+            "metric_key": "round_proceeds",
+            "metric_type": "financial_amount",
+            "status_kind": "actual",
+            "value": 42000000,
+            "min_value": null,
+            "max_value": null,
+            "qualifier": "exact",
+            "unit": "USD",
+            "as_of_date": "2026-08-20",
+            "as_of_precision": "day",
+            "target_start_date": null,
+            "target_end_date": null,
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_proceeds: 42000000 USD",
+              "v2_metric": null
+            }
+          }
+        ],
+        "dates": [
+          {
+            "id": "firlode_series_a_d01",
+            "event_key": "round_closed",
+            "label": "Firlode Series A closed",
+            "event_type": "financing",
+            "is_target": false,
+            "date_precision": "day",
+            "start_date": "2026-08-20",
+            "end_date": "2026-08-20",
+            "sources": [
+              "web:4"
+            ],
+            "raw": {
+              "raw_text": "round_closed: 2026-08-20",
+              "v2_date": null
+            }
+          }
+        ],
+        "tags": [],
+        "sources": [
+          "web:4"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Firlode Series A",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "ada",
+        "name": "Ada Sample",
+        "entity_type": "person",
+        "roles": [
+          "founder",
+          "executive"
+        ],
+        "description": "Founded Hazelquill after ten years in graphite",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Ada Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "ben",
+        "name": "Ben Sample",
+        "entity_type": "person",
+        "roles": [
+          "founder",
+          "executive"
+        ],
+        "description": "Founded Junipence",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Ben Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "cleo",
+        "name": "Cleo Sample",
+        "entity_type": "person",
+        "roles": [
+          "executive"
+        ],
+        "description": "Runs Elmhollow",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Cleo Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "dev",
+        "name": "Dev Sample",
+        "entity_type": "person",
+        "roles": [
+          "technical_lead"
+        ],
+        "description": "Fuel lead at Elmhollow, earlier at the national laboratory",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Dev Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "esme",
+        "name": "Esme Sample",
+        "entity_type": "person",
+        "roles": [
+          "executive"
+        ],
+        "description": "Runs Cedarfen",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Esme Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "finn",
+        "name": "Finn Sample",
+        "entity_type": "person",
+        "roles": [
+          "venture_partner",
+          "board_member"
+        ],
+        "description": "Partner at Willowdusk",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Finn Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "gia",
+        "name": "Gia Sample",
+        "entity_type": "person",
+        "roles": [
+          "venture_partner",
+          "board_member"
+        ],
+        "description": "Partner at Yewgate",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Gia Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "hugo",
+        "name": "Hugo Sample",
+        "entity_type": "person",
+        "roles": [
+          "venture_partner"
+        ],
+        "description": "Partner at Rowanfell",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Hugo Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "ines",
+        "name": "Ines Sample",
+        "entity_type": "person",
+        "roles": [
+          "venture_partner",
+          "board_member"
+        ],
+        "description": "Partner at Thornapple",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Ines Sample",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "jon",
+        "name": "Jon Sample",
+        "entity_type": "person",
+        "roles": [
+          "angel_investor"
+        ],
+        "description": "Invests own money in early rounds",
+        "location": null,
+        "status": {
+          "ownership_status": "not_applicable",
+          "operational_status": "active",
+          "regulatory_status": "not_applicable",
+          "status_note": null
+        },
+        "listing": null,
+        "domain_specs": null,
+        "financing_details": null,
+        "metrics": [],
+        "dates": [],
+        "tags": [],
+        "sources": [
+          "web:5"
+        ],
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "name=Jon Sample",
+          "v2_record": null
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "id": "r001",
+        "from_id": "stage_1",
+        "type": "FEEDS",
+        "to_id": "stage_2",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "stage_1 FEEDS stage_2",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r002",
+        "from_id": "stage_2",
+        "type": "FEEDS",
+        "to_id": "stage_3",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "stage_2 FEEDS stage_3",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r003",
+        "from_id": "stage_3",
+        "type": "FEEDS",
+        "to_id": "stage_4",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "stage_3 FEEDS stage_4",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r004",
+        "from_id": "stage_4",
+        "type": "FEEDS",
+        "to_id": "stage_5",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "stage_4 FEEDS stage_5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r005",
+        "from_id": "stage_5",
+        "type": "FEEDS",
+        "to_id": "stage_6",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "stage_5 FEEDS stage_6",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r006",
+        "from_id": "country_canada",
+        "type": "SUPPLIES_URANIUM_TO",
+        "to_id": "stage_1",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "country_canada SUPPLIES_URANIUM_TO stage_1",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r007",
+        "from_id": "country_australia",
+        "type": "SUPPLIES_URANIUM_TO",
+        "to_id": "stage_1",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "country_australia SUPPLIES_URANIUM_TO stage_1",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r008",
+        "from_id": "aldermoss",
+        "type": "OPERATES_AT",
+        "to_id": "stage_1",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "aldermoss OPERATES_AT stage_1",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r009",
+        "from_id": "birchwick",
+        "type": "OPERATES_AT",
+        "to_id": "stage_2",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "birchwick OPERATES_AT stage_2",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r010",
+        "from_id": "cedarfen",
+        "type": "OPERATES_AT",
+        "to_id": "stage_3",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cedarfen OPERATES_AT stage_3",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r011",
+        "from_id": "dogthorn",
+        "type": "OPERATES_AT",
+        "to_id": "stage_3",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "dogthorn OPERATES_AT stage_3",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r012",
+        "from_id": "elmhollow",
+        "type": "OPERATES_AT",
+        "to_id": "stage_4",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow OPERATES_AT stage_4",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r013",
+        "from_id": "elmhollow",
+        "type": "OPERATES_AT",
+        "to_id": "stage_5",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow OPERATES_AT stage_5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r014",
+        "from_id": "firlode",
+        "type": "OPERATES_AT",
+        "to_id": "stage_5",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "firlode OPERATES_AT stage_5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r015",
+        "from_id": "elmfir_jv",
+        "type": "OPERATES_AT",
+        "to_id": "stage_5",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmfir_jv OPERATES_AT stage_5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r016",
+        "from_id": "tamarind",
+        "type": "OPERATES_AT",
+        "to_id": "stage_5",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "tamarind OPERATES_AT stage_5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r017",
+        "from_id": "hazelquill",
+        "type": "OPERATES_AT",
+        "to_id": "stage_6",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill OPERATES_AT stage_6",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r018",
+        "from_id": "junipence",
+        "type": "OPERATES_AT",
+        "to_id": "stage_6",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "junipence OPERATES_AT stage_6",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r019",
+        "from_id": "larchmoor",
+        "type": "OPERATES_AT",
+        "to_id": "stage_6",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "larchmoor OPERATES_AT stage_6",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r020",
+        "from_id": "elmhollow",
+        "type": "OPERATES",
+        "to_id": "elm_one",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:3"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow OPERATES elm_one",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r021",
+        "from_id": "elmhollow",
+        "type": "OPERATES",
+        "to_id": "elm_two",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:3"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow OPERATES elm_two",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r022",
+        "from_id": "firlode",
+        "type": "OPERATES",
+        "to_id": "fir_plant",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:3"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "firlode OPERATES fir_plant",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r023",
+        "from_id": "cedarfen",
+        "type": "OPERATES",
+        "to_id": "cedar_works",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:3"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cedarfen OPERATES cedar_works",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r024",
+        "from_id": "hazelquill",
+        "type": "DEVELOPS_REACTOR_MODEL",
+        "to_id": "hq80",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:8"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill DEVELOPS_REACTOR_MODEL hq80",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r025",
+        "from_id": "junipence",
+        "type": "DEVELOPS_REACTOR_MODEL",
+        "to_id": "jp5",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:8"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "junipence DEVELOPS_REACTOR_MODEL jp5",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r026",
+        "from_id": "sprucefold_mine",
+        "type": "BLOCKED_FROM",
+        "to_id": "stage_1",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sprucefold_mine BLOCKED_FROM stage_1",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r027",
+        "from_id": "sample_energy_department",
+        "type": "RUNS",
+        "to_id": "sample_haleu_program",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:6"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_energy_department RUNS sample_haleu_program",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r028",
+        "from_id": "sample_haleu_program",
+        "type": "ALLOCATES_HALEU_TO",
+        "to_id": "hazelquill",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": 1,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2026-04-01",
+          "end_date": "2026-04-30",
+          "date_precision": "month",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:6"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_haleu_program ALLOCATES_HALEU_TO hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r029",
+        "from_id": "sample_haleu_program",
+        "type": "ALLOCATES_HALEU_TO",
+        "to_id": "junipence",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": 2,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2026-07-07",
+          "end_date": "2026-07-07",
+          "date_precision": "day",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:6"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_haleu_program ALLOCATES_HALEU_TO junipence",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r030",
+        "from_id": "sample_energy_department",
+        "type": "AWARDED_FUNDING",
+        "to_id": "cedarfen",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 60000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:6"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_energy_department AWARDED_FUNDING cedarfen",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r031",
+        "from_id": "sample_regulator",
+        "type": "REVIEWS_LICENSE_FOR",
+        "to_id": "hq80",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:8"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_regulator REVIEWS_LICENSE_FOR hq80",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r032",
+        "from_id": "sample_regulator",
+        "type": "LICENSED",
+        "to_id": "elm_one",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:8"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_regulator LICENSED elm_one",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r033",
+        "from_id": "hq80",
+        "type": "TESTED_AT",
+        "to_id": "sample_national_lab",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:8"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hq80 TESTED_AT sample_national_lab",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r034",
+        "from_id": "elmhollow",
+        "type": "SUPPLIES_FUEL",
+        "to_id": "junipence",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow SUPPLIES_FUEL junipence",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r035",
+        "from_id": "elmfir_jv",
+        "type": "SUPPLIES_FUEL",
+        "to_id": "hazelquill",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmfir_jv SUPPLIES_FUEL hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r036",
+        "from_id": "cedarfen",
+        "type": "SUPPLIES_ENRICHMENT",
+        "to_id": "elmhollow",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cedarfen SUPPLIES_ENRICHMENT elmhollow",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r037",
+        "from_id": "cedarfen",
+        "type": "SUPPLIES_ENRICHMENT",
+        "to_id": "hazelquill",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cedarfen SUPPLIES_ENRICHMENT hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r038",
+        "from_id": "dogthorn",
+        "type": "SUPPLIES_ENRICHMENT",
+        "to_id": "junipence",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "dogthorn SUPPLIES_ENRICHMENT junipence",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r039",
+        "from_id": "aldermoss",
+        "type": "PARTNERS_WITH",
+        "to_id": "birchwick",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "aldermoss PARTNERS_WITH birchwick",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r040",
+        "from_id": "oakumber",
+        "type": "PARTNERS_WITH",
+        "to_id": "hazelquill",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": "Graphite for the first HQ-80 core",
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "oakumber PARTNERS_WITH hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r041",
+        "from_id": "cedarfen",
+        "type": "COMPETES_WITH",
+        "to_id": "dogthorn",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:2"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cedarfen COMPETES_WITH dogthorn",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r042",
+        "from_id": "hazelquill",
+        "type": "SUPPLIES_REACTORS_TO",
+        "to_id": "pinelark_river",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": 12,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill SUPPLIES_REACTORS_TO pinelark_river",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r043",
+        "from_id": "pinelark_river",
+        "type": "DEPLOYS_REACTOR_MODEL",
+        "to_id": "hq80",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "pinelark_river DEPLOYS_REACTOR_MODEL hq80",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r044",
+        "from_id": "hazelquill",
+        "type": "SUPPLIES_REACTORS_TO",
+        "to_id": "pinelark",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill SUPPLIES_REACTORS_TO pinelark",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r045",
+        "from_id": "junipence",
+        "type": "SUPPLIES_REACTORS_TO",
+        "to_id": "sample_army",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": 3,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "junipence SUPPLIES_REACTORS_TO sample_army",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r046",
+        "from_id": "quincemark",
+        "type": "OFFTAKES_POWER_FROM",
+        "to_id": "pinelark_river",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "quincemark OFFTAKES_POWER_FROM pinelark_river",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r047",
+        "from_id": "quincemark",
+        "type": "BACKS_PROJECT",
+        "to_id": "pinelark_river",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "quincemark BACKS_PROJECT pinelark_river",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r048",
+        "from_id": "sample_army",
+        "type": "OFFTAKES_POWER_FROM",
+        "to_id": "junipence",
+        "modality": "planned",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:7"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "sample_army OFFTAKES_POWER_FROM junipence",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r049",
+        "from_id": "elmhollow",
+        "type": "OWNS",
+        "to_id": "elmfir_jv",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": 60,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:1"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "elmhollow OWNS elmfir_jv",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r050",
+        "from_id": "firlode",
+        "type": "OWNS",
+        "to_id": "elmfir_jv",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": 40,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:1"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "firlode OWNS elmfir_jv",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r051",
+        "from_id": "maplewend",
+        "type": "OWNS",
+        "to_id": "larchmoor",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": 70,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:1"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "maplewend OWNS larchmoor",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r052",
+        "from_id": "larchmoor",
+        "type": "OWNS",
+        "to_id": "tamarind",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": 50,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:1"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "larchmoor OWNS tamarind",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r053",
+        "from_id": "hazelquill",
+        "type": "RAISED_FINANCING",
+        "to_id": "hazelquill_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 90000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2025-05-01",
+          "end_date": "2025-05-31",
+          "date_precision": "month",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill RAISED_FINANCING hazelquill_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r054",
+        "from_id": "willowdusk",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": true,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "willowdusk PARTICIPATES_IN_FINANCING hazelquill_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r055",
+        "from_id": "rowanfell",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "rowanfell PARTICIPATES_IN_FINANCING hazelquill_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r056",
+        "from_id": "hazelquill",
+        "type": "RAISED_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 310000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_b",
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2026-06-16",
+          "end_date": "2026-06-16",
+          "date_precision": "day",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hazelquill RAISED_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r057",
+        "from_id": "yewgate",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_b",
+          "is_lead": true,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "yewgate PARTICIPATES_IN_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r058",
+        "from_id": "willowdusk",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_b",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "willowdusk PARTICIPATES_IN_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r059",
+        "from_id": "thornapple",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_b",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "thornapple PARTICIPATES_IN_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r060",
+        "from_id": "quincemark",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_b",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "quincemark PARTICIPATES_IN_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r061",
+        "from_id": "junipence",
+        "type": "RAISED_FINANCING",
+        "to_id": "junipence_seed",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 14000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "seed",
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2024-09-01",
+          "end_date": "2024-09-30",
+          "date_precision": "month",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "junipence RAISED_FINANCING junipence_seed",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r062",
+        "from_id": "rowanfell",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_seed",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "seed",
+          "is_lead": true,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "rowanfell PARTICIPATES_IN_FINANCING junipence_seed",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r063",
+        "from_id": "junipence",
+        "type": "RAISED_FINANCING",
+        "to_id": "junipence_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 75000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2026-02-10",
+          "end_date": "2026-02-10",
+          "date_precision": "day",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "junipence RAISED_FINANCING junipence_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r064",
+        "from_id": "willowdusk",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": true,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "willowdusk PARTICIPATES_IN_FINANCING junipence_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r065",
+        "from_id": "rowanfell",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "rowanfell PARTICIPATES_IN_FINANCING junipence_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r066",
+        "from_id": "yewgate",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "yewgate PARTICIPATES_IN_FINANCING junipence_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r067",
+        "from_id": "firlode",
+        "type": "RAISED_FINANCING",
+        "to_id": "firlode_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": 42000000,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": null,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": "2026-08-20",
+          "end_date": "2026-08-20",
+          "date_precision": "day",
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "firlode RAISED_FINANCING firlode_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r068",
+        "from_id": "thornapple",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "firlode_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": true,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "thornapple PARTICIPATES_IN_FINANCING firlode_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r069",
+        "from_id": "willowdusk",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "firlode_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": "series_a",
+          "is_lead": false,
+          "is_current": null,
+          "role_title": null,
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "willowdusk PARTICIPATES_IN_FINANCING firlode_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r070",
+        "from_id": "ada",
+        "type": "WORKS_AT",
+        "to_id": "hazelquill",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Chief executive and founder",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ada WORKS_AT hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r071",
+        "from_id": "ada",
+        "type": "WORKS_AT",
+        "to_id": "oakumber",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": false,
+          "role_title": "Engineer",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ada WORKS_AT oakumber",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r072",
+        "from_id": "ben",
+        "type": "WORKS_AT",
+        "to_id": "junipence",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Chief executive and founder",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ben WORKS_AT junipence",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r073",
+        "from_id": "cleo",
+        "type": "WORKS_AT",
+        "to_id": "elmhollow",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Chief executive",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "cleo WORKS_AT elmhollow",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r074",
+        "from_id": "dev",
+        "type": "WORKS_AT",
+        "to_id": "elmhollow",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Chief technology officer",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "dev WORKS_AT elmhollow",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r075",
+        "from_id": "dev",
+        "type": "WORKS_AT",
+        "to_id": "sample_national_lab",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": false,
+          "role_title": "Researcher",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "dev WORKS_AT sample_national_lab",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r076",
+        "from_id": "esme",
+        "type": "WORKS_AT",
+        "to_id": "cedarfen",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Chief executive",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "esme WORKS_AT cedarfen",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r077",
+        "from_id": "finn",
+        "type": "WORKS_AT",
+        "to_id": "willowdusk",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Partner",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "finn WORKS_AT willowdusk",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r078",
+        "from_id": "finn",
+        "type": "BOARD_MEMBER_OF",
+        "to_id": "hazelquill",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Board member",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "finn BOARD_MEMBER_OF hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r079",
+        "from_id": "finn",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Led the deal for the firm",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "finn PARTICIPATES_IN_FINANCING hazelquill_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r080",
+        "from_id": "finn",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Led the deal for the firm",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "finn PARTICIPATES_IN_FINANCING junipence_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r081",
+        "from_id": "gia",
+        "type": "WORKS_AT",
+        "to_id": "yewgate",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Partner",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "gia WORKS_AT yewgate",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r082",
+        "from_id": "gia",
+        "type": "BOARD_MEMBER_OF",
+        "to_id": "hazelquill",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Board member",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "gia BOARD_MEMBER_OF hazelquill",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r083",
+        "from_id": "gia",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "hazelquill_series_b",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Led the deal for the firm",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "gia PARTICIPATES_IN_FINANCING hazelquill_series_b",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r084",
+        "from_id": "hugo",
+        "type": "WORKS_AT",
+        "to_id": "rowanfell",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Partner",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hugo WORKS_AT rowanfell",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r085",
+        "from_id": "hugo",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_seed",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Led the deal for the firm",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "hugo PARTICIPATES_IN_FINANCING junipence_seed",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r086",
+        "from_id": "ines",
+        "type": "WORKS_AT",
+        "to_id": "thornapple",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Partner",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ines WORKS_AT thornapple",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r087",
+        "from_id": "ines",
+        "type": "BOARD_MEMBER_OF",
+        "to_id": "firlode",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": true,
+          "role_title": "Board member",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:5"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ines BOARD_MEMBER_OF firlode",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r088",
+        "from_id": "ines",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "firlode_series_a",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Took a board seat for the firm",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "ines PARTICIPATES_IN_FINANCING firlode_series_a",
+          "v2_record": null
+        }
+      },
+      {
+        "id": "r089",
+        "from_id": "jon",
+        "type": "PARTICIPATES_IN_FINANCING",
+        "to_id": "junipence_seed",
+        "modality": "confirmed",
+        "properties": {
+          "ownership_pct": null,
+          "amount_usd": null,
+          "min_volume": null,
+          "max_volume": null,
+          "volume_unit": null,
+          "unit_count": null,
+          "term_years": null,
+          "program_round": null,
+          "round_stage": null,
+          "is_lead": null,
+          "is_current": null,
+          "role_title": "Own money",
+          "market_segment": null,
+          "start_date": null,
+          "end_date": null,
+          "date_precision": null,
+          "scope_note": null,
+          "status_note": null
+        },
+        "sources": [
+          "web:4"
+        ],
+        "confidence": "high",
+        "raw": {
+          "source_origin": "primary_entry",
+          "promoted_from_ids": [],
+          "raw_text": "jon PARTICIPATES_IN_FINANCING junipence_seed",
+          "v2_record": null
+        }
+      }
+    ],
+    "unverified_claims": [
+      {
+        "id": "claim_01",
+        "subject_ids": [
+          "junipence"
+        ],
+        "category": "commercial_backlog",
+        "claim": "Junipence says it has letters of intent for 40 units; no customer list has been published.",
+        "structured_value": {
+          "value": 40,
+          "unit": "count"
+        },
+        "target_date": null,
+        "priority": "medium",
+        "verification_action": "Ask for the customer list, or look for matching statements from customers.",
+        "raw": {
+          "raw_text": "40 units"
+        }
+      }
+    ],
+    "open_gaps": [
+      {
+        "id": "gap_01",
+        "subject_ids": [
+          "hazelquill",
+          "cedarfen"
+        ],
+        "category": "regulatory_and_supply",
+        "priority": "high",
+        "topic": "Hazelquill’s fuel for units three to twelve",
+        "research_question": "Which enricher supplies HALEU for the HQ-80 units after the first two, and is there a signed contract?",
+        "raw": {
+          "raw_text": "HALEU source"
+        }
+      },
+      {
+        "id": "gap_02",
+        "subject_ids": [
+          "firlode"
+        ],
+        "category": "regulatory_and_supply",
+        "priority": "high",
+        "topic": "Firlode’s missed construction date",
+        "research_question": "Has work started at the Firlode plant, and if not, what is holding it up?",
+        "raw": {
+          "raw_text": "Firlode date"
+        }
+      },
+      {
+        "id": "gap_03",
+        "subject_ids": [
+          "dogthorn"
+        ],
+        "category": "technical_architecture",
+        "priority": "medium",
+        "topic": "Dogthorn’s test results",
+        "research_question": "Has anyone outside the company checked the output of Dogthorn’s laser test loop?",
+        "raw": {
+          "raw_text": "Dogthorn tests"
+        }
+      }
+    ]
+  },
+  "log": {
+    "changes": [
+      {
+        "id": "chg_20261201090000",
+        "at": "2026-12-01T09:00:00.000Z",
+        "origin": "ask",
+        "title": "Firlode Series A and who led it",
+        "note": "Added after a question about who funds the second TRISO plant.",
+        "touched": {
+          "entities": [
+            "firlode_series_a",
+            "ines"
+          ],
+          "links": [
+            "r067",
+            "r068",
+            "r069",
+            "r088"
+          ],
+          "sources": [
+            "web:4"
+          ]
+        },
+        "evidence": [
+          {
+            "source": "web:4",
+            "quote": "Thornapple Growth led the sample round, and Ines Sample joined the board.",
+            "check": "found"
+          }
+        ],
+        "fields": [],
+        "answered": [
+          {
+            "id": "gap_00",
+            "topic": "Who funds Firlode?"
+          }
+        ],
+        "removed": []
+      },
+      {
+        "id": "chg_20261120080000",
+        "at": "2026-11-20T08:00:00.000Z",
+        "origin": "check",
+        "title": "Exchange filled in from the register",
+        "note": "Applied by the daily check.",
+        "touched": {
+          "entities": [
+            "oakumber"
+          ],
+          "links": [],
+          "sources": [
+            "web:1"
+          ]
+        },
+        "evidence": [
+          {
+            "source": "web:1",
+            "quote": "Oakumber Graphite, ZZOAK, NYSE",
+            "check": "found"
+          }
+        ],
+        "fields": [
+          {
+            "entity": "oakumber",
+            "field": "listing.exchange",
+            "from": null,
+            "to": "NYSE"
+          }
+        ],
+        "answered": [],
+        "removed": []
+      }
+    ],
+    "analyses": [
+      {
+        "id": "ana_20261201090000",
+        "at": "2026-12-01T09:00:00.000Z",
+        "question": "Who funds the second TRISO plant, and does that investor hold anything else in the chain?",
+        "answer": "Thornapple Growth led Firlode’s $42 million Series A, with [Ines Sample joining the board](https://example.com/sample/4). It also holds Hazelquill, which would be a natural customer.\n\n| Company | Round | Role |\n|---|---|---|\n| Firlode | Series A | Lead |\n| Hazelquill | Series B | Took part |\n\nWhat would change this view: a fuel contract between the two. None is on file.",
+        "change": "chg_20261201090000",
+        "about": [
+          "thornapple",
+          "firlode",
+          "hazelquill",
+          "ines"
+        ],
+        "session": null,
+        "turn": 0
+      }
+    ]
+  },
+  "inbox": {
+    "runs": [
+      {
+        "check": "filings",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 2,
+        "error": null
+      },
+      {
+        "check": "offerings",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 1,
+        "error": null
+      },
+      {
+        "check": "notices",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 1,
+        "error": null
+      },
+      {
+        "check": "awards",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": false,
+        "found": 0,
+        "error": "the sample register answered 503"
+      },
+      {
+        "check": "listings",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 0,
+        "error": null
+      },
+      {
+        "check": "dates",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 1,
+        "error": null
+      },
+      {
+        "check": "links",
+        "at": "2026-12-01T10:00:00.000Z",
+        "ok": true,
+        "found": 0,
+        "error": null
+      }
+    ],
+    "cursors": {
+      "filings": "2026-12-01",
+      "offerings": "2026-12-01",
+      "notices": "2026-12-01",
+      "listings": "2026-12-01",
+      "dates": "2026-12-01",
+      "links": "2026-12-01"
+    },
+    "signals": [
+      {
+        "id": "filings:sample-2",
+        "check": "filings",
+        "entity": "elmhollow",
+        "date": "2026-11-30",
+        "title": "Elmhollow Fuel filed Form 8-K: entered a material agreement",
+        "detail": "Current report",
+        "url": "https://example.com/sample/filing-2"
+      },
+      {
+        "id": "notices:sample-1",
+        "check": "notices",
+        "entity": "hq80",
+        "date": "2026-11-28",
+        "title": "Hearing on the HQ-80 license application",
+        "detail": "Notice, Sample Regulator. Names “HQ-80”",
+        "url": "https://example.com/sample/notice-1"
+      },
+      {
+        "id": "offerings:sample-1",
+        "check": "offerings",
+        "entity": "junipence",
+        "date": "2026-11-24",
+        "title": "Junipence Growth I, a Series of Sample Funds filed Form D",
+        "detail": "Private offering notice from a vehicle with this name, not from the company itself.",
+        "url": "https://example.com/sample/offering-1"
+      },
+      {
+        "id": "filings:sample-1",
+        "check": "filings",
+        "entity": "cedarfen",
+        "date": "2026-11-12",
+        "title": "Cedarfen Enrichment filed Form 10-Q",
+        "detail": "Quarterly report",
+        "url": "https://example.com/sample/filing-1"
+      },
+      {
+        "id": "dates:fir_plant_d01",
+        "check": "dates",
+        "entity": "firlode",
+        "date": "2026-09-30",
+        "title": "Firlode plant: Target start of construction at the Firlode plant",
+        "detail": "The target date has passed. Did it happen?",
+        "url": null
+      }
+    ]
+  },
+  "picks": {
+    "scopes": {
+      "triso": [
+        "oakumber",
+        "pinelark",
+        "quincemark",
+        "sample_army",
+        "willowdusk",
+        "yewgate",
+        "rowanfell",
+        "thornapple"
+      ]
+    },
+    "topics": {
+      "usa_triso": {
+        "ids": [
+          "sample_haleu_program"
+        ]
+      },
+      "gov_funding": {
+        "ids": [
+          "sample_energy_department"
+        ]
+      }
+    },
+    "laneOverrides": {
+      "pinelark_river": "buyers"
+    },
+    "shortNames": {
+      "elmfir_jv": "Elm-Fir JV"
+    },
+    "changes": {
+      "version": "3.5",
+      "previous": "3.4",
+      "entities": [
+        "firlode",
+        "fir_plant",
+        "firlode_series_a",
+        "ines"
+      ]
+    },
+    "focus": {
+      "enablers": [
+        "cedarfen",
+        "sample_haleu_program",
+        "oakumber",
+        "dogthorn"
+      ],
+      "extraUsers": [
+        "larchmoor"
+      ],
+      "capacity": {
+        "fabrication": {
+          "rows": [
+            {
+              "entity": "elm_one",
+              "metric": "annual_fuel_capacity",
+              "status": "actual"
+            },
+            {
+              "entity": "elm_two",
+              "metric": "annual_fuel_capacity"
+            },
+            {
+              "entity": "fir_plant",
+              "metric": "design_scale_capacity"
+            }
+          ],
+          "note": "Made-up plants. The shared pebble line reports no capacity."
+        },
+        "haleu": {
+          "rows": [
+            {
+              "entity": "cedarfen",
+              "metric": "annual_haleu_production_rate",
+              "status": "actual",
+              "label": "Cedarfen, running"
+            },
+            {
+              "entity": "cedarfen",
+              "metric": "annual_haleu_production_rate",
+              "status": "target",
+              "label": "Cedarfen, target"
+            },
+            {
+              "entity": "dogthorn",
+              "metric": "planned_haleu_production_capacity"
+            }
+          ],
+          "note": "Made-up enrichers."
+        }
+      }
+    },
+    "checks": {
+      "registrants": {
+        "elmhollow": "1"
+      },
+      "offerings": [
+        {
+          "text": "Junipence",
+          "entity": "junipence"
+        }
+      ],
+      "quietRoles": [
+        "hyperscaler"
+      ],
+      "notices": {
+        "agencies": [
+          "nuclear-regulatory-commission"
+        ],
+        "phrases": [
+          {
+            "text": "HQ-80",
+            "entity": "hq80"
+          }
+        ]
+      },
+      "awards": [
+        {
+          "entity": "cedarfen",
+          "recipient": "Cedarfen Enrichment"
+        }
+      ]
+    },
+    "askExamples": [
+      "Who led each round at Hazelquill and Junipence, and which partner did the deal?",
+      "Which TRISO makers have running capacity today, and what has to happen before the announced plants open?",
+      "Which investors here back more than one company that needs TRISO?"
+    ]
+  }
+}

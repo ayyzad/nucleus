@@ -1,0 +1,44 @@
+{
+  "name": "nucleus",
+  "version": "5.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "npm run validate",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx scripts/validate.ts",
+    "new-industry": "tsx scripts/new-industry.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsx scripts/check.ts",
+    "apply": "tsx scripts/apply.ts",
+    "db": "tsx scripts/db.ts",
+    "agent": "tsx scripts/agent.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@vercel/functions": "^4.0.7",
+    "@xyflow/react": "^13.1.0",
+    "ajv": "^8.20.0",
+    "d3-force": "^3.0.1",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/d3-force": "^3.0.10",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

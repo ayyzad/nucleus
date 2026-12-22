@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "__SLUG__.overlay.schema.json",
+  "title": "__NAME__ overlay schema",
+  "description": "Extends the industry-agnostic core. The core already covers entities, links, metrics, dates, sources, claims and gaps; add only the words this sector needs. Each list below starts with a placeholder: replace it.",
+  "$defs": {
+    "sector_roles": {
+      "enum": [
+        "replace_me_role"
+      ]
+    },
+    "sector_tags": {
+      "enum": [
+        "replace_me_tag"
+      ]
+    },
+    "sector_units": {
+      "enum": [
+        "t/yr"
+      ]
+    },
+    "sector_metric_types": {
+      "enum": [
+        "replace_me_metric_type"
+      ]
+    },
+    "sector_relationship_types": {
+      "enum": [
+        "REPLACE_ME_LINK"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "./research_knowledge_base.core.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "const": "__SLUG__"
+            }
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_roles"
+                    },
+                    {
+                      "$ref": "#/$defs/sector_roles"
+                    }
+                  ]
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_tags"
+                    },
+                    {
+                      "$ref": "#/$defs/sector_tags"
+                    }
+                  ]
+                }
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "metric_type": {
+                      "anyOf": [
+                        {
+                          "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_metric_types"
+                        },
+                        {
+                          "$ref": "#/$defs/sector_metric_types"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_units"
+                        },
+                        {
+                          "$ref": "#/$defs/sector_units"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_relationship_types"
+                  },
+                  {
+                    "$ref": "#/$defs/sector_relationship_types"
+                  }
+                ]
+              },
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "volume_unit": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_units"
+                      },
+                      {
+                        "$ref": "#/$defs/sector_units"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unverified_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_claim_categories"
+              }
+            }
+          }
+        },
+        "open_gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_gap_categories"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

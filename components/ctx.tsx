@@ -1,0 +1,24 @@
+'use client';
+import { createContext, useContext } from 'react';
+import type { EdgeCategory, LensGroup } from '@/industries/types';
+import type { Kind } from '@/lib/types';
+
+export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'band' }
+export interface IndustryCtx {
+  slug: string; base: string; name: string; sector: string; asOf: string;
+  lanes: LaneLite[];
+  categories: EdgeCategory[];
+  lens: Record<string, { out: LensGroup; in: LensGroup }>;
+  scopes: { id: string; label: string }[];
+  focus: { name: string; slug: string } | null;
+  sample: boolean;
+}
+export interface SearchItem { id: string; name: string; hint: string; href: string; kind: Kind | null; ticker: string | null; focus: boolean; deg: number }
+
+const Ctx = createContext<IndustryCtx | null>(null);
+export const IndustryProvider = Ctx.Provider;
+export function useInd() {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('useInd must be used inside an industry layout');
+  return c;
+}

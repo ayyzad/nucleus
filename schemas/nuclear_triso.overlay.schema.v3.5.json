@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nuclear_triso.overlay.schema.json",
+  "allOf": [
+    {
+      "$ref": "./research_knowledge_base.core.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "meta": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "const": "nuclear_triso_haleu"
+            }
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_roles"
+                    },
+                    {
+                      "enum": [
+                        "converter",
+                        "criticality_test",
+                        "enricher",
+                        "fuel_fabricator",
+                        "fuel_fabricator_planned",
+                        "policy_measure",
+                        "reactor_design",
+                        "reactor_developer",
+                        "uranium_origin_country"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_tags"
+                    },
+                    {
+                      "enum": [
+                        "centrifuge_enrichment",
+                        "deconversion",
+                        "defense_microreactor",
+                        "fcm_fuel",
+                        "fuel_recycling",
+                        "haleu",
+                        "helium_cooled",
+                        "hobeg_process",
+                        "htgr",
+                        "laser_enrichment",
+                        "leu",
+                        "leu_plus",
+                        "lwr",
+                        "metallic_fuel",
+                        "metallization",
+                        "microreactor",
+                        "molten_salt",
+                        "nuclear_graphite",
+                        "pebble_bed",
+                        "smr",
+                        "sodium_cooled",
+                        "thorium",
+                        "toll_fabrication",
+                        "triso",
+                        "uf6_conversion",
+                        "uranium_mining"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "metric_type": {
+                      "anyOf": [
+                        {
+                          "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_metric_types"
+                        },
+                        {
+                          "enum": [
+                            "customer_concentration",
+                            "enrichment_assay_cap"
+                          ]
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "anyOf": [
+                        {
+                          "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_units"
+                        },
+                        {
+                          "$ref": "#/$defs/nuclear_units"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "domain_specs": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "spec_type": {
+                        "const": "nuclear_reactor"
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "developer_entity_id",
+                          "reactor_class",
+                          "coolant",
+                          "fuel_form",
+                          "is_transportable",
+                          "electric_output_mwe",
+                          "thermal_output_mwth"
+                        ],
+                        "properties": {
+                          "developer_entity_id": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_]+$"
+                          },
+                          "reactor_class": {
+                            "type": "string",
+                            "enum": [
+                              "microreactor",
+                              "smr"
+                            ]
+                          },
+                          "coolant": {
+                            "type": "string",
+                            "enum": [
+                              "helium",
+                              "unspecified"
+                            ]
+                          },
+                          "fuel_form": {
+                            "type": "string",
+                            "enum": [
+                              "triso",
+                              "triso_pebble",
+                              "triso_hobeg"
+                            ]
+                          },
+                          "is_transportable": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "electric_output_mwe": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "thermal_output_mwth": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_relationship_types"
+                  },
+                  {
+                    "enum": [
+                      "ALLOCATES_HALEU_TO",
+                      "DEPLOYS_REACTOR_MODEL",
+                      "DEVELOPS_REACTOR_MODEL",
+                      "FABRICATES_FUEL_FOR",
+                      "SUPPLIES_ENRICHMENT",
+                      "SUPPLIES_FUEL",
+                      "SUPPLIES_REACTORS_TO",
+                      "SUPPLIES_URANIUM_TO"
+                    ]
+                  }
+                ]
+              },
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "volume_unit": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_units"
+                      },
+                      {
+                        "$ref": "#/$defs/nuclear_units"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unverified_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "anyOf": [
+                  {
+                    "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_claim_categories"
+                  },
+                  {
+                    "enum": [
+                      "haleu_allocation"
+                    ]
+                  }
+                ]
+              },
+              "structured_value": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_units"
+                          },
+                          {
+                            "$ref": "#/$defs/nuclear_units"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "open_gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "anyOf": [
+                  {
+                    "$ref": "./research_knowledge_base.core.schema.json#/$defs/core_gap_categories"
+                  },
+                  {
+                    "enum": [
+                      "commercial_risk"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "title": "Nuclear TRISO & HALEU Supply Chain Overlay Schema (v3.5)",
+  "$defs": {
+    "nuclear_units": {
+      "enum": [
+        "MTU",
+        "MTU/yr",
+        "MWe",
+        "MWth",
+        "Mlb U3O8",
+        "Mlb U3O8/yr",
+        "pct_U235",
+        "pebbles/yr",
+        "tSWU/yr"
+      ]
+    }
+  },
+  "description": "Compact nuclear-sector overlay extending research_knowledge_base.core.schema.json with nuclear-specific enums and nuclear_reactor domain_specs. v3.4 adds converter/criticality_test/policy_measure roles, conversion/deconversion tags, customer_concentration metric type, commercial_risk gap category, and a shared nuclear_units $def. v3.5 adds global fuel-cycle tags (uranium_mining, htgr, lwr, molten_salt, sodium_cooled, thorium, metallic_fuel, nuclear_graphite) and units Mlb U3O8, Mlb U3O8/yr, tSWU/yr."
+}

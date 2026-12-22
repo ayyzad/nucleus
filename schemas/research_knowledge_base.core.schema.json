@@ -1,0 +1,1369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_knowledge_base.core.schema.json",
+  "title": "Cross-Industry Research Knowledge Base Core Schema (v3.3)",
+  "description": "Strict, industry-agnostic property-graph schema with shared core vocabularies in $defs for unioning by sector overlays.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "sources",
+    "entities",
+    "relationships",
+    "unverified_claims",
+    "open_gaps"
+  ],
+  "$defs": {
+    "iso_date_nullable": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date_precision_enum": {
+      "type": "string",
+      "enum": [
+        "day",
+        "month",
+        "quarter",
+        "half_year",
+        "year"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "city",
+        "region_or_state",
+        "country_code",
+        "scope_note"
+      ],
+      "properties": {
+        "city": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region_or_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "country_code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "status_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownership_status",
+        "operational_status",
+        "regulatory_status",
+        "status_note"
+      ],
+      "properties": {
+        "ownership_status": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public",
+            "subsidiary",
+            "joint_venture",
+            "government",
+            "nonprofit",
+            "defunct",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "operational_status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "pre_construction",
+            "under_construction",
+            "pre_operational",
+            "pilot_testing",
+            "operating",
+            "active",
+            "blocked",
+            "defunct",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "regulatory_status": {
+          "type": "string",
+          "enum": [
+            "licensed",
+            "authorized",
+            "under_review",
+            "unlicensed",
+            "license_refused",
+            "sanctioned_or_barred",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "status_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticker",
+        "exchange"
+      ],
+      "properties": {
+        "ticker": {
+          "type": "string",
+          "pattern": "^[A-Z0-9.-]{1,10}$"
+        },
+        "exchange": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z0-9_-]{2,12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "domain_specs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec_type",
+        "attributes"
+      ],
+      "properties": {
+        "spec_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "financing_details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer_entity_id",
+        "instrument_type",
+        "round_stage",
+        "amount_usd",
+        "post_money_valuation_usd"
+      ],
+      "properties": {
+        "issuer_entity_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "instrument_type": {
+          "type": "string",
+          "enum": [
+            "equity_round",
+            "credit_facility",
+            "debt_offering",
+            "grant",
+            "public_offering",
+            "other"
+          ]
+        },
+        "round_stage": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "amount_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "post_money_valuation_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "metric_key",
+        "metric_type",
+        "status_kind",
+        "value",
+        "min_value",
+        "max_value",
+        "qualifier",
+        "unit",
+        "as_of_date",
+        "as_of_precision",
+        "target_start_date",
+        "target_end_date",
+        "sources",
+        "raw"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "metric_key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "metric_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "status_kind": {
+          "type": "string",
+          "enum": [
+            "actual",
+            "target",
+            "contracted",
+            "static_spec",
+            "cap_limit",
+            "claim",
+            "estimate"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "qualifier": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "up_to",
+            "at_least",
+            "range",
+            "approx"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of_date": {
+          "$ref": "#/$defs/iso_date_nullable"
+        },
+        "as_of_precision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date_precision_enum"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_start_date": {
+          "$ref": "#/$defs/iso_date_nullable"
+        },
+        "target_end_date": {
+          "$ref": "#/$defs/iso_date_nullable"
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_:-]+$"
+          }
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "raw_text",
+            "v2_metric"
+          ],
+          "properties": {
+            "raw_text": {
+              "type": "string"
+            },
+            "v2_metric": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "timeline_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "event_key",
+        "label",
+        "event_type",
+        "is_target",
+        "date_precision",
+        "start_date",
+        "end_date",
+        "sources",
+        "raw"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "event_key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "corporate",
+            "financing",
+            "regulatory",
+            "technical_milestone",
+            "commercial_contract",
+            "construction",
+            "operations_target",
+            "deadline",
+            "media_report",
+            "other"
+          ]
+        },
+        "is_target": {
+          "type": "boolean"
+        },
+        "date_precision": {
+          "$ref": "#/$defs/date_precision_enum"
+        },
+        "start_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "end_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_:-]+$"
+          }
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "raw_text",
+            "v2_date"
+          ],
+          "properties": {
+            "raw_text": {
+              "type": "string"
+            },
+            "v2_date": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "entity_type",
+        "roles",
+        "description",
+        "location",
+        "status",
+        "listing",
+        "domain_specs",
+        "financing_details",
+        "metrics",
+        "dates",
+        "tags",
+        "sources",
+        "raw"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_type": {
+          "type": "string",
+          "enum": [
+            "company",
+            "investor",
+            "person",
+            "agency",
+            "institution",
+            "program",
+            "facility",
+            "project",
+            "product_model",
+            "financing_round",
+            "stage",
+            "country",
+            "stock",
+            "asset"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          }
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status_block"
+        },
+        "listing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/listing"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "domain_specs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/domain_specs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "financing_details": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/financing_details"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/timeline_event"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_:-]+$"
+          }
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_origin",
+            "promoted_from_ids",
+            "raw_text",
+            "v2_record"
+          ],
+          "properties": {
+            "source_origin": {
+              "type": "string",
+              "enum": [
+                "v2_entity",
+                "promoted_from_v2",
+                "primary_entry"
+              ]
+            },
+            "promoted_from_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "raw_text": {
+              "type": "string"
+            },
+            "v2_record": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "edge_properties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownership_pct",
+        "amount_usd",
+        "min_volume",
+        "max_volume",
+        "volume_unit",
+        "unit_count",
+        "term_years",
+        "program_round",
+        "round_stage",
+        "is_lead",
+        "is_current",
+        "role_title",
+        "market_segment",
+        "start_date",
+        "end_date",
+        "date_precision",
+        "scope_note",
+        "status_note"
+      ],
+      "properties": {
+        "ownership_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "amount_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "min_volume": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "max_volume": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "volume_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "term_years": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "program_round": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "round_stage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_lead": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_current": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "role_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "market_segment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start_date": {
+          "$ref": "#/$defs/iso_date_nullable"
+        },
+        "end_date": {
+          "$ref": "#/$defs/iso_date_nullable"
+        },
+        "date_precision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date_precision_enum"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_id",
+        "type",
+        "to_id",
+        "modality",
+        "properties",
+        "sources",
+        "confidence",
+        "raw"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^r\\d{3,}$"
+        },
+        "from_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]+$"
+        },
+        "to_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "modality": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "planned",
+            "potential",
+            "conditional",
+            "considering",
+            "mou",
+            "historical"
+          ]
+        },
+        "properties": {
+          "$ref": "#/$defs/edge_properties"
+        },
+        "sources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_:-]+$"
+          }
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_origin",
+            "promoted_from_ids",
+            "raw_text",
+            "v2_record"
+          ],
+          "properties": {
+            "source_origin": {
+              "type": "string",
+              "enum": [
+                "v2_relationship",
+                "promoted_from_v2",
+                "primary_entry"
+              ]
+            },
+            "promoted_from_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "raw_text": {
+              "type": "string"
+            },
+            "v2_record": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "core_roles": {
+      "type": "string",
+      "enum": [
+        "affiliated_company",
+        "allocation_program",
+        "allocator",
+        "angel_investor",
+        "authorization_program",
+        "board_member",
+        "component_manufacturer",
+        "defunct_entity",
+        "executive",
+        "financing_transaction",
+        "founder",
+        "hyperscaler",
+        "investor",
+        "lender",
+        "material_stockpile",
+        "miner",
+        "offtaker_customer",
+        "parent_company",
+        "prior_employer",
+        "procurement_program",
+        "regulator",
+        "research_institution",
+        "site_asset",
+        "supply_chain_stage",
+        "technical_lead",
+        "utility",
+        "venture_partner"
+      ]
+    },
+    "core_relationship_types": {
+      "type": "string",
+      "enum": [
+        "ACQUIRED_ASSETS_OF",
+        "AUTHORIZES",
+        "AWARDED_FUNDING",
+        "BACKS_PROJECT",
+        "BLOCKED_FROM",
+        "BOARD_MEMBER_OF",
+        "COMPETES_WITH",
+        "CONTROLS",
+        "FEEDS",
+        "HOLDS_RIGHTS_TO",
+        "INVESTS_IN",
+        "LICENSED",
+        "OFFTAKES_POWER_FROM",
+        "OPERATES",
+        "OPERATES_AT",
+        "OWNS",
+        "PARTICIPATES_IN_FINANCING",
+        "PARTNERS_WITH",
+        "RAISED_FINANCING",
+        "REVIEWS_LICENSE_FOR",
+        "RUNS",
+        "SELECTED_PARTICIPANT",
+        "SITED_AT",
+        "SUBSTITUTES_FOR",
+        "TESTED_AT",
+        "WORKS_AT"
+      ]
+    },
+    "core_units": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "count",
+        "index",
+        "pct",
+        "ppm",
+        "years"
+      ]
+    },
+    "core_metric_types": {
+      "type": "string",
+      "enum": [
+        "concentration_grade",
+        "duration",
+        "financial_amount",
+        "market_share",
+        "material_mass",
+        "power_output_electric",
+        "power_output_thermal",
+        "production_capacity_items",
+        "production_capacity_mass",
+        "sequence_order",
+        "unit_count"
+      ]
+    },
+    "core_tags": {
+      "type": "string",
+      "enum": [
+        "data_center_power",
+        "rare_earths"
+      ]
+    },
+    "core_claim_categories": {
+      "type": "string",
+      "enum": [
+        "capacity_expansion",
+        "commercial_backlog",
+        "deployment_pipeline",
+        "government_award",
+        "market_pricing",
+        "regulatory_timeline",
+        "site_expansion",
+        "tax_credit_financing"
+      ]
+    },
+    "core_gap_categories": {
+      "type": "string",
+      "enum": [
+        "global_supply",
+        "regulatory_and_supply",
+        "supply_chain_stage",
+        "technical_architecture",
+        "unit_economics",
+        "upstream_provenance"
+      ]
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "domain",
+        "previous_schema_version",
+        "as_of",
+        "counts",
+        "canonical_units_policy",
+        "domain_vocab",
+        "source_note",
+        "raw_v2_meta"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "previous_schema_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entities",
+            "relationships",
+            "sources",
+            "unverified_claims",
+            "open_gaps"
+          ],
+          "properties": {
+            "entities": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "relationships": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sources": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unverified_claims": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "open_gaps": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "canonical_units_policy": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "domain_vocab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "roles",
+            "tags",
+            "units",
+            "relationship_types"
+          ],
+          "properties": {
+            "roles": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            },
+            "units": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "relationship_types": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]+$"
+              }
+            }
+          }
+        },
+        "source_note": {
+          "type": "string"
+        },
+        "raw_v2_meta": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z0-9_:-]+$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "source_type",
+            "resolution_status",
+            "topic_scope",
+            "referenced_entity_ids",
+            "referenced_relationship_ids",
+            "url",
+            "title",
+            "publisher",
+            "published_date"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9_:-]+$"
+            },
+            "source_type": {
+              "type": "string",
+              "enum": [
+                "conversation_search_result",
+                "web_article",
+                "regulatory_filing",
+                "sec_filing",
+                "press_release",
+                "academic_paper",
+                "interview",
+                "other"
+              ]
+            },
+            "resolution_status": {
+              "type": "string",
+              "enum": [
+                "session_ref_only",
+                "resolved"
+              ]
+            },
+            "topic_scope": {
+              "type": "string"
+            },
+            "referenced_entity_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            },
+            "referenced_relationship_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^r\\d{3,}$"
+              }
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "publisher": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "published_date": {
+              "$ref": "#/$defs/iso_date_nullable"
+            }
+          }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "unverified_claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subject_ids",
+          "category",
+          "claim",
+          "structured_value",
+          "target_date",
+          "priority",
+          "verification_action",
+          "raw"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^claim_\\d{2,}$"
+          },
+          "subject_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "structured_value": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_date": {
+            "$ref": "#/$defs/iso_date_nullable"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "verification_action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "raw": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "raw_text"
+            ],
+            "properties": {
+              "raw_text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "open_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subject_ids",
+          "category",
+          "priority",
+          "topic",
+          "research_question",
+          "raw"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^gap_\\d{2,}$"
+          },
+          "subject_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "research_question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "raw": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "raw_text"
+            ],
+            "properties": {
+              "raw_text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

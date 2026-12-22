@@ -1,0 +1,183 @@
+# Nucleus
+
+An investor's map of the nuclear fuel economy: who makes, funds, licenses and buys each step, what is due next, and how it all connects. TRISO has its own page and is marked everywhere.
+
+Next.js 16 (App Router), React 19, React Flow 13, Postgres.
+
+**This repository holds the code and the schemas, not the data.** It comes with a small sample in which every company, person, number and source is made up, so you can run it and see every page work. Your own data stays in your own database.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. You see the sample until you add data of your own.
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Checks the data, then builds. A broken link or missing source stops the build. |
+| `npm run validate` | Checks the sample and your data against the schemas, plus links, sources, counts and picks. |
+| `npm test` | Tests what is derived from the data and the whole update path, on the sample. Set `TEST_DATABASE_URL` to test the database code too. |
+| `npm run typecheck` | TypeScript. |
+| `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`. |
+| `npm run check` | Runs the daily checks that are due. `-- --force` runs all, `-- filings dates` runs some. |
+| `npm run apply -- change.json` | Checks a change file and saves it. `--dry-run` only checks. |
+| `npm run agent` | Creates or updates the Ask analyst in your Claude account. The set-up page does this too. |
+| `npm run new-industry` | Creates another industry. See below. |
+
+## Pages
+
+| Page | Answers |
+| --- | --- |
+| Overview | Where the chain is thick or thin, what is next, who matters |
+| TRISO | Who fuels whom, running against announced capacity, HALEU, money, people, dates |
+| Supply chain | Everyone at each step, confirmed or planned |
+| Topics | Themes, each with its own graph, companies, dates and sources |
+| Network | The full React Flow graph: filter, focus on a name, find the route between two |
+| Ways to invest | Listed companies and what a share also owns; listed routes to companies with no ticker |
+| Investors & deals | Every round and backer, the person who did the deal for each firm, and who invests alongside whom |
+| Events | What is due, what happened, what has passed without a recorded outcome |
+| Watchlist | Your stars and notes, saved in your browser only |
+| Ask | Questions to an analyst that knows this data and searches the web. You approve what it saves |
+| Updates | What the daily checks noticed, and the log of every change with its sources |
+| All entities, Links, Metrics, Sources | The reference tables, with filters and CSV export |
+| People, Open questions, Data model | Who works where and did which deal, what the sources do not settle, and the schemas |
+| Set-up and backup | What is still missing, loading data, downloading a backup |
+
+`/` or `⌘K` searches everything. Filters live in the URL, so any view can be bookmarked or sent.
+
+Two rules the site keeps:
+
+- **Confirmed** means the sources confirm the link. It does not mean commercial output. Planned, MOU and potential links are dashed.
+- Nothing is scored, forecast or filled in. If the data has no ticker or date, the page says so.
+
+And one about people: a person counts as acting for a firm when they work there and the firm is in the same deal. Otherwise it is shown as their own money.
+
+## What is public and what is not
+
+| In this repository | In your database |
+| --- | --- |
+| Schemas, database tables, the code | Companies, people, deals, links, figures, dates |
+| The steps, topics and wording of the nuclear pages | Every source and quote |
+| The made-up sample | Saved answers and the log of changes |
+| | Your picks: which names are in the TRISO view, what the checks watch for, example questions |
+
+```
+schemas/
+  research_knowledge_base.core.schema.json   base schema, the same for every industry
+  nuclear_triso.overlay.schema.v3.5.json     nuclear layer: roles, tags, units, link types
+  dataset.schema.json                        one industry as one file: data, log, inbox and picks
+  _template.overlay.schema.json              starting point for a new layer
+db/schema.sql                                the Postgres tables
+sample/nuclear.json                          the made-up data
+industries/nuclear/                          steps, topics, wording, link colours, the TRISO page
+lib/                                         everything derived from the data
+  updates/                                   checks, the Ask analyst, and the one path that writes data
+components/graph/                            React Flow layouts, nodes and explorer
+data/                                        your own files, if you keep any. Git ignores this folder
+```
+
+Where the site reads from:
+
+1. The database, if `DATABASE_URL` is set.
+2. Otherwise the files in `data/`, one per industry, such as `data/nuclear.json`.
+3. Otherwise the sample.
+
+They never mix. As soon as you have data of your own, the sample is gone.
+
+## Deploy on Vercel with Neon
+
+1. **Import the repository** as a new project in Vercel. The first deployment shows the sample.
+2. **Add the database.** In the project, open Storage, add Neon and connect it to the project. That sets `DATABASE_URL`.
+3. **Add the settings.** In the project's settings, under Environment Variables:
+
+   | Setting | For |
+   | --- | --- |
+   | `APP_PASSWORD` | Signing in. At least 12 characters |
+   | `CRON_SECRET` | The daily checks. 16 or more random letters and digits |
+   | `SEC_CONTACT` | The email address the SEC asks automated visitors for |
+   | `ANTHROPIC_API_KEY` | The Ask page. From [platform.claude.com](https://platform.claude.com) |
+
+4. **Deploy again**, so the settings take effect.
+5. **Open `/setup`** on the site and sign in. Load your data file there, and create the analyst. The page lists anything still missing.
+
+**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. Saving, checks and Ask still ask for the password then.
+
+**Previews.** In the Neon integration, turn on a database branch for each preview deployment. Otherwise a preview reads and writes your live data.
+
+**Backups and undo.** `/setup` downloads everything as one file. Every save can be taken back:
+
+```bash
+npm run db -- history nuclear
+```
+
+```bash
+npm run db -- undo nuclear
+```
+
+These run on your own machine and need `DATABASE_URL` in `.env.local`. Copy it from Neon.
+
+Any host that runs Next.js and any Postgres will do. Without Vercel, have a scheduler call `/api/cron/filings` and the other addresses in `vercel.json` once a day, with the header `Authorization: Bearer` and your `CRON_SECRET`.
+
+## Keep it current
+
+Three things can change the data, and all of them go through the same steps in `lib/updates`: build a change, open each cited page and look for the quoted words, test the result against the schemas and references, then save it in one step with a log entry. A change that fails any step is not saved.
+
+**1. Daily checks. No AI.** They compare the data with official registers, using fixed rules.
+
+| Check | Looks at | Does |
+| --- | --- | --- |
+| SEC filings | sec.gov | Lists new 8-K, 10-Q, S-1, Form D and similar |
+| Private share sales | sec.gov search | Lists Form D notices from vehicles named after a private company here, such as an SPV |
+| Regulator notices | Federal Register | Lists NRC and DOE documents that name something here |
+| Federal awards | USAspending | Lists new contracts and grants, once a week |
+| Tickers and exchanges | SEC table | Flags new, moved and missing tickers. Fills in the exchange itself |
+| Dates that have passed | the data | Lists targets with no outcome recorded |
+| Source pages still there | every cited page, once a week | Lists the ones that are gone |
+
+What they find appears on the Updates page as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
+
+**2. Ask.** Type a question. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
+
+**3. A file you write.** `npm run apply -- change.json`, in the format described in `lib/updates/proposal.ts`. To edit the data or the picks directly, export the file, change it and load it again:
+
+```bash
+npm run db -- export nuclear
+```
+
+```bash
+npm run db -- load data/nuclear.json
+```
+
+If a page cannot be read by a program, because of a login or a bot wall, its quote is marked as unread instead of being refused. Check those yourself before saving.
+
+### About Ask
+
+- It runs on [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview), which is in beta. Anthropic hosts the analyst and its container, and keeps each conversation until you delete it. You pay for tokens, web searches and session time.
+- A text copy of the data is uploaded to your Claude account for the analyst to read. It expires after a week.
+- One question stops at $3. Change that with `ASK_BUDGET_CENTS`.
+- It can read the web and that copy. It has no shell, no credentials and no way to save anything itself.
+- A question pauses while no one has its page open and continues when you return to its address.
+- To change how it works, edit `lib/updates/agent.ts`, deploy, and press the button on `/setup` again.
+
+## Add another industry
+
+```bash
+npm run new-industry -- --slug lithium --name "Lithium" --stages "Mining,Refining,Cathode,Cells"
+```
+
+This writes the industry's schema layer, a config and a starter data file, and registers it. An industry switcher appears once there is data for more than one. Then:
+
+1. Add entities, links and sources to `data/lithium.json`. Add any new roles, tags, units or link types to its overlay schema.
+2. Set which roles sit at which step, and the topics, in `industries/lithium/config.ts`.
+3. With a database, load the file: `npm run db -- load data/lithium.json`.
+4. Optional: give it a focus like TRISO by copying `industries/nuclear/triso.ts`.
+
+## License
+
+MIT for the code. See `LICENSE`.

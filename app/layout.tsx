@@ -1,0 +1,22 @@
+import './globals.css';
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+
+export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'Supply chains mapped for investors: companies, people, capital, events and sources.' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+
+// set the saved theme before first paint
+const theme = `try{var t=localStorage.getItem('nucleus.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function Root({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: theme }} />
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

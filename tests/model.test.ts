@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Placed } from '@/components/graph/layout';
+import { configCheck, integrity } from '@/lib/check';
+import { capacityBars, pairings } from '@/lib/focus';
+import { fmtDate, human, metricValue, money, toCSV } from '@/lib/format';
+import { backers, backersOf, chainRead, deals, listedWaysIn, lookThrough, peopleRows, seats } from '@/lib/invest';
+import { lensRings } from '@/lib/lens';
+import { BANDS, getModel } from '@/lib/model';
+import { problemsIn } from '@/lib/updates/gate';
+import { config, ind, sample } from './data';
+
+const m = getModel(ind);
+const lanes = [...m.lanes, ...BANDS];
+const overlaps = (ps: Placed[]) => ps.filter((a, i) => ps.slice(i + 1).some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)).length;
+
+test('the sample passes the whole gate', () => assert.deepEqual(problemsIn(config, sample()), []));
+
+test('a pick that names something missing is reported', () => {
+  const d = sample();
+  d.picks.focus!.enablers = ['nobody']; d.picks.topics = { haleu: { ids: ['no_one'] }, no_topic: {} }; d.picks.scopes = { triso: ['someone_else'] };
+  assert.deepEqual(configCheck({ ...ind, ...d, focus: { ...ind.focus!, enablers: ['nobody'] } }), ['picks.scopes.triso names missing entity "someone_else"', 'picks.topics.haleu names missing entity "no_one"', 'picks.topics names missing topic "no_topic"', 'focus names missing entity "nobody"']);
+});
+
+test('integrity catches a broken link, a missing source and a wrong count', () => {
+  const kb = structuredClone(ind.kb);
+  kb.relationships[0].to_id = 'nobody'; kb.entities[0].sources = ['web:0000']; kb.meta.counts.entities = 1;
+  const out = integrity(kb).join('\n');
+  assert.match(out, /missing entity "nobody"/); assert.match(out, /missing source "web:0000"/); assert.match(out, /counts\.entities says 1/);
+});
+
+test('every entity lands in a real lane', () => {
+  const ok = new Set(lanes.map(l => l.id));
+  m.nodes.forEach(n => assert.ok(ok.has(n.lane), `${n.id} -> ${n.lane}`));
+  assert.equal(m.laneOf('sample_army'), 'buyers'); // an agency that buys power is a buyer
+  assert.equal(m.laneOf('sample_regulator'), 'oversight');
+});
+
+test('supply chain counts add up and leave out blocked projects', () => {
+  for (const s of chainRead(m)) assert.equal(s.confirmed + s.planned + s.role, s.members.length, s.name);
+  assert.ok(!chainRead(m)[0].members.some(x => x.id === 'sprucefold_mine'));
+});
+
+test('ownership percentages multiply down the chain', () => {
+  const held = lookThrough(m, 'maplewend');
+  assert.equal(held.find(h => h.id === 'larchmoor')!.pct, 70);
+  assert.deepEqual([held.find(h => h.id === 'tamarind')!.via, held.find(h => h.id === 'tamarind')!.pct], [['larchmoor'], 35]);
+  for (const e of m.E) for (const h of lookThrough(m, e.id)) assert.ok(h.pct == null || (h.pct > 0 && h.pct <= 100));
+});
+
+test('listed routes only ever name listed companies', () => {
+  for (const e of m.E.filter(x => x.entity_type === 'company' && !x.listing)) for (const w of listedWaysIn(m, e.id)) assert.ok(m.get(w.id).listing?.ticker, `${e.id} via ${w.id}`);
+});
+
+test('TRISO capacity: running and announced match the plant figures', () => {
+  const [fab] = capacityBars(m, ind.focus!);
+  assert.equal(fab.running, 0.5); assert.equal(fab.announced, 13); assert.equal(fab.bars.length, ind.focus!.capacity[0].rows.length);
+});
+
+test('who fuels whom', () => {
+  const rows = new Map(pairings(m, ind.focus!).map(r => [r.id, r]));
+  assert.deepEqual(rows.get('junipence')!.makers.map(x => [x.id, x.fwd]), [['elmhollow', false]]);
+  assert.deepEqual(rows.get('hazelquill')!.makers.map(x => [x.id, x.fwd]), [['elmfir_jv', true]]);
+  assert.equal(rows.get('hazelquill')!.buyers.find(b => b.id === 'pinelark_river')!.note, '12 units'); // survives a second, bare link
+  assert.deepEqual(rows.get('hazelquill')!.allocations, ['Round 1']);
+  assert.deepEqual([rows.get('larchmoor')!.inputs, rows.get('larchmoor')!.allocations], [[], []]);
+});
+
+test('each deal is counted once', () => {
+  const ds = deals(m);
+  assert.equal(new Set(ds.map(d => d.id)).size, ds.length);
+  assert.equal(ds.filter(d => d.entity).length, m.E.filter(e => e.entity_type === 'financing_round').length);
+  backers(m).forEach(b => assert.ok(!b.coInvestors.includes(b.id)));
+});
+
+test('people act for their firm or for themselves, never both in one deal', () => {
+  const works = new Set(m.R.filter(r => r.type === 'WORKS_AT').map(r => `${r.from_id}>${r.to_id}`));
+  for (const e of m.E.filter(x => x.entity_type === 'financing_round')) {
+    const list = seats(m, e.id), firms = list.filter(s => m.get(s.id).entity_type !== 'person'), people = list.flatMap(s => s.people.map(p => [s.id, p.id] as const));
+    assert.equal(new Set(list.map(s => s.id)).size, list.length, e.id);
+    people.forEach(([firm, p]) => { assert.ok(works.has(`${p}>${firm}`), `${p} is not at ${firm}`); assert.ok(!list.some(s => s.id === p), `${p} counted twice in ${e.id}`); });
+    assert.ok(firms.length || people.length === 0);
+  }
+});
+
+test('one job per person and firm', () => {
+  const jobs = m.R.filter(r => r.type === 'WORKS_AT').map(r => `${r.from_id}>${r.to_id}`);
+  assert.equal(new Set(jobs).size, jobs.length);
+  assert.equal(new Set(peopleRows(m).map(p => p.id)).size, peopleRows(m).length);
+});
+
+test('a known deal reads from both ends', () => {
+  const fund = backersOf(m, 'hazelquill').find(b => b.id === 'willowdusk')!;
+  assert.ok(fund.p.people.some(x => x.id === 'finn'));
+  const finn = peopleRows(m).find(p => p.id === 'finn')!, jon = peopleRows(m).find(p => p.id === 'jon')!;
+  assert.ok(finn.deals.some(d => d.firm === 'willowdusk' && d.company === 'hazelquill')); assert.deepEqual(finn.own, []);
+  assert.equal(jon.own.length, 1); // no firm behind the money
+});
+
+test('events are split at the as-of date', () => {
+  m.upcoming.forEach(e => assert.ok(e.end >= m.asOf));
+  m.events.filter(e => e.phase === 'overdue').forEach(e => assert.ok(e.target && e.end < m.asOf));
+});
+
+test('layouts place every entity once with no overlapping cards', () => {
+  const nodes = m.nodes.filter(n => n.type !== 'stage'), edges = m.edges.filter(e => !e.hub);
+  for (const l of [chainLayout(nodes, lanes), groupLayout(nodes, g => g)]) { assert.equal(l.placed.length, nodes.length); assert.equal(overlaps(l.placed), 0); }
+  const f = forceLayout(nodes, edges, lanes);
+  assert.ok(f.placed.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+  assert.deepEqual(f, forceLayout(nodes, edges, lanes), 'same input, same picture');
+  for (const id of ['elmhollow', 'junipence', 'sample_energy_department', 'hazelquill', 'stage_6']) {
+    const own = m.edges.filter(e => e.from === id || e.to === id), g = m.subgraph([id, ...own.flatMap(e => [e.from, e.to])]);
+    const ego = egoLayout(g.nodes, id, lensRings(ind.lens, own, id));
+    assert.equal(new Set(ego.placed.map(p => p.id)).size, g.nodes.length, id); assert.equal(overlaps(ego.placed), 0, id);
+  }
+  const cols = columnLayout(nodes, edges, [{ id: 'a', title: 'A', ids: ['cedarfen', 'dogthorn'] }, { id: 'b', title: 'B', ids: ['junipence', 'hazelquill', 'larchmoor'] }]);
+  assert.equal(cols.placed.length, 5); assert.equal(overlaps(cols.placed), 0);
+});
+
+test('routes and neighbourhoods', () => {
+  const edges = m.edges.filter(e => !e.hub);
+  assert.ok(hopSet(edges, 'junipence', 1).size < hopSet(edges, 'junipence', 2).size);
+  const routes = shortestPaths(edges, 'quincemark', 'elmhollow');
+  assert.ok(routes.length); routes.forEach(({ path }) => { assert.equal(path[0], 'quincemark'); assert.equal(path.at(-1), 'elmhollow'); assert.equal(path.length, routes[0].path.length); });
+  assert.deepEqual(shortestPaths(edges, 'junipence', 'junipence'), []);
+});
+
+test('formatting', () => {
+  assert.equal(money(148_500_000), '$149M'); assert.equal(money(1e9), '$1B'); assert.equal(money(9.51), '$9.51'); assert.equal(money(11.5e9), '$11.5B');
+  assert.equal(fmtDate('2027-07-01', 'half_year'), 'H2 2027'); assert.equal(fmtDate('2027-02-28', 'quarter'), 'Q1 2027'); assert.equal(fmtDate(null), '');
+  assert.equal(human('series_b'), 'Series B'); assert.equal(human('leu_plus'), 'LEU plus'); assert.equal(human('ab1_annual_capacity'), 'AB-1 annual capacity'); assert.equal(human('phase_1_uf6'), 'Phase 1 UF6');
+  assert.equal(metricValue({ value: null, min_value: 1, max_value: 5, qualifier: 'range', unit: 'MWe' }), '1–5');
+  assert.equal(toCSV(['a'], [['x, "y"']]), 'a\n"x, ""y"""');
+});

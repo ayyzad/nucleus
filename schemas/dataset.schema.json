@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dataset.schema.json",
+  "title": "One industry's data as a file",
+  "description": "What `npm run db -- export` writes and `npm run db -- load` reads. The knowledge base itself is described by the core schema and the industry's layer on top of it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "industry": {
+      "description": "The slug of a config in /industries.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "version": {
+      "description": "The database version this was exported from. Loading refuses to write over a newer one.",
+      "type": "string"
+    },
+    "kb": {
+      "description": "The knowledge base.",
+      "type": "object",
+      "required": [
+        "$schema",
+        "meta",
+        "sources",
+        "entities",
+        "relationships",
+        "unverified_claims",
+        "open_gaps"
+      ]
+    },
+    "log": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "changes": {
+          "description": "Every change, newest first, with the words it was based on.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "origin",
+              "title",
+              "note",
+              "touched",
+              "evidence",
+              "fields",
+              "answered",
+              "removed"
+            ]
+          }
+        },
+        "analyses": {
+          "description": "Saved answers from the Ask page, newest first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "question",
+              "answer",
+              "change",
+              "about",
+              "session",
+              "turn"
+            ]
+          }
+        }
+      },
+      "required": [
+        "changes",
+        "analyses"
+      ]
+    },
+    "inbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runs": {
+          "description": "How each check last went.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check",
+              "at",
+              "ok",
+              "found",
+              "error"
+            ]
+          }
+        },
+        "cursors": {
+          "description": "The day each check last succeeded.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "signals": {
+          "description": "What the checks noticed. Leads, not facts.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "check",
+              "entity",
+              "date",
+              "title",
+              "detail",
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^https?://"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "runs",
+        "cursors",
+        "signals"
+      ]
+    },
+    "picks": {
+      "description": "Choices that name things in the data. The code names none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopes": {
+          "description": "Ids that belong to a scope besides the ones its rule finds, by scope id.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          }
+        },
+        "topics": {
+          "description": "Ids a topic's rule misses, and a line of your own to introduce it, by topic id.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                }
+              },
+              "blurb": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "laneOverrides": {
+          "description": "Lane by entity id, for entities the rules cannot place.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "shortNames": {
+          "description": "Shorter name by entity id, for cards and labels.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "description": "What the last big revision added. Shown as a topic.",
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "previous": {
+              "type": "string"
+            },
+            "entities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              }
+            }
+          },
+          "required": [
+            "version",
+            "previous",
+            "entities"
+          ]
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enablers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "description": "Shown beside the focus in its network."
+            },
+            "extraUsers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "description": "Listed as users although the rules would leave them out."
+            },
+            "capacity": {
+              "description": "What goes on each capacity chart, by chart id.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "entity": {
+                          "type": "string"
+                        },
+                        "metric": {
+                          "description": "The metric_key to plot.",
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "actual",
+                            "target",
+                            "estimate"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "entity",
+                        "metric"
+                      ]
+                    }
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rows",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "checks": {
+          "description": "What the scheduled checks look up.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "registrants": {
+              "description": "SEC registration number (CIK) by entity id, for companies the ticker does not lead to.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9]{1,10}$"
+              }
+            },
+            "offerings": {
+              "description": "Private companies by the name investment vehicles use for them.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "entity": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "entity"
+                ]
+              }
+            },
+            "quietRoles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Listed companies with only these roles are skipped."
+            },
+            "notices": {
+              "description": "Exact phrases to look for in the Federal Register.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "agencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "phrases": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "entity": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "agencies",
+                "phrases"
+              ]
+            },
+            "awards": {
+              "description": "Names as they appear on federal awards.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "entity": {
+                    "type": "string"
+                  },
+                  "recipient": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "entity",
+                  "recipient"
+                ]
+              }
+            }
+          }
+        },
+        "askExamples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Example questions on the Ask page."
+        }
+      }
+    }
+  },
+  "required": [
+    "industry",
+    "kb",
+    "log",
+    "inbox",
+    "picks"
+  ]
+}
