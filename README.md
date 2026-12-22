@@ -10,7 +10,7 @@ Nuclear energy is the example that comes with it, with TRISO fuel as a theme tha
 
 Next.js 16 (App Router), React 19, React Flow 13, Postgres.
 
-**This repository holds the code and the schemas, not the data.** It comes with a small sample in which every company, person, number and source is made up, so you can run it and see every page work, and a small example of real, public-record facts. Your own data stays in your own database.
+**This repository holds the code, the schemas and two small data files, not a full dataset.** In the sample, every company, person, number and source is made up, so you can run it and see every page work. The example holds a few real facts from public records. Your own data stays in your own database.
 
 ## Run it
 
@@ -91,6 +91,7 @@ schemas/
   _template.overlay.schema.json              starting point for a new layer
 db/schema.sql                                the Postgres tables
 sample/nuclear.json                          the made-up data
+examples/nuclear.json                        the small real example, from public records
 industries/nuclear/                          steps, topics, wording, link colours, the TRISO page
 lib/                                         everything derived from the data
   updates/                                   checks, the Ask analyst, and the one path that writes data
