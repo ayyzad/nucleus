@@ -2,7 +2,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'Supply chains mapped for investors: companies, people, capital, events and sources.' };
+export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'Investment research on a graph: companies, people, capital, events and a source for every fact.' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 // set the saved theme before first paint

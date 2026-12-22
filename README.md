@@ -1,6 +1,12 @@
 # Nucleus
 
-An investor's map of the nuclear fuel economy: who makes, funds, licenses and buys each step, what is due next, and how it all connects. TRISO has its own page and is marked everywhere.
+Investment research on a graph. Map an industry as companies, investors, people, deals, plants and events, link them, and give every fact a source. Then follow the links to what sits at the core: who supplies whom, who funds whom, what everything depends on, and what is due next.
+
+- **See it:** a page for every company, person, investor and step of the supply chain, and one graph that connects them all.
+- **Ask it:** an analyst that knows your data, searches the web and proposes what to add.
+- **Keep it current:** checks against public registers, and automatic research that finds news, checks it and adds what it can prove.
+
+Nuclear energy is the example that comes with it, with TRISO fuel as a theme that has a page of its own. The schemas, pages and research work the same for any industry: see [Add another industry](#add-another-industry).
 
 Next.js 16 (App Router), React 19, React Flow 13, Postgres.
 
@@ -36,7 +42,7 @@ Open http://localhost:3000. You see the sample until you add data of your own.
 | Page | Answers |
 | --- | --- |
 | Overview | Where the chain is thick or thin, what is next, who matters |
-| TRISO | Who fuels whom, running against announced capacity, HALEU, money, people, dates |
+| A theme of your choice, here TRISO | Who supplies whom, running against announced capacity, money, people, dates |
 | Supply chain | Everyone at each step, confirmed or planned |
 | Topics | Themes, each with its own graph, companies, dates and sources |
 | Network | The full React Flow graph: filter, focus on a name, find the route between two |
@@ -68,6 +74,8 @@ And one about people: a person counts as acting for a firm when they work there 
 | The made-up sample | Saved answers and the log of changes |
 | The topics the automatic research searches for | The pages it has read and what waits for you |
 | | Your picks: which names are in the TRISO view, what the checks watch for, searches of your own, example questions |
+
+Git ignores the `data` folder, `.env` files and any data file or backup saved in the main folder. Keys and passwords belong in `.env.local` or in your host's settings.
 
 ```
 schemas/

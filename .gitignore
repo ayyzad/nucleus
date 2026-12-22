@@ -1,5 +1,11 @@
 # your data. It lives in the database, or here on your own machine, and never in Git
 /data
+# a data file, backup or change file saved in the main folder stays out too
+/*.json
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vercel.json
 
 node_modules
 .next
