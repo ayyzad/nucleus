@@ -296,6 +296,7 @@ td.nowrap, .nowrap { white-space: nowrap; }
 .hist-x { display: flex; gap: 2px; font: 11px var(--font-mono); color: var(--faint); margin-top: 6px; } .hist-x span { flex: 1; text-align: center; overflow: visible; white-space: nowrap; }
 .period { position: sticky; top: 0; background: var(--bg); padding: 14px 0 6px; font-weight: 600; z-index: 2; }
 .evt { display: grid; grid-template-columns: 110px minmax(150px, 230px) minmax(0, 1fr) auto; gap: 4px 16px; padding: 10px 14px; border: 1px solid var(--line); margin-top: -1px; background: var(--surface); font-size: var(--t-sm); align-items: baseline; }
+.period + .evt { margin-top: 0; } /* or the heading covers its top border */
 .evt:hover { background: var(--surface-2); }
 
 /* ---------- Command palette ---------- */
