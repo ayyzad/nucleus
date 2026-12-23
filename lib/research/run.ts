@@ -9,14 +9,14 @@ import { ChangesetError, urlKey } from '@/lib/updates/apply';
 import { addNews } from '@/lib/news';
 import { quoteInText } from '@/lib/updates/quotes';
 import { dryRun, save } from '@/lib/updates/save';
-import type { Snapshot, Store } from '@/lib/updates/store';
+import { StaleError, type Snapshot, type Store } from '@/lib/updates/store';
 import type { CheckRun, HeldChange, Inbox, Page, PageState } from '@/lib/updates/types';
 import { Declined, draft, liveClaude, pick, SMALL, Spend, verify, type AskClaude } from './claude';
 import { reference, subjects } from './context';
 import { factsOf, only } from './facts';
 import { openRouter, readerKey } from './openrouter';
 import { liveOpen, type Open } from './page';
-import { faults, sort } from './rules';
+import { faults, sort, type Sorted } from './rules';
 import { asked, day, liveSearch, queries, researchKeys, wanted, type Found, type Search } from './search';
 import { host, knownSite, skipped, vetted } from './sites';
 
@@ -131,6 +131,8 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
   let url = page.url, read = await d.open(url, d.signal);
   for (const other of page.also) { if (read) break; url = other; read = await d.open(url, d.signal); }
   if (!read) return none('unreadable', 'The page could not be opened, or had no text to read.');
+  // a page that turned out to be on another site is judged and cited as that one
+  const real = read.url === undefined ? url : read.url; if (real && host(real) !== host(url)) url = real;
   const text = read, at = { url, title: page.title, questions }, had: string[] = [], sum: PageReport = { page, saved: [], hold: [], out: [] };
   let note = '', checking = false;
   const quoted = <T extends { sources: { quote: string; check?: string }[] }>(cs: T): T => ({ ...cs, sources: cs.sources.map(s => ({ ...s, check: quoteInText(text.text, s.quote) ? 'found' : 'missing' })) });
@@ -151,22 +153,23 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
     const verdicts = await verify(d.ask, join(cfg, snap), at, text, now.slice(0, 10), facts.map(f => ({ text: f.text, quotes: f.sources.map(s => s.quote) })));
     had.push(...facts.map(f => f.text));
 
-    // other pages may have been saved meanwhile, so the rules run on the data as it is now
-    snap = await store.read(cfg);
-    let r = sort(snap.kb, cs, verdicts, { url, review: o.review, changes: snap.log.changes, today: now.slice(0, 10) });
-    const finish = async () => {
+    const judge = (s: Snapshot) => sort(s.kb, cs, verdicts, { url: real ?? '', review: o.review, changes: s.log.changes, date: text.date, today: now.slice(0, 10) });
+    let r: Sorted = judge(snap);
+    const finish = async (on?: string) => {
       const first = sum.hold.length, held = r.hold.map((h, i): HeldChange => ({ id: `${page.id}#${now.replace(/\D/g, '').slice(0, 14)}${first + i ? `-${first + i + 1}` : ''}`, at: now, page: page.id, change: h.change, why: h.why }));
       const saved = [...sum.saved, ...r.saved], hold = [...sum.hold, ...r.hold], out = [...sum.out, ...r.out], state: PageState = saved.length ? 'saved' : hold.length ? 'held' : 'nothing';
       const next: Page = { ...page, state, at: now, note: `${state === 'nothing' ? 'Nothing new was left after the checks.' : note}${out.length ? ` Left out: ${out.map(x => `${x.text.slice(0, 140)} (${x.why})`).join('; ')}` : ''}`.slice(0, 1200) };
-      await save(store, cfg, { change: r.save ?? undefined, origin: 'auto', message: r.save ? undefined : `Research: ${page.title}`.slice(0, 200), inbox: old => { const x = put(old, next); return { ...x, held: [...held, ...x.held] }; } });
+      await save(store, cfg, { on, change: r.save ?? undefined, origin: 'auto', message: r.save ? undefined : `Research: ${page.title}`.slice(0, 200), inbox: old => { const x = put(old, next); return { ...x, held: [...held, ...x.held] }; } });
       Object.assign(sum, { page: next, saved, hold, out });
     };
-    try { await finish(); }
+    // other pages are saved meanwhile, so the rules run on the very data the facts are written to, again if it has moved on
+    for (let tries = 0; ; tries++) try { snap = await store.read(cfg); r = judge(snap); await finish(snap.version); break; }
     catch (e) {
+      if (e instanceof StaleError && tries < 30) { await new Promise(x => setTimeout(x, 40 + 60 * Math.random() * Math.min(tries + 1, 8))); continue; }
       if (!(e instanceof ChangesetError)) throw e;
       const why = `It did not fit the data as it is now: ${e.problems[0]}`;
       r = { save: null, saved: [], hold: o.review ? [{ change: cs, facts: facts.map(f => f.text), why: [why] }] : [], out: o.review ? r.out : [...r.out, ...r.saved.map(text => ({ text, why }))] };
-      await finish();
+      await finish(); break;
     }
     return true;
   };

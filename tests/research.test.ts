@@ -259,13 +259,41 @@ test('research: headlines show by themselves only from known sites, never over o
   assert.deepEqual((await news(URL_, {}, [mine])).map(x => x.title), ['Mine']);
 });
 
-test('rules: only a trusted site moves a target on file, to a date told later and not in the future', () => {
-  const e = kb.entities.find(x => x.dates.some(d => d.is_target))!, old = e.dates.find(d => d.is_target)!;
-  const c = (published_date: string) => { const x = parsed({ ...deal(), entities: [], links: [], dates: [{ entity: e.id, event_key: old.event_key, label: 'Moved', event_type: 'regulatory', is_target: true, date_precision: 'day', start_date: '2031-05-05', end_date: '2031-05-05', sources: ['s1'] }] }); return { ...x, sources: x.sources.map(s => ({ ...s, published_date })) }; };
-  const run = (told: string, url: string) => sort(kb, c(told), all(c(told)), { url, today: '2030-06-01' }), GOV = 'https://nrc.gov/a';
-  assert.equal(run('1999-01-01', GOV).save, null); assert.equal(run('2030-07-01', GOV).save, null); assert.equal(run('2030-01-01', 'https://new.test/a').save, null);
-  const after = applyChangeset(sample().kb, run('2030-01-01', GOV).save!, 'auto', new Date().toISOString()).kb.entities.find(x => x.id === e.id)!;
-  assert.deepEqual(after.dates.filter(d => d.event_key === old.event_key && d.is_target).map(d => [d.id, d.start_date]), [[old.id, '2031-05-05']]);
+const GOV = 'https://nrc.gov/a', NEW = 'https://new.test/a';
+test('rules: only a trusted site moves a target, by the date the page itself carries', () => {
+  const dated = structuredClone(kb), e = dated.entities.find(x => x.dates.some(d => d.is_target))!, old = e.dates.find(d => d.is_target)!; old.sources.forEach(id => { dated.sources[id].published_date = '2026-01-01'; });
+  const c = (over: object = {}) => parsed({ ...deal(), entities: [], links: [], dates: [{ entity: e.id, event_key: old.event_key, label: 'Moved', event_type: old.event_type, is_target: true, date_precision: 'day', start_date: '2031-05-05', end_date: '2031-05-05', sources: ['s1'], ...over }] });
+  const run = (date: string | null, url = GOV, x = c(), on = dated) => sort(on, x, all(x), { url, date, today: '2030-06-01' });
+  assert.equal(run('1999-01-01').save, null); assert.equal(run('2030-07-01').save, null, 'a date still to come'); assert.equal(run(null).save, null, 'the page has no date, whatever the model says');
+  assert.equal(run('2030-01-01', NEW).save, null); assert.equal(run('2030-01-01', GOV, c({ event_type: old.event_type === 'financing' ? 'regulatory' : 'financing' })).save, null, 'another kind of event');
+  const undated = structuredClone(dated); old.sources.forEach(id => { undated.sources[id].published_date = null; }); assert.equal(run('2030-01-01', GOV, c(), undated).save, null);
+  assert.match(factsOf(dated, c())[0].text, /replaces the target on file for the same event/);
+  const { kb: after, entry } = applyChangeset(structuredClone(dated), run('2030-01-01').save!, 'auto', new Date().toISOString());
+  assert.deepEqual(after.entities.find(x => x.id === e.id)!.dates.filter(d => d.event_key === old.event_key && d.is_target).map(d => [d.id, d.start_date]), [[old.id, '2031-05-05']]);
+  assert.deepEqual(entry.fields, [{ entity: e.id, field: `dates.${old.event_key}`, from: old.start_date, to: '2031-05-05' }]);
+});
+test('rules: only a trusted site ends a link, and with it a job', () => {
+  const boss = kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!, open = { ...kb, relationships: kb.relationships.map(r => (r === boss ? { ...r, properties: { ...r.properties, end_date: null, is_current: null } } : r)) };
+  const left = (url: string, properties: object) => { const x = parsed(deal({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title: 'CEO' }, confidence: 'high', sources: ['s2'] }], link_edits: [{ link: boss.id, properties, sources: ['s2'] }] })); return sort(open, x, all(x), { url }).out.length; };
+  for (const p of [{ end_date: '2026-12-01' }, { is_current: false }]) assert.deepEqual([left(NEW, p), left(GOV, p)], [2, 0]);
+  const again = (url: string) => { const x = parsed(deal({ links: [...deal().links, { from: boss.from_id, type: 'WORKS_AT', to: boss.to_id, properties: { end_date: '2026-12-01' }, modality: boss.modality, confidence: 'high', sources: ['s2'] }] })); return sort(open, x, all(x), { url }).out.length; };
+  assert.deepEqual([again(NEW), again(GOV)], [1, 0]);
+});
+test('rules: a title is the top post unless it names a part of the company', () => {
+  const boss = kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!, at = kb.entities.find(e => e.id === boss.to_id)!.name.split(' ')[0];
+  const out = (role_title: string) => { const x = parsed(deal({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title }, confidence: 'high', sources: ['s2'] }] })); return sort(kb, x, all(x), { url: GOV }).out.length; };
+  for (const t of ['CEO', 'Visionary Chief Executive Officer', 'Chief Executive Officer and Chief Investment Officer', 'CEO, effective January', 'Chairman, president and chief executive']) assert.equal(out(t), 1, t);
+  for (const t of [`Chief Executive Officer, ${at} USA`, 'Chief Executive, Fuel Division', 'Chief Executive for Plant Business Division']) assert.equal(out(t), 0, t);
+});
+test('research: a page is judged as the site it really was on', async () => {
+  const at = async (url: string | null) => (await go(deps(claude(), { open: async () => ({ text: TEXT, title: null, date: null, via: 'direct', url }) }))).data;
+  const conf = (d: Awaited<ReturnType<typeof at>>) => d.kb.relationships.find(r => r.from_id === 'zed')!.confidence;
+  assert.equal(conf(await at('https://example.com/moved')), 'high'); assert.equal(conf(await at('https://elsewhere.test/a')), 'medium'); assert.equal(conf(await at(null)), 'medium');
+});
+test('research: when the data moves on before the facts are written, they are judged again', async () => {
+  const store = memoryStore(sample()), read = store.read.bind(store), write = store.write.bind(store); let slipped = false;
+  store.write = async (...a: Parameters<typeof write>) => { if (!slipped && a[2].kb) { slipped = true; const now = await read(config), x = structuredClone(now.kb), zed = structuredClone(x.entities.find(e => e.entity_type === 'person')!); x.entities.push({ ...zed, id: 'zed_before', name: 'Zed Sample' }); x.meta.counts.entities++; await write(config, now.version, { kb: x }, 'Someone else'); } return write(...a); };
+  const { data } = await go(deps(claude()), {}, store); assert.ok(slipped); assert.ok(data.kb.entities.some(e => e.id === 'larchmoor_series_a')); assert.ok(!data.kb.entities.some(e => e.id === 'zed'), 'the one added meanwhile is the same person');
 });
 test('rules: a site does not become trusted through what the research saved by itself', () => {
   const src = Object.values(kb.sources)[0], more = (urls: string[]) => ({ sources: { ...kb.sources, ...Object.fromEntries(urls.map((url, i) => [`x${i}`, { ...src, url }])) } }), pages = ['https://new.test/1', 'https://new.test/2', 'https://new.test/3'];

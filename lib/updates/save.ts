@@ -13,9 +13,10 @@ export function dryRun(ind: IndustryConfig, snap: Dataset, cs: Changeset, origin
   return out;
 }
 
-export async function save(store: Store, ind: IndustryConfig, input: { change?: Changeset; analysis?: Omit<Analysis, 'id' | 'at' | 'change'>; inbox?: (old: Inbox, kb: KnowledgeBase) => Inbox; picks?: (old: Picks) => Picks; origin: Origin; message?: string }, now = new Date().toISOString()): Promise<{ applied: Applied | null }> {
+export async function save(store: Store, ind: IndustryConfig, input: { change?: Changeset; /** Save only onto this version of the data, the one the change was judged against. Fails with StaleError otherwise. */ on?: string; analysis?: Omit<Analysis, 'id' | 'at' | 'change'>; inbox?: (old: Inbox, kb: KnowledgeBase) => Inbox; picks?: (old: Picks) => Picks; origin: Origin; message?: string }, now = new Date().toISOString()): Promise<{ applied: Applied | null }> {
   for (let tries = 0; ; tries++) {
     const snap = await store.read(ind), a = input.analysis;
+    if (input.on !== undefined && snap.version !== input.on) throw new StaleError();
     if (a?.session && snap.log.analyses.some(x => x.session === a.session && x.turn === a.turn)) throw new ChangesetError(['This answer has already been saved.']);
     const applied = input.change ? dryRun(ind, snap, input.change, input.origin, now) : null;
     if (applied) while (snap.log.changes.some(c => c.id === applied.entry.id)) applied.entry.id += 'b';
@@ -28,6 +29,6 @@ export async function save(store: Store, ind: IndustryConfig, input: { change?: 
     try {
       await store.write(ind, snap.version, { kb: applied?.kb, log, picks, inbox: input.inbox?.(snap.inbox, applied?.kb ?? snap.kb) }, input.message ?? `${input.change?.title ?? input.analysis?.question ?? 'update'}`.slice(0, 200));
       return { applied };
-    } catch (e) { if (!(e instanceof StaleError) || tries >= 9) throw e; await new Promise(r => setTimeout(r, 40 * Math.random() * (tries + 1))); }
+    } catch (e) { if (!(e instanceof StaleError) || input.on !== undefined || tries >= 9) throw e; await new Promise(r => setTimeout(r, 40 * Math.random() * (tries + 1))); }
   }
 }

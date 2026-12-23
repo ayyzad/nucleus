@@ -157,7 +157,7 @@ export function applyChangeset(input: KnowledgeBase, cs: Changeset, origin: Orig
     const { entity: _, sources: refs, ...rest } = x;
     // a target that moved is still one target
     const moved = x.is_target ? e.dates.find(d => d.event_key === x.event_key && d.is_target) : undefined;
-    if (moved) { notes.push(`${what} was ${moved.start_date === moved.end_date ? moved.start_date : `${moved.start_date} to ${moved.end_date}`} before.`); Object.assign(moved, rest, { sources: uniq([...moved.sources, ...src]) }); touched.entities.add(e.id); continue; }
+    if (moved) { fields.push({ entity: e.id, field: `dates.${x.event_key}`, from: moved.start_date, to: x.start_date }); notes.push(`${what} was ${moved.start_date === moved.end_date ? moved.start_date : `${moved.start_date} to ${moved.end_date}`} before.`); Object.assign(moved, rest, { sources: uniq([...moved.sources, ...src]) }); touched.entities.add(e.id); continue; }
     e.dates.push({ ...rest, id: nextId(e.dates.map(y => y.id), `${e.id}_d`), sources: src, raw: { raw_text: words(refs), v2_date: null } } as unknown as Entity['dates'][number]);
     touched.entities.add(e.id);
   }

@@ -23,6 +23,8 @@ export function factsOf(kb: KnowledgeBase, cs: Changeset): Fact[] {
   const by = new Map(cs.sources.map(s => [s.ref, s])), src = (refs: string[]) => refs.flatMap(r => by.get(r) ?? []), added = (...ids: string[]) => ids.filter(id => fresh.has(id));
   const num = (kind: Fact['figures'][number]['kind'], ...vs: (number | null | undefined)[]) => vs.filter(v => v !== null && v !== undefined).map(value => ({ value: value!, kind }));
   const edge = (p: Changeset['links'][number]['properties'] = {}) => [...num('usd', p.amount_usd), ...num('percent', p.ownership_pct), ...num('number', p.min_volume, p.max_volume, p.unit_count, p.term_years)];
+  // a target that takes the place of one on file is only right if both are about the same event
+  const moves = (d: Changeset['dates'][number]) => { const x = d.is_target ? kb.entities.find(e => e.id === d.entity)?.dates.find(x => x.is_target && x.event_key === d.event_key && x.start_date !== d.start_date) : null; return x ? `. This replaces the target on file for the same event (${d.event_key}): ${fmtDate(x.start_date, x.date_precision)}, ${x.label}` : ''; };
   return [
     ...cs.entities.map((e, at): Fact => ({ part: 'entities', at, sources: src(e.sources), needs: added(...(e.financing_details ? [e.financing_details.issuer_entity_id] : [])),
       text: `New entry: ${e.name}, ${human(e.entity_type).toLowerCase()}. ${props({ roles: e.roles.join('/'), description: e.description, listing: e.listing ? props(e.listing) : null, status: e.status ? props(e.status) : null, location: e.location ? props(e.location) : null, financing: e.financing_details ? props({ ...e.financing_details, issuer_entity_id: n(e.financing_details.issuer_entity_id) }) : null })}`,
@@ -32,7 +34,7 @@ export function factsOf(kb: KnowledgeBase, cs: Changeset): Fact[] {
     ...cs.link_edits.map((l, at): Fact => ({ part: 'link_edits', at, sources: src(l.sources), needs: [], figures: edge(l.properties), text: `Change to the link "${link(l.link)}": ${props(l, ['link', 'sources'])}` })),
     ...cs.removals.map((r, at): Fact => ({ part: 'removals', at, sources: src(r.sources), needs: [], figures: [], text: `Remove the link "${link(r.link)}", because ${r.why}` })),
     ...cs.metrics.map((m, at): Fact => ({ part: 'metrics', at, sources: src(m.sources), needs: added(m.entity), figures: num(/^(usd|\$)/i.test(m.unit) ? 'usd' : /%|percent/i.test(m.unit) ? 'percent' : 'number', m.value, m.min_value, m.max_value), text: `Figure: ${n(m.entity)}, ${human(m.metric_key).toLowerCase()} ${props(m, ['entity', 'sources', 'metric_key'])}` })),
-    ...cs.dates.map((d, at): Fact => ({ part: 'dates', at, sources: src(d.sources), needs: added(d.entity), figures: [], text: `${d.is_target ? 'Target date' : 'Event'}: ${n(d.entity)}, ${fmtDate(d.start_date, d.date_precision)}${d.end_date !== d.start_date ? ` (${d.start_date} to ${d.end_date})` : ''}, ${d.label}` })),
+    ...cs.dates.map((d, at): Fact => ({ part: 'dates', at, sources: src(d.sources), needs: added(d.entity), figures: [], text: `${d.is_target ? 'Target date' : 'Event'}: ${n(d.entity)}, ${fmtDate(d.start_date, d.date_precision)}${d.end_date !== d.start_date ? ` (${d.start_date} to ${d.end_date})` : ''}, ${d.label}${moves(d)}` })),
     ...cs.answered.map((id, at): Fact => ({ part: 'answered', at, sources: [], needs: [], figures: [], text: `Settles the open question ${id}: ${kb.open_gaps.find(g => g.id === id)?.research_question ?? id}` })),
   ];
 }

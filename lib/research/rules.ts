@@ -12,12 +12,20 @@ import { host, knownSite, relied, vetted } from './sites';
 
 export interface Sorted { save: Changeset | null; hold: { change: Changeset; facts: string[]; why: string[] }[]; out: { text: string; why: string }[]; saved: string[] }
 
-const TOP = /\b(chief executive|ceo|chief financial|cfo|chair(man|woman|person)?|president)\b/i, post = (t: string) => { const m = /\b(vice|deputy|assistant|former|interim)\b/i.test(t) ? null : t.toLowerCase().match(TOP)?.[1]; return !m ? null : /exec|ceo/.test(m) ? 'chief executive' : /fin|cfo/.test(m) ? 'chief financial officer' : /^chair/.test(m) ? 'chair' : 'president'; };
-/** The post, unless the title is for one division: "President, Government Operations" can sit beside the president of the company, and "CEO, Orano USA" beside the chief executive of Orano. */
-const topJob = (title: string, employer: string) => {
-  const p = post(title); if (!p) return null;
-  const own = new Set(employer.toLowerCase().split(/[^\p{L}\p{N}]+/u));
-  return title.toLowerCase().split(/[^\p{L}\p{N}]+/u).some(w => w && !own.has(w) && !/^(co|founder|president|and|of|the|chief|executive|operating|financial|technology|officer|ceo|cfo|coo|cto|chair|chairman|chairwoman|chairperson|managing|director|board|member|group|company|corporation|corp|inc|ltd|llc|plc)$/.test(w)) ? null : p;
+const TOP = /\b(chief executive|ceo|chief financial|cfo|chair(?:man|woman|person)?|president)\b/gi;
+/** Every top post a title names: "Chairman, President and CEO" is three. */
+const posts = (t: string): string[] => (/\b(vice|deputy|assistant|former|interim)\b/i.test(t) ? [] : [...new Set([...t.toLowerCase().matchAll(TOP)].map(([, m]) => (/exec|ceo/.test(m) ? 'chief executive' : /fin|cfo/.test(m) ? 'chief financial officer' : /^chair/.test(m) ? 'chair' : 'president')))]);
+const FILLER = /^(co|founder|president|and|of|the|chief|executive|operating|financial|technology|officer|ceo|cfo|coo|cto|chair|chairman|chairwoman|chairperson|managing|director|board|member|group|company|corporation|corp|inc|ltd|llc|plc)$/;
+const UNIT = /^(division|operations|business|unit|segment|subsidiary|region|americas?|usa|us|uk|canada|europe|asia|africa|france|germany|japan|korea|china|india|australia)$/;
+/**
+ * The top posts at a company, unless the title names one part of it after a comma, "of" or "for": "President, Government
+ * Operations" can sit beside the president, and "CEO, Orano USA" beside the chief executive of Orano. Any other extra
+ * word leaves it the top post, so an odd title is held against whoever is on file.
+ */
+const topJobs = (title: string, employer: string): string[] => {
+  const p = posts(title), words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); if (!p.length) return p;
+  const own = new Set(words(employer));
+  return title.split(/[,(]|\s[-–—]\s|\s(?:of|for|at)\s/i).slice(1).some(t => { const w = words(t), more = w.filter(x => !own.has(x) && !FILLER.test(x)); return more.length > 0 && (w.some(x => UNIT.test(x) && !own.has(x)) || w.some(x => own.has(x) && !FILLER.test(x))); }) ? [] : p;
 };
 /** Two entries can only be one and the same if they are the same sort of thing. A plant often carries its owner's name. */
 const sortOf = (t: string) => (/^(company|investor|agency|institution)$/.test(t) ? 'organization' : /^(facility|project|asset)$/.test(t) ? 'site' : t);
@@ -27,22 +35,23 @@ const near = (a: number, b: number) => Math.abs(a - b) <= 0.1 * Math.max(a, b);
 interface Doubt { text: string; ok?: boolean }
 /** Whoever holds the top job this link gives to someone else, unless the same change says they have left. */
 const holderOf = (kb: KnowledgeBase, l: Changeset['links'][number], left: (link: string) => boolean) => {
-  const at = kb.entities.find(e => e.id === l.to)?.name ?? l.to, p = l.properties ?? {}, job = l.type === 'WORKS_AT' && p.is_current !== false && p.role_title ? topJob(p.role_title, at) : null;
-  const r = job ? kb.relationships.find(r => r.type === 'WORKS_AT' && r.to_id === l.to && r.from_id !== l.from && r.properties.is_current !== false && !r.properties.end_date && topJob(r.properties.role_title ?? '', at) === job && !left(r.id)) : null;
-  return r ? { r, job } : null;
+  const at = kb.entities.find(e => e.id === l.to)?.name ?? l.to, p = l.properties ?? {}, jobs = l.type === 'WORKS_AT' && p.is_current !== false && p.role_title ? topJobs(p.role_title, at) : [];
+  const shared = (t: string | null) => topJobs(t ?? '', at).find(j => jobs.includes(j));
+  const r = jobs.length ? kb.relationships.find(r => r.type === 'WORKS_AT' && r.to_id === l.to && r.from_id !== l.from && r.properties.is_current !== false && !r.properties.end_date && shared(r.properties.role_title) && !left(r.id)) : null;
+  return r ? { r, job: shared(r.properties.role_title)! } : null;
 };
-const ends = (e: Changeset['link_edits'][number]) => e.properties?.is_current === false || !!e.properties?.end_date;
+const ends = (e: Pick<Changeset['link_edits'][number], 'properties'>) => e.properties?.is_current === false || !!e.properties?.end_date;
 const twinOf = (kb: KnowledgeBase, e: NewEntity, same: (a: string, b: string) => boolean) => (e.financing_details ? undefined : kb.entities.find(x => sortOf(x.entity_type) === sortOf(e.entity_type) && same(x.name, e.name)));
-/** Whether a change to something on file only fills in what was blank. */
+/** Whether a change to something on file only fills in what was blank. To end a link is never that: a blank end date means it still runs. */
 function fills(kb: KnowledgeBase, cs: Changeset, f: Fact): boolean {
   const blank = (x: unknown) => x === null || x === undefined || x === '';
   if (f.part === 'fields') { const c = cs.fields[f.at]; return blank(c.field.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | null | undefined)?.[k], kb.entities.find(e => e.id === c.entity))); }
   const c = cs.link_edits[f.at], r = kb.relationships.find(x => x.id === c.link);
-  return !!r && !c.modality && !c.confidence && Object.entries(c.properties ?? {}).every(([k, v]) => blank(v) || blank((r.properties as unknown as Record<string, unknown>)[k]));
+  return !!r && !ends(c) && !c.modality && !c.confidence && Object.entries(c.properties ?? {}).every(([k, v]) => blank(v) || blank((r.properties as unknown as Record<string, unknown>)[k]));
 }
 
 /** Signs that the data already holds this under another name, or says something else. */
-function clashes(kb: KnowledgeBase, cs: Changeset, f: Fact, left: (link: string) => boolean, trusted: boolean, today: string): string | Doubt | null {
+function clashes(kb: KnowledgeBase, cs: Changeset, f: Fact, left: (link: string) => boolean, trusted: boolean, page: { date: string | null; today: string }): string | Doubt | null {
   const name = (id: string) => kb.entities.find(e => e.id === id)?.name ?? id;
   if (f.part === 'entities') {
     const e: NewEntity = cs.entities[f.at], d = e.financing_details;
@@ -57,6 +66,8 @@ function clashes(kb: KnowledgeBase, cs: Changeset, f: Fact, left: (link: string)
   if (f.part === 'links') {
     const l = cs.links[f.at], p = l.properties ?? {}, same = kb.relationships.filter(r => r.from_id === l.from && r.type === l.type && r.to_id === l.to);
     if (same.some(r => r.modality !== (l.modality ?? 'confirmed'))) return `A link like this is on file as ${same.find(r => r.modality !== (l.modality ?? 'confirmed'))!.modality}.`;
+    // the same link again fills in blanks on the one on file
+    if (same.length && !trusted && ends(l)) return 'It would end a link on file.';
     if (same.some(r => p.amount_usd != null && r.properties.amount_usd != null && p.amount_usd !== r.properties.amount_usd)) return 'The same link is on file with another amount.';
     const boss = holderOf(kb, l, left);
     return boss ? `${name(boss.r.from_id)} is on file as the current ${boss.job}.` : null;
@@ -70,15 +81,16 @@ function clashes(kb: KnowledgeBase, cs: Changeset, f: Fact, left: (link: string)
     const d = cs.dates[f.at], old = kb.entities.find(e => e.id === d.entity)?.dates.find(x => x.event_key === d.event_key && x.is_target === d.is_target && x.start_date !== d.start_date);
     if (!old) return null;
     // a target that a later page moves, or states more exactly, takes the place of the one on file
-    const told = (xs: (string | null | undefined)[]) => xs.filter(Boolean).sort().at(-1) ?? '', now = told(f.sources.map(s => s.published_date)), then = told(old.sources.map(s => kb.sources[s]?.published_date));
+    // when the page was published comes from the page itself, never from the model that read it
+    const now = page.date ?? '', then = old.sources.map(s => kb.sources[s]?.published_date ?? '').sort().at(-1) ?? '';
     const within = d.start_date >= old.start_date && d.end_date <= old.end_date;
-    return { text: `Another date for the same thing is on file: ${fmtDate(old.start_date, old.date_precision)}.`, ok: trusted && d.is_target && (within || (!!now && now > then && now <= today)) };
+    return { text: `Another date for the same thing is on file: ${fmtDate(old.start_date, old.date_precision)}.`, ok: trusted && d.is_target && d.event_type === old.event_type && (within || (!!now && !!then && now > then && now <= page.today)) };
   }
   return null;
 }
 
 /** Sorts the facts of one page. `verdicts` count in the order of `factsOf`. */
-export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o: { url: string; review?: boolean; /** The log of changes, which tells what the research brought by itself. */ changes?: LogEntry[]; today?: string }): Sorted {
+export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o: { url: string; review?: boolean; /** The log of changes, which tells what the research brought by itself. */ changes?: LogEntry[]; /** The date the page itself carries. */ date?: string | null; today?: string }): Sorted {
   const base = vetted(kb, o.changes ?? []), known = knownSite(base, o.url), trusted = relied(base, o.url), today = o.today ?? new Date().toISOString().slice(0, 10);
   // a site not used before adds facts, but not with the highest confidence
   const cs: Changeset = known ? given : { ...given, links: given.links.map(l => (l.confidence === 'high' ? { ...l, confidence: 'medium' as const } : l)) };
@@ -88,7 +100,7 @@ export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o
   /** Whether a link ties a new entry in: any will do, except that a round has to hang on the company that raised it. */
   const ties = (f: Fact, id: string) => f.part === 'links' && f.needs.includes(id) && (cs.entities.find(e => e.id === id)!.entity_type !== 'financing_round' || cs.links[f.at].type === 'RAISED_FINANCING');
 
-  const leavers = new Set(facts.filter(f => f.part === 'link_edits' && ends(cs.link_edits[f.at]) && by.get(facts.indexOf(f))?.verdict === 'stated' && f.sources.length && f.sources.every(s => s.check === 'found') && (trusted || fills(kb, cs, f))).map(f => cs.link_edits[f.at].link));
+  const leavers = new Set(facts.filter(f => f.part === 'link_edits' && ends(cs.link_edits[f.at]) && by.get(facts.indexOf(f))?.verdict === 'stated' && f.sources.length && f.sources.every(s => s.check === 'found') && trusted).map(f => cs.link_edits[f.at].link));
   for (const f of facts) {
     const v = by.get(facts.indexOf(f)), doubts: Doubt[] = [], doubt = (text: string, ok = false) => doubts.push({ text, ok });
     if (f.sources.some(s => s.check !== 'found') || (!f.sources.length && f.part !== 'answered')) { drop(f, 'The quoted words are not on the page.'); continue; }
@@ -97,9 +109,9 @@ export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o
     if (v?.verdict === 'on_file') { if (f.part === 'entities' && uses(cs.entities[f.at].id).length) doubt(`It may be on file already. ${v.why}`); else { drop(f, `Already on file. ${v.why}`); continue; } }
     if (!v) doubt('The second reading gave no answer on this one.');
     if (f.part === 'removals') doubt('It would remove something on file.');
-    if (f.part === 'fields' || f.part === 'link_edits') { const ok = trusted || fills(kb, cs, f); doubt(ok || o.review ? 'It changes something already on file.' : `It changes something already on file, and ${host(o.url)} is not yet used enough for that.`, ok); }
+    if (f.part === 'fields' || f.part === 'link_edits') { const ok = trusted || fills(kb, cs, f); doubt(ok || o.review ? 'It changes something already on file.' : `It changes something already on file, and ${host(o.url) || 'this site'} is not yet used enough for that.`, ok); }
     if (f.part === 'answered') doubt('It would close an open question.', known);
-    const bare = unproven(f), clash = clashes(kb, cs, f, id => leavers.has(id), trusted, today);
+    const bare = unproven(f), clash = clashes(kb, cs, f, id => leavers.has(id), trusted, { date: o.date ?? null, today });
     if (bare.length) doubt(`The quoted words do not give ${bare.map(showFigure).join(' or ')}.`);
     if (clash) doubts.push(typeof clash === 'string' ? { text: clash } : clash);
     if (f.part === 'links' && cs.links[f.at].confidence === 'low') doubt('The page itself is not sure of it.', true);
