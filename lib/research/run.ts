@@ -18,7 +18,7 @@ import { openRouter, readerKey } from './openrouter';
 import { liveOpen, type Open } from './page';
 import { faults, sort } from './rules';
 import { asked, day, liveSearch, queries, researchKeys, wanted, type Found, type Search } from './search';
-import { host, knownSite, skipped } from './sites';
+import { host, knownSite, skipped, vetted } from './sites';
 
 export const RESEARCH = 'research', LOOKUP = 'lookup';
 /** How the day's budget is split between the news and the questions of the gap check. */
@@ -101,7 +101,7 @@ async function find(store: Store, cfg: IndustryConfig, ind: Industry, d: Deps, o
   // a recent story about somebody on file is news, whether or not a fact comes out of it. It shows without anyone looking at it first, so only
   // from sites already relied on, never in place of a story on file, and in the publisher's own words: what the model wrote may have been swayed by another result.
   // The model only says which of them matter most
-  const shown = new Set((ind.picks.news ?? []).map(x => x.url)), news = stories.flatMap((s): NewsItem[] => { const f = batch[s.best], about = subjects(ind, f.title).slice(0, 6); return knownSite(ind.kb, f.url) && !shown.has(f.url) && f.date && f.date >= day(today, -45) && f.date <= today && about.length ? [{ date: f.date, title: f.title.slice(0, 300), url: f.url, publisher: host(f.url), about, ...(s.value === 'high' ? { top: true } : {}) }] : []; });
+  const base = vetted(ind.kb, ind.log.changes), shown = new Set((ind.picks.news ?? []).map(x => x.url)), news = stories.flatMap((s): NewsItem[] => { const f = batch[s.best], about = subjects(ind, f.title).slice(0, 6); return knownSite(base, f.url) && !shown.has(f.url) && f.date && f.date >= day(today, -45) && f.date <= today && about.length ? [{ date: f.date, title: f.title.slice(0, 300), url: f.url, publisher: host(f.url), about, ...(s.value === 'high' ? { top: true } : {}) }] : []; });
   d.say?.(`${n(stories.length, 'story', 'stories')} worth reading`);
   await save(store, cfg, { ...(news.length ? { picks: (old: Picks) => ({ ...old, news: addNews(old.news ?? [], news) }) } : {}), origin: 'auto', message: `Research: ${n(add.length, 'page')} found`, inbox: old => { const have = new Set(old.pages.map(p => p.id)); return tidy(asked({ ...old, pages: [...add.filter(p => !have.has(p.id)), ...old.pages] }, done, today), today); } }, now);
   return { searches: done.length, found: batch.length, errors: [...new Set(errors)], questions, chosen: add.filter(p => p.state === 'waiting').map(p => p.id) };
@@ -153,7 +153,7 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
 
     // other pages may have been saved meanwhile, so the rules run on the data as it is now
     snap = await store.read(cfg);
-    let r = sort(snap.kb, cs, verdicts, { url, review: o.review });
+    let r = sort(snap.kb, cs, verdicts, { url, review: o.review, changes: snap.log.changes, today: now.slice(0, 10) });
     const finish = async () => {
       const first = sum.hold.length, held = r.hold.map((h, i): HeldChange => ({ id: `${page.id}#${now.replace(/\D/g, '').slice(0, 14)}${first + i ? `-${first + i + 1}` : ''}`, at: now, page: page.id, change: h.change, why: h.why }));
       const saved = [...sum.saved, ...r.saved], hold = [...sum.hold, ...r.hold], out = [...sum.out, ...r.out], state: PageState = saved.length ? 'saved' : hold.length ? 'held' : 'nothing';
@@ -164,7 +164,8 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
     try { await finish(); }
     catch (e) {
       if (!(e instanceof ChangesetError)) throw e;
-      r = { ...r, save: null, saved: [], hold: [{ change: cs, facts: facts.map(f => f.text), why: [`It did not fit the data as it is now: ${e.problems[0]}`] }] };
+      const why = `It did not fit the data as it is now: ${e.problems[0]}`;
+      r = { save: null, saved: [], hold: o.review ? [{ change: cs, facts: facts.map(f => f.text), why: [why] }] : [], out: o.review ? r.out : [...r.out, ...r.saved.map(text => ({ text, why }))] };
       await finish();
     }
     return true;

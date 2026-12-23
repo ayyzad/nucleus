@@ -188,20 +188,23 @@ What they find appears on the Review page under `/admin` as leads to look at. On
 | Take facts | Mistral 5 Flash through OpenRouter, twice | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact. The second time it looks only for what it missed. If it cannot do a page, a small Claude model does, and then the stronger one |
 | Check | Code | The words must be on the page and give each amount. Ids, units and dates must fit the data |
 | Check again | A stronger Claude model | Judges each finished fact against the page, without knowing how it was arrived at |
-| Add or hold | Code | Adds what passed. Holds the rest on the Review page for you, with the reason |
+| Add or leave out | Code | Adds what passed. Leaves the rest out, with the reason on the Review page |
 
-It holds a fact when:
+Nothing waits for you. A fact is left out when:
 
-- it corrects or removes something already on file
-- it looks like something on file under another name, or differs from it
-- it is the first page used from that site
-- the page itself is not sure
+- the stronger model rejects it, or its words or amounts are not on the page
+- it differs from a figure, amount or finished date on file, or looks like a round, person or name on file
+- it names a second holder of the same top job, and the page does not say the first one left
+- it would overwrite something on file, and the data cites fewer than three pages of that site, not counting what the research saved by itself. A blank may be filled from any site
+- it would remove something. Only you can do that
 
-A fact the stronger model rejects is left out, and the page's row on the Review page says why. A page it has read is remembered and not read again.
+Facts from a site not used before are added with medium confidence at most. A target date that a later page moves replaces the old one, if the site is one of those. Every change is on the Updates page, and `npm run db -- undo` takes the last one back.
+
+What was left out, and why, is in the page's row on the Review page. A page it has read is remembered and not read again.
 
 - A day stops at about $2 of AI models: three quarters for the news, a quarter for looking up what is missing. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
 - Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
-- `RESEARCH_SAVE=review` holds every fact for you. Headlines still appear by themselves, but only from sites the data already relies on, and without a summary.
+- `RESEARCH_SAVE=review` holds every fact for you instead. Headlines still appear by themselves, but only from sites the data already relies on, and without a summary.
 - `npm run research -- --url https://…` reads one page you choose. `-- --about its_id` searches for one company, by its id in the data.
 - Your own searches and sites to skip go in your data, under `picks.research`.
 

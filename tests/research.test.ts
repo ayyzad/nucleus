@@ -9,7 +9,8 @@ import { fromMarkdown, plainText } from '@/lib/research/page';
 import { faults, sort } from '@/lib/research/rules';
 import { decide, research, researchSettings, type Deps, type Options } from '@/lib/research/run';
 import { queries, type Found } from '@/lib/research/search';
-import { knownSite, skipped } from '@/lib/research/sites';
+import { knownSite, relied, skipped, vetted } from '@/lib/research/sites';
+import { applyChangeset } from '@/lib/updates/apply';
 import { parseChangeset } from '@/lib/updates/proposal';
 import { quoteInText } from '@/lib/updates/quotes';
 import { openRouter, READER } from '@/lib/research/openrouter';
@@ -85,10 +86,12 @@ test('research: what the second reading rejects is left out, with what hangs on 
   const { r, data } = await go(deps(claude({ judge: t => [...t.matchAll(/^(\d+)\. (.*)$/gm)].map(m => ({ n: Number(m[1]), verdict: m[2].includes('raised Larchmoor') || m[2].includes('New entry: Larchmoor') ? 'not_stated' as const : 'stated' as const, why: 'It was only planned.' })) })));
   assert.deepEqual(data.kb.entities.filter(e => ['larchmoor_series_a', 'zed'].includes(e.id)).map(e => e.id), ['zed']); assert.equal(r.pages[0].hold.length, 0); assert.match(data.inbox.pages[0].note!, /only planned/);
 });
-test('research: a first page from an unknown site waits for a person, who can save or dismiss it', async () => {
+test('research: in review mode a person saves or dismisses each one', async () => {
   const far = 'https://unknown.test/a', d = () => deps(claude(), { search: async () => [{ ...RESULT, url: far }] });
+  // left to itself it saves them
+  const alone = await go(d()); assert.equal(alone.r.pages[0].page.state, 'saved'); assert.deepEqual(alone.data.inbox.held, []); assert.ok(alone.data.kb.entities.some(e => e.id === 'zed'));
   for (const yes of [true, false]) {
-    const { r, store, data } = await go(d());
+    const { r, store, data } = await go(d(), { review: true });
     assert.equal(r.pages[0].page.state, 'held'); assert.equal(data.inbox.held.length, 1); assert.match(data.inbox.held[0].why.join(), /first page used from unknown\.test/); assert.ok(!data.kb.entities.some(e => e.id === 'zed'));
     await decide(store, config, data.inbox.held[0].id, yes);
     const after = await store.read(config);
@@ -123,34 +126,42 @@ test('the changes held in the sample can be saved', async () => {
   const d = await store.read(config); assert.ok(d.kb.entities.some(e => e.id === 'larchmoor_series_a')); assert.deepEqual(d.inbox.held, []); assert.equal(d.log.changes.length, made().log.changes.length + 2);
 });
 
-test('rules: what needs a person', () => {
-  const held = (x: object, v?: Verdict[]) => { const c = parsed(deal(x)); return sort(kb, c, v ?? all(c), { url: URL_ }); }, why = (x: object) => held(x).hold.flatMap(h => h.why).join(' ');
-  assert.deepEqual(held({}).hold, []);
-  assert.match(why({ fields: [{ entity: 'larchmoor', field: 'status.status_note', to: 'x', sources: ['s1'] }] }), /changes something already on file/);
+test('rules: what is left out when nobody is asked', () => {
+  const run = (x: object, url = URL_) => { const c = parsed(deal(x)); return sort(kb, c, all(c), { url }); }, why = (x: object, url?: string) => { const r = run(x, url); assert.deepEqual(r.hold, []); return r.out.map(o => o.why).join(' '); };
+  assert.deepEqual([run({}).hold, run({}).out], [[], []]);
+  assert.match(why({ fields: [{ entity: 'larchmoor', field: 'description', to: 'x', sources: ['s1'] }] }, 'https://new.test/a'), /new\.test is not yet used enough/);
+  assert.equal(why({ fields: [{ entity: 'larchmoor', field: 'description', to: 'x', sources: ['s1'] }] }, 'https://nrc.gov/a'), '');
+  const own = kb.relationships[0]; assert.match(why({ removals: [{ link: own.id, why: 'It has ended for good.', sources: ['s1'] }] }, 'https://nrc.gov/a'), /would remove something/);
+  // a new site adds, with less confidence
+  const added = run({}, 'https://new.test/a'); assert.deepEqual(added.hold, []); assert.ok(added.save!.links.length && added.save!.links.every(l => l.confidence !== 'high'));
   assert.match(why({ metrics: [{ entity: 'larchmoor', metric_key: 'backlog', metric_type: 'monetary', status_kind: 'actual', unit: 'USD', value: 130_000_000, sources: ['s1'] }] }), /do not give \$130/);
   // a second chief executive, a round like one on file, another spelling of a company on file
   assert.match(why({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!.to_id, properties: { role_title: 'CEO' }, confidence: 'high', sources: ['s2'] }] }), /current chief executive/);
   const round = deal().entities[0] as { financing_details: object };
   assert.match(why({ entities: [{ ...round, id: 'h2', name: 'Hazelquill raise', financing_details: { ...round.financing_details, issuer_entity_id: 'hazelquill', round_stage: 'other', amount_usd: 300_000_000 } }], links: [{ from: 'hazelquill', type: 'RAISED_FINANCING', to: 'h2', confidence: 'high', sources: ['s1'] }], dates: [] }), /similar round/);
-  assert.match(why({ entities: [{ id: 'oak', name: 'Oakumber Graphite Inc', entity_type: 'company', roles: ['component_manufacturer'], sources: ['s1'] }], links: [{ from: 'oak', type: 'SUPPLIES_COMPONENTS_TO', to: 'larchmoor', confidence: 'high', sources: ['s1'] }], dates: [] }), /may be Oakumber Graphite/);
+  assert.match(why({ entities: [{ id: 'oak', name: 'Oakumber Graphite, Inc.', entity_type: 'company', roles: ['component_manufacturer'], sources: ['s1'] }], links: [{ from: 'oak', type: 'SUPPLIES_COMPONENTS_TO', to: 'larchmoor', confidence: 'high', sources: ['s1'] }], dates: [] }), /may be Oakumber Graphite/);
   // the head of one division sits beside the president, and a plant may carry its owner's name
-  const boss = kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!, crowd = { ...kb, relationships: kb.relationships.map(r => (r === boss ? { ...r, properties: { ...r.properties, role_title: 'President' } } : r)) }, as = (title: string) => { const c = parsed(deal({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title: title }, confidence: 'high', sources: ['s2'] }] })); return sort(crowd, c, all(c), { url: URL_ }).hold.length; };
+  const boss = kb.relationships.find(r => /chief executive/i.test(r.properties.role_title ?? ''))!, crowd = { ...kb, relationships: kb.relationships.map(r => (r === boss ? { ...r, properties: { ...r.properties, role_title: 'President' } } : r)) }, as = (title: string) => { const c = parsed(deal({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title: title }, confidence: 'high', sources: ['s2'] }] })); return sort(crowd, c, all(c), { url: URL_ }).out.length; };
   assert.deepEqual([as('President'), as('President and Chief Operating Officer'), as('President, Fuel Division')], [1, 1, 0]);
+  // whoever takes over is saved when the page says the last one left
+  const next = (edits: object[]) => run({ links: [...deal().links, { from: 'finn', type: 'WORKS_AT', to: boss.to_id, properties: { role_title: 'CEO' }, confidence: 'high', sources: ['s2'] }], link_edits: edits }, 'https://nrc.gov/a').out.length;
+  assert.deepEqual([next([]), next([{ link: boss.id, properties: { is_current: false }, sources: ['s2'] }])], [1, 0]);
   const plant = (entity_type: string, name = 'Oakumber Graphite Works') => why({ entities: [{ id: 'oak2', name, entity_type, roles: ['component_manufacturer'], sources: ['s1'] }], links: [{ from: 'larchmoor', type: 'OPERATES', to: 'oak2', confidence: 'high', sources: ['s1'] }], dates: [] });
-  assert.equal(plant('facility'), ''); assert.match(plant('investor'), /may be/); assert.match(plant('facility', 'Oakumber Graphite'), /may be/);
+  assert.equal(plant('facility'), ''); assert.equal(plant('investor'), ''); assert.match(plant('facility', 'Oakumber Graphite'), /may be/);
   // no verdict is not a yes
   const c = parsed(deal()); assert.equal(sort(kb, c, [], { url: URL_ }).save, null); assert.equal(sort(kb, c, all(c, 'on_file'), { url: URL_ }).save, null);
 });
-test('rules: held facts take what depends on them along, and unrelated ones are decided apart', () => {
+test('rules: a fact left out takes what depends on it along, and leaves the rest', () => {
   const c = parsed(deal()), v = all(c), at = factsOf(kb, c).findIndex(f => f.text.startsWith('New entry: Larchmoor Series A'));
   v[at] = { n: at, verdict: 'on_file', why: 'Same as another round.' };
   const r = sort(kb, c, v, { url: URL_ });
-  assert.deepEqual(r.save!.entities.map(e => e.id), ['zed']); assert.equal(r.hold.length, 1); assert.deepEqual([r.hold[0].change.entities.length, r.hold[0].change.links.length, r.hold[0].change.dates.length, r.hold[0].change.sources.length], [1, 2, 1, 1]);
+  assert.deepEqual(r.save!.entities.map(e => e.id), ['zed']); assert.deepEqual([r.hold.length, r.out.length], [0, 4]);
+  const w = sort(kb, c, v, { url: URL_, review: true }); assert.equal(w.save, null); assert.equal(w.out.length, 0);
 });
-test('rules: two unrelated doubts on one page are two decisions', () => {
+test('rules: in review mode every fact is held, with each doubt', () => {
   const c = parsed(deal()), v = all(c), f = factsOf(kb, c), at = (s: string) => f.findIndex(x => x.text.startsWith(s));
   for (const [s, w] of [['New entry: Larchmoor Series A', 'One doubt.'], ['New entry: Zed Sample', 'Another doubt.']]) v[at(s)] = { n: at(s), verdict: 'on_file', why: w };
-  const r = sort(kb, c, v, { url: URL_ }); assert.equal(r.save, null); assert.equal(r.hold.length, 2); assert.ok(r.hold.every(h => h.why.length === 1));
+  const r = sort(kb, c, v, { url: URL_, review: true }); assert.equal(r.save, null); assert.deepEqual(r.out, []); assert.equal(r.hold.flatMap(h => h.facts).length, f.length); assert.match(r.hold.flatMap(h => h.why).join(' '), /One doubt[\s\S]*Another doubt/);
 });
 test('research: a page read later is told what earlier ones added', async () => {
   const seen: string[] = [], { store } = await go(deps(claude({ seen }))); assert.ok(!seen.some(s => s.includes('added_since_the_list')));
@@ -246,4 +257,19 @@ test('research: headlines show by themselves only from known sites, never over o
   assert.equal((await news(URL_, { review: true })).length, 1);
   const mine = { date: TODAY, title: 'Mine', url: URL_, publisher: 'Example', about: ['larchmoor'] };
   assert.deepEqual((await news(URL_, {}, [mine])).map(x => x.title), ['Mine']);
+});
+
+test('rules: only a trusted site moves a target on file, to a date told later and not in the future', () => {
+  const e = kb.entities.find(x => x.dates.some(d => d.is_target))!, old = e.dates.find(d => d.is_target)!;
+  const c = (published_date: string) => { const x = parsed({ ...deal(), entities: [], links: [], dates: [{ entity: e.id, event_key: old.event_key, label: 'Moved', event_type: 'regulatory', is_target: true, date_precision: 'day', start_date: '2031-05-05', end_date: '2031-05-05', sources: ['s1'] }] }); return { ...x, sources: x.sources.map(s => ({ ...s, published_date })) }; };
+  const run = (told: string, url: string) => sort(kb, c(told), all(c(told)), { url, today: '2030-06-01' }), GOV = 'https://nrc.gov/a';
+  assert.equal(run('1999-01-01', GOV).save, null); assert.equal(run('2030-07-01', GOV).save, null); assert.equal(run('2030-01-01', 'https://new.test/a').save, null);
+  const after = applyChangeset(sample().kb, run('2030-01-01', GOV).save!, 'auto', new Date().toISOString()).kb.entities.find(x => x.id === e.id)!;
+  assert.deepEqual(after.dates.filter(d => d.event_key === old.event_key && d.is_target).map(d => [d.id, d.start_date]), [[old.id, '2031-05-05']]);
+});
+test('rules: a site does not become trusted through what the research saved by itself', () => {
+  const src = Object.values(kb.sources)[0], more = (urls: string[]) => ({ sources: { ...kb.sources, ...Object.fromEntries(urls.map((url, i) => [`x${i}`, { ...src, url }])) } }), pages = ['https://new.test/1', 'https://new.test/2', 'https://new.test/3'];
+  const log = (origin: 'auto' | 'research') => [{ ...made().log.changes[0], origin, evidence: pages.map((_, i) => ({ source: `x${i}`, quote: '', check: null })) }], at = 'https://new.test/4';
+  assert.ok(relied(vetted(more(pages), log('research')), at)); assert.ok(!relied(vetted(more(pages), log('auto')), at)); assert.ok(!knownSite(vetted(more(pages), log('auto')), at));
+  assert.ok(!relied(more([pages[0], pages[0], pages[0]]), at), 'one page cited three times is one page');
 });

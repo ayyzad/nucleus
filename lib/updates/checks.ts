@@ -34,6 +34,8 @@ interface Registrant { cik: string; name: string; ticker: string; exchange: stri
 
 const plain = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(the|inc|corp|corporation|company|co|ltd|limited|llc|plc|sa|ag|nv|holdings?|group|de|ord|new)\b/g, ' ').replace(/\s+/g, ' ').trim();
 /** The same company under two spellings. Tickers repeat across exchanges, so a ticker alone is never enough. */
+/** The same name, give or take "Inc." and capitals. */
+export const equalName = (a: string, b: string) => { const x = plain(a); return !!x && x === plain(b); };
 export const sameName = (a: string, b: string) => { const x = plain(a), y = plain(b); return !!x && !!y && (x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `)); };
 
 /** Two registers read the same SEC table; fetch it once per run. */
