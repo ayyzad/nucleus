@@ -207,7 +207,7 @@ A fact the stronger model rejects is left out, and the page's row on the Review 
 
 Twenty minutes after it starts, a second job looks up what the check "What is still missing" asked for, and nothing else. Its answers go through the same steps. To run both yourself: `npm run check -- gaps`, then `npm run research -- --gaps`.
 
-**3. Ask.** Type a question under `/admin`. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
+**3. Ask.** Type a question under `/admin`. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer stays on the Ask page, behind the password. Only the changes to the data are public.
 
 **4. A file you write.** `npm run apply -- change.json`, in the format described in `lib/updates/proposal.ts`. To edit the data or the picks directly, export the file, change it and load it again:
 

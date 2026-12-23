@@ -40,5 +40,6 @@ test('every table is components/Table.tsx, so every row is one line that opens',
 test('every admin page checks the password itself and is never kept for the next visitor', () => {
   const pages = ['app/admin/page.tsx', 'app/[industry]/admin/page.tsx', 'app/[industry]/admin/ask/page.tsx'].map(f => readFileSync(f, 'utf8'));
   for (const p of pages) { assert.match(p, /await ownerOnly\(/); assert.match(p, /dynamic = 'force-dynamic'/); }
-  assert.doesNotMatch(readFileSync('app/[industry]/updates/page.tsx', 'utf8'), /inbox|analyses|<Research\b/);
+  // what waits for a decision and what was asked stay behind the password
+  assert.deepEqual(files.filter(([f, s]) => f.startsWith('app/') && !f.includes('/admin/') && /\binbox\b|\banalyses\b|<Research\b|SavedAnswers/.test(s)).map(([f]) => f), []);
 });

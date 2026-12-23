@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DealList, EventList, GapList, Helpers, SeatTable } from '@/components/blocks';
 import { EgoGraph } from '@/components/graph/views';
-import { SavedAnswers } from '@/components/Saved';
 import { Star } from '@/components/store';
 import { MetricTable } from '@/components/tables';
 import { Badge, Ent, FocusMark, Srcs } from '@/components/ui';
@@ -53,7 +52,7 @@ export default async function Profile({ params }: P) {
   const inRound = e.entity_type === 'financing_round' ? seats(m, e.id) : [];
   const behind = e.entity_type === 'financing_round' ? [] : backersOf(m, e.id).filter(x => x.group !== 'Government');
   const stage = (x: string) => roundName(m, x);
-  const changed = ind.log.changes.filter(c => c.touched.entities.includes(e.id) || c.fields.some(x => x.entity === e.id)), answers = ind.log.analyses.filter(a => a.about.includes(e.id));
+  const changed = ind.log.changes.filter(c => c.touched.entities.includes(e.id) || c.fields.some(x => x.entity === e.id));
   const profile = ind.picks.profiles?.[e.id], jobs = profile?.jobs ?? [];
   const topics = m.topics.filter(t => t.coreSet.has(e.id));
   const gaps = m.kb.open_gaps.filter(x => x.subject_ids.includes(e.id)), claims = m.kb.unverified_claims.filter(x => x.subject_ids.includes(e.id));
@@ -133,7 +132,6 @@ export default async function Profile({ params }: P) {
 
       {mets.length > 0 && <Section title={`Metrics (${mets.length})`}><MetricTable rows={mets} controls={false} entity={false} /></Section>}
       {(gaps.length > 0 || claims.length > 0) && <Grid as="section"><Cell flush title="Open questions"><GapList m={m} gaps={gaps} />{claims.length > 0 && <ul className="rows">{claims.map(c => <li key={c.id}><h3>Unverified: {c.claim}</h3><p className="muted">{c.verification_action}</p></li>)}</ul>}</Cell></Grid>}
-      {answers.length > 0 && <Section title={`Answers that mention it (${answers.length})`}><SavedAnswers m={m} list={answers} /></Section>}
       {changed.length > 0 && <Section title="Changes to this entry"><Grid><Cell flush><ul className="rows">{changed.map(c => <li key={c.id} className="ev"><span className="d num">{fmtDate(c.at.slice(0, 10))}</span><div><Link className="link" prefetch={false} href={`${base}/updates#${c.id}`}>{c.title}</Link>
         {c.fields.filter(x => x.entity === e.id && x.from != null).map((x, i) => <p key={i} className="small muted">{human(x.field.split('.').at(-1)!)} was “{x.from}”</p>)}</div></li>)}</ul></Cell></Grid></Section>}
       {sources.length > 0 && <Section title={`Sources (${sources.length})`}><ul className="small srcs">{m.src(sources).map(s => <li key={s.id}><Srcs items={[s]} /><span className="muted">{s.title ?? s.publisher}</span></li>)}</ul></Section>}
