@@ -99,7 +99,7 @@ export type PageState = 'waiting' | 'reading' | 'saved' | 'held' | 'nothing' | '
 /** A page the automatic research found. All of them are remembered, so none is paid for twice. */
 export interface Page { id: string; url: string; title: string; found: string; at: string; state: PageState; note: string | null; /** 1 is read first. */ rank: number; tries: number; /** Other pages with the same story, in case this one cannot be read. */ also: string[] }
 /** Changes the automatic research made ready but did not save, and why a person should look first. */
-export interface HeldChange { id: string; at: string; page: string; change: Changeset; why: string[] }
+export interface HeldChange { id: string; at: string; page: string; change: Changeset; why: string[]; /** Set when it waits for a second source and not for a person: where it was read, who that page got it from, what it is about, and what to search for. */ confirm?: { url: string; origins: string[]; what: string; search: string } }
 
 export interface Inbox { runs: CheckRun[]; cursors: Record<string, string>; signals: Signal[]; pages: Page[]; held: HeldChange[] }
 /** Files and databases from before the automatic research have neither list. */

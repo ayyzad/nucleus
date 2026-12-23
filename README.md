@@ -174,7 +174,7 @@ Four things can change the data, and all of them go through the same steps in `l
 | Dates that have passed | the data | Lists targets with no outcome recorded |
 | Source pages still there | every cited page, once a week | Lists the ones that are gone |
 | Companies at the right step | the data | Lists companies that seem to be at the wrong step of the chain. A stronger model confirms each one |
-| What is still missing | the data, right after the research | Names the most important thing not on file about each company. The lookup that follows searches for the first eight, once each |
+| What is still missing | the data, right after the research | Names the most important thing not on file about each company. The lookup that follows searches for the first five, once each |
 
 What they find appears on the Review page under `/admin` as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
 
@@ -188,7 +188,19 @@ What they find appears on the Review page under `/admin` as leads to look at. On
 | Take facts | Mistral 5 Flash through OpenRouter, twice | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact. The second time it looks only for what it missed. If it cannot do a page, a small Claude model does, and then the stronger one |
 | Check | Code | The words must be on the page and give each amount. Ids, units and dates must fit the data |
 | Check again | A stronger Claude model | Judges each finished fact against the page, without knowing how it was arrived at |
-| Add or leave out | Code | Adds what passed. Leaves the rest out, with the reason on the Review page |
+| Add, wait or leave out | Code | Adds what passed. Big news from a single second-hand page waits for a second source. Leaves the rest out, with the reason on the Review page |
+
+**Big news needs to be certain.** These are saved only when they come first-hand, from the own site of a company on file, a press release whose wire names it as the issuer, or a government, or when two sites that did not get it from each other say the same:
+
+- who runs a company: chief executive, finance chief, chair or president
+- a funding round and its lead investor
+- a change of owner, a merger or a stake
+- a signed supply deal
+- a license granted, refused or withdrawn
+- a plant that starts, closes or is cancelled
+- a target date that moves
+
+Until then the news is on the Review page under "Waiting for a second source". Other pages on the same story are read right away, and the lookup searches for more once a week. When a second source turns up, the fact is saved with both; after 30 days without one it is left out. Two pages count as one source when they are on the same site, share ten words in a row, or mention the same news agency. An amount only one of them gives is left off. At least one of the two has to be a site the data relied on before. The rules are in `lib/research/confirm.ts`.
 
 Nothing waits for you. A fact is left out when:
 
@@ -202,13 +214,19 @@ Facts from a site not used before are added with medium confidence at most. A ta
 
 What was left out, and why, is in the page's row on the Review page. A page it has read is remembered and not read again.
 
-- A day stops at about $2 of AI models: three quarters for the news, a quarter for looking up what is missing. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
+- A day stops at about $2 of AI models: 60% for the news, 40% for looking things up. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and the two runs together make about 70 searches with 300 companies on file.
 - Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
 - `RESEARCH_SAVE=review` holds every fact for you instead. Headlines still appear by themselves, but only from sites the data already relies on, and without a summary.
 - `npm run research -- --url https://…` reads one page you choose. `-- --about its_id` searches for one company, by its id in the data.
 - Your own searches and sites to skip go in your data, under `picks.research`.
 
-Twenty minutes after it starts, a second job looks up what the check "What is still missing" asked for, and nothing else. Its answers go through the same steps. To run both yourself: `npm run check -- gaps`, then `npm run research -- --gaps`.
+Twenty minutes after it starts, a second job looks things up, up to 13 a day and in this order:
+
+1. second sources for news that waits for one
+2. missing links in the supply chain. It follows every supply line both ways, from the first step to the end user, and where a line stops because no supplier or customer is on file, it searches for that one. Holes nobody has looked for come first, then those that break the most lines. A search that finds nobody is noted on the Coverage page and made again after four months
+3. what the check "What is still missing" asked for
+
+Its answers go through the same steps. To run both yourself: `npm run check -- gaps`, then `npm run research -- --gaps`.
 
 **3. Ask.** Type a question under `/admin`. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer stays on the Ask page, behind the password. Only the changes to the data are public.
 

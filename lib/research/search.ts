@@ -1,8 +1,8 @@
 /** Finding pages. Exa does it when its key is set, because it reads for meaning and dates; Firecrawl's search stands in when only that key is there. */
 import { resting } from '@/lib/updates/gaps';
 import type { Industry } from '@/industries/types';
-import { lines } from '@/lib/coverage';
-import { getModel } from '@/lib/model';
+import { missing } from './chain';
+import { site } from './confirm';
 import type { Inbox, Signal } from '@/lib/updates/types';
 
 export interface Query { /** Where the inbox notes when this was last asked. */ key: string; text: string; since: string; news: boolean }
@@ -14,7 +14,7 @@ export const day = (iso: string, shift = 0) => new Date(Date.parse(iso) + shift 
 /** The first look goes back two weeks. After that, to a few days before the last one, because pages get indexed late. */
 const FIRST = 14, OVERLAP = 3;
 /** Contracts run for decades, so each day a few companies are searched for old deals too, those looked at longest ago first. */
-const BACK = 2, GAPS = 8, LONG_AGO = '2005-01-01';
+const BACK = 2, GAPS = 5, CHAIN = 4, CONFIRM = 4, AGAIN = 7, LONG_AGO = '2005-01-01';
 
 /** What the gap check found missing, best-connected companies first. Each is asked once, then rests. */
 export function wanted(ind: Industry, today: string): (Signal & { search: string })[] {
@@ -23,9 +23,27 @@ export function wanted(ind: Industry, today: string): (Signal & { search: string
   return ind.inbox.signals.filter((s): s is Signal & { search: string } => s.check === 'gaps' && !!s.search && !resting(ind.inbox, s.id, today)).sort((a, b) => (deg.get(b.entity ?? '') ?? 0) - (deg.get(a.entity ?? '') ?? 0)).slice(0, GAPS);
 }
 
+/** One thing the second job of the day looks for: what to search, and the question the page has to answer. */
+export interface Lookup { query: Query; question: string; /** Other notes this search settles too. */ also: string[]; /** The site that said it first. Only another one can confirm it. */ besides?: string }
+/** News that waits for a second source, then holes in the supply lines, then what the gap check found missing. */
+export function lookups(ind: Industry, today: string): Lookup[] {
+  const name = new Map(ind.kb.entities.map(e => [e.id, e.name])), sector = ind.sector.toLowerCase(), short = (id: string) => (name.get(id) ?? id).replace(/\s*\([^)]*\)/g, '');
+  const at = (id: string) => ind.inbox.cursors[`confirm:${id}`] ?? '';
+  const confirm = ind.inbox.held.filter(h => h.confirm && (!at(h.id) || day(at(h.id), AGAIN) <= today)).sort((a, b) => at(a.id).localeCompare(at(b.id)) || a.at.localeCompare(b.at)).slice(0, CONFIRM)
+    .map((h): Lookup => ({ query: { key: `confirm:${h.id}`, text: h.confirm!.search, news: true, since: day(h.at, -FIRST) }, besides: site(h.confirm!.url), also: [], question: `Is this true? Only ${site(h.confirm!.url)} says so yet. Best is the company's own site, its press release or a regulator, then a report of someone's own that does not repeat ${site(h.confirm!.url)}: ${h.confirm!.what}` }));
+  const chain = missing(ind, today).slice(0, CHAIN).map((x): Lookup => {
+    const who = short(x.entity), step = x.step?.toLowerCase();
+    return { also: [`gap:gaps:${x.entity}:${x.side}`], query: { key: x.key, news: false, since: LONG_AGO, text: x.side === 'suppliers' ? `${who} ${sector}: named supplier${step ? ` for ${step}` : ''}, supply contract or agreement` : `${who} ${sector}: named customer${step ? ` in ${step}` : ''}, order, supply or offtake contract` },
+      question: x.side === 'suppliers' ? `Who supplies ${who}?${x.step ? ` Its supply line stops before "${x.step}": nobody on file does that step for it.` : ' No supplier is on file.'} Look for a named supplier and what it delivers.` : `Who buys from ${who}?${x.step ? ` Its supply line stops before "${x.step}": nobody on file at that step takes what it makes.` : ' No customer is on file.'} Look for a named customer and what it takes.` };
+  });
+  const taken = new Set(chain.flatMap(c => c.also));
+  const gaps = wanted(ind, today).filter(s => !taken.has(`gap:${s.id}`)).map((s): Lookup => ({ query: { key: `gap:${s.id}`, text: s.search, news: false, since: LONG_AGO }, also: [], question: `${name.get(s.entity ?? '') ?? ''}. ${s.title}. ${s.detail ?? ''}` }));
+  return [...confirm, ...chain, ...gaps];
+}
+
 /** Today's searches: the standing topics, and the companies that have waited longest, so all of them get a turn within a week. */
 export function queries(ind: Industry, today: string, o: { about?: string[]; gaps?: boolean } = {}): Query[] {
-  if (o.gaps) return wanted(ind, today).map(s => ({ key: `gap:${s.id}`, text: s.search, news: false, since: LONG_AGO }));
+  if (o.gaps) return lookups(ind, today).map(l => l.query);
   const { kb, inbox: { cursors } } = ind, sector = ind.sector.toLowerCase();
   const make = (key: string, text: string, news: boolean): Query => ({ key, text, news, since: cursors[key] ? day(cursors[key], -OVERLAP) : day(today, -FIRST) });
   const deg = new Map<string, number>();
@@ -37,9 +55,7 @@ export function queries(ind: Industry, today: string, o: { about?: string[]; gap
   const topics = [...(ind.research?.queries ?? [`${sector} industry: funding round, contract, acquisition or new plant`]), ...(ind.picks.research?.queries ?? [])];
   const deal = (e: { id: string; name: string }): Query => ({ key: `deals:${e.id}`, text: `${e.name.replace(/\s*\([^)]*\)/g, '')} ${sector}: long-term supply contract, named customer or named supplier`, news: false, since: LONG_AGO });
   const looked = (id: string) => cursors[`deals:${id}`] ?? ind.picks.coverage?.checked[id]?.at ?? '';
-  // where a supply line stops with no reason on file comes first, once
-  const broken = new Set(lines(getModel(ind)).flatMap(l => (l.state === 'open' ? l.stops.filter(s => !s.why && !cursors[`deals:${s.id}`]).map(s => s.id) : [])));
-  const back = kb.entities.filter(e => e.entity_type === 'company').sort((a, b) => +broken.has(b.id) - +broken.has(a.id) || looked(a.id).localeCompare(looked(b.id)) || (deg.get(b.id) ?? 0) - (deg.get(a.id) ?? 0)).slice(0, BACK);
+  const back = kb.entities.filter(e => e.entity_type === 'company').sort((a, b) => looked(a.id).localeCompare(looked(b.id)) || (deg.get(b.id) ?? 0) - (deg.get(a.id) ?? 0)).slice(0, BACK);
   return [...topics.map(t => make(`find:topic:${t.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 80)}`, t, false)), ...turn.map(company), ...back.map(deal)];
 }
 
@@ -78,6 +94,5 @@ export function liveSearch(k = researchKeys()): Search | null {
   return exa && fire ? q => exa(q).catch(() => fire(q)) : exa ?? fire;
 }
 
-/** When each search was last answered. Kept with the other "how far did we read" notes. */
 /** Notes when each search was made. A gap leaves the list once it has been searched for. */
 export const asked = (inbox: Inbox, keys: string[], today: string): Inbox => ({ ...inbox, signals: inbox.signals.filter(s => !keys.includes(`gap:${s.id}`)), cursors: { ...inbox.cursors, ...Object.fromEntries(keys.map(k => [k, today])) } });

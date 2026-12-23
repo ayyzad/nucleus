@@ -17,12 +17,17 @@ import { factsOf, only } from './facts';
 import { openRouter, readerKey } from './openrouter';
 import { liveOpen, type Open } from './page';
 import { faults, sort, type Sorted } from './rules';
-import { asked, day, liveSearch, queries, researchKeys, wanted, type Found, type Search } from './search';
+import { foundNobody } from './chain';
+import { site } from './confirm';
+import { asked, day, liveSearch, lookups, queries, researchKeys, type Found, type Search } from './search';
+import { merge } from '@/lib/coverage';
 import { host, knownSite, skipped, vetted } from './sites';
 
 export const RESEARCH = 'research', LOOKUP = 'lookup';
-/** How the day's budget is split between the news and the questions of the gap check. */
-export const SHARE = { [RESEARCH]: 0.75, [LOOKUP]: 0.25 };
+/** How the day's budget is split between the news and what is looked up: second sources, supply lines and gaps. */
+export const SHARE = { [RESEARCH]: 0.6, [LOOKUP]: 0.4 };
+/** Days that news waits for a second source, and how many other pages on the same story are read for it right away. */
+const PATIENCE = 30, SECOND = 2;
 /** Results looked at in one run. What is over goes to the next. */
 const MOST = 250, AT_ONCE = 8, TRIES = 3, STUCK = 15 * 60_000;
 /** Days a page is remembered. Searches look back two weeks at most, so ones passed over can go sooner. */
@@ -71,7 +76,11 @@ const hopeless = (e: unknown) => e instanceof Anthropic.APIError && (e.status ==
 const words = (e: unknown) => (e instanceof Anthropic.AuthenticationError || /authentication method/i.test(String((e as Error)?.message)) ? 'Claude rejected the API key. Check ANTHROPIC_API_KEY.' : e instanceof Anthropic.APIError ? `Claude could not take the request (${e.status ?? 'no connection'}). ${e.message.slice(0, 200)}` : (e as Error)?.message ?? String(e));
 
 const put = (inbox: Inbox, p: Page): Inbox => ({ ...inbox, pages: inbox.pages.map(x => (x.id === p.id ? p : x)) });
-const tidy = (inbox: Inbox, today: string): Inbox => { const open = new Set(inbox.held.map(h => h.page)); return { ...inbox, pages: inbox.pages.filter(p => open.has(p.id) || p.at.slice(0, 10) >= day(today, -KEEP[p.state])) }; };
+const tidy = (inbox: Inbox, today: string): Inbox => {
+  const late = inbox.held.filter(h => h.confirm && h.at.slice(0, 10) < day(today, -PATIENCE)), held = inbox.held.filter(h => !late.includes(h)), open = new Set(held.map(h => h.page)), dropped = new Set(late.map(h => h.page)), ids = new Set(held.map(h => `confirm:${h.id}`));
+  const pages = inbox.pages.map((p): Page => (dropped.has(p.id) ? { ...p, state: p.state === 'held' && !open.has(p.id) ? 'nothing' : p.state, note: `No second source turned up in ${PATIENCE} days, so what waited for one was left out. ${p.note ?? ''}`.trim().slice(0, 1200) } : p));
+  return { ...inbox, held, cursors: Object.fromEntries(Object.entries(inbox.cursors).filter(([k]) => !k.startsWith('confirm:') || ids.has(k))), pages: pages.filter(p => open.has(p.id) || p.at.slice(0, 10) >= day(today, -KEEP[p.state])) };
+};
 
 /** New filings and notices the daily checks came across. Official pages, and finding them cost nothing. */
 const leads = (inbox: Inbox, today: string): Found[] => inbox.signals.filter(s => s.url && ['filings', 'offerings', 'notices'].includes(s.check) && s.date >= day(today, -14)).map(s => ({ url: s.url!, title: s.title, date: s.date, excerpt: s.detail ?? '' }));
@@ -84,12 +93,15 @@ async function find(store: Store, cfg: IndustryConfig, ind: Industry, d: Deps, o
     await save(store, cfg, { origin: 'auto', message: 'Research: pages to read', inbox: old => ({ ...old, pages: [...add, ...old.pages.filter(p => !ids.has(p.id))] }) }, now);
     return { searches: 0, found: add.length, errors };
   }
-  const questions = o.gaps ? wanted(ind, today).map(s => `${ind.kb.entities.find(e => e.id === s.entity)?.name ?? ''}. ${s.title}. ${s.detail ?? ''}`) : [], qs = queries(ind, today, o), got: (Found[] | null)[] = qs.map(() => null);
+  const looks = o.gaps ? lookups(ind, today) : [], questions = looks.map(l => l.question), qs = o.gaps ? looks.map(l => l.query) : queries(ind, today, o), got: (Found[] | null)[] = qs.map(() => null);
   if (d.search) await lanes(qs.map((_, i) => i), 6, async i => { if (!d.signal?.aborted) try { got[i] = await d.search!(qs[i]); } catch (e) { errors.push((e as Error).message); } });
   const fresh: Found[] = [], done: string[] = [], take = (f: Found) => { const k = urlKey(f.url); if (f.url && f.title && !known.has(k) && !skipped(f.url, ind.picks.research?.skip)) { known.add(k); fresh.push(f); } };
+  // a page passed over before, because it only told a story a second time, is just what a second source looks like
+  const read = new Set([...Object.values(ind.kb.sources).flatMap(s => (s.url ? [urlKey(s.url)] : [])), ...ind.inbox.pages.filter(p => p.state !== 'skipped').map(p => p.id)]);
+  const second = (f: Found, besides: string) => { const k = urlKey(f.url); if (site(f.url) === besides || read.has(k)) return; read.add(k); known.delete(k); take(f); };
   if (!o.about && !o.gaps) leads(ind.inbox, today).forEach(take);
   // a search whose results did not fit is asked again next time
-  qs.forEach((q, i) => { if (got[i] && fresh.length < MOST) { got[i]!.forEach(take); done.push(q.key); } });
+  qs.forEach((q, i) => { if (got[i] && fresh.length < MOST) { const l = looks[i]; got[i]!.forEach(f => (l?.besides ? second(f, l.besides) : take(f))); done.push(q.key, ...(l?.also ?? [])); } });
   const batch = fresh.slice(0, MOST + 10);
   d.say?.(`${n(done.length, 'search', 'searches')}, ${n(batch.length, 'new page')}`);
   const stories = batch.length ? await pick(d.ask, ind, batch, today, day(today, -30), questions) : [], chosen = new Set(stories.flatMap(s => [s.best, ...s.others]));
@@ -97,14 +109,29 @@ async function find(store: Store, cfg: IndustryConfig, ind: Industry, d: Deps, o
   const asker = new Map<string, number>(), turns = new Map<number, number>();
   if (o.gaps) qs.forEach((_, i) => got[i]?.forEach(f => { const k = urlKey(f.url); if (!asker.has(k)) asker.set(k, i); }));
   const turn = (f: Found) => { const q = asker.get(urlKey(f.url)) ?? -1, n = (turns.get(q) ?? 0) + 1; turns.set(q, n); return n; };
-  const add = [...stories.map(s => page(batch[s.best], 'waiting', o.gaps ? turn(batch[s.best]) : RANK[s.value], s.what, s.others.map(i => batch[i].url))), ...batch.flatMap((f, i) => (chosen.has(i) ? [] : [page(f, 'skipped', 9, 'Passed over from its title and excerpt.')]))];
+  const add = [...stories.map(s => page(batch[s.best], 'waiting', o.gaps ? turn(batch[s.best]) + Math.max(0, asker.get(urlKey(batch[s.best].url)) ?? 0) / 100 : RANK[s.value], s.what, s.others.map(i => batch[i].url))), ...batch.flatMap((f, i) => (chosen.has(i) ? [] : [page(f, 'skipped', 9, 'Passed over from its title and excerpt.')]))];
   // a recent story about somebody on file is news, whether or not a fact comes out of it. It shows without anyone looking at it first, so only
   // from sites already relied on, never in place of a story on file, and in the publisher's own words: what the model wrote may have been swayed by another result.
   // The model only says which of them matter most
   const base = vetted(ind.kb, ind.log.changes), shown = new Set((ind.picks.news ?? []).map(x => x.url)), news = stories.flatMap((s): NewsItem[] => { const f = batch[s.best], about = subjects(ind, f.title).slice(0, 6); return knownSite(base, f.url) && !shown.has(f.url) && f.date && f.date >= day(today, -45) && f.date <= today && about.length ? [{ date: f.date, title: f.title.slice(0, 300), url: f.url, publisher: host(f.url), about, ...(s.value === 'high' ? { top: true } : {}) }] : []; });
   d.say?.(`${n(stories.length, 'story', 'stories')} worth reading`);
-  await save(store, cfg, { ...(news.length ? { picks: (old: Picks) => ({ ...old, news: addNews(old.news ?? [], news) }) } : {}), origin: 'auto', message: `Research: ${n(add.length, 'page')} found`, inbox: old => { const have = new Set(old.pages.map(p => p.id)); return tidy(asked({ ...old, pages: [...add.filter(p => !have.has(p.id)), ...old.pages] }, done, today), today); } }, now);
+  const nobody = o.gaps ? foundNobody(ind, today) : null;
+  await save(store, cfg, { ...(news.length || nobody ? { picks: (old: Picks) => ({ ...old, ...(news.length ? { news: addNews(old.news ?? [], news) } : {}), ...(nobody ? { coverage: merge(old.coverage, { checked: nobody }) } : {}) }) } : {}), origin: 'auto', message: `Research: ${n(add.length, 'page')} found`, inbox: old => { const have = new Set(old.pages.filter(p => p.state !== 'skipped').map(p => p.id)), more = add.filter(p => !have.has(p.id)), ids = new Set(more.map(p => p.id)); return tidy(asked({ ...old, pages: [...more, ...old.pages.filter(p => !ids.has(p.id))] }, done, today), today); } }, now);
   return { searches: done.length, found: batch.length, errors: [...new Set(errors)], questions, chosen: add.filter(p => p.state === 'waiting').map(p => p.id) };
+}
+
+/** Whether a type of link says who supplies whom, whichever way round it is filed. */
+const supplies = (cfg: IndustryConfig, type: string) => { const l = cfg.lens[type]; return !!l && [l.out, l.in].every(x => x === 'upstream' || x === 'downstream'); };
+/** What waited for a second source and now has it. Its page is read once more if it had other things to say. */
+function confirmed(inbox: Inbox, backed: Sorted['backed'], now: string, by: string): Inbox {
+  if (!backed.length) return inbox;
+  const again = new Map(backed.map(b => [b.id, b.again])), done = inbox.held.filter(h => again.has(h.id)), held = inbox.held.filter(h => !again.has(h.id));
+  return { ...inbox, held, pages: inbox.pages.map(p => { const mine = done.filter(h => h.page === p.id); if (!mine.length) return p; const more = mine.some(h => again.get(h.id)); return { ...p, at: now, state: more ? 'waiting' as const : held.some(h => h.page === p.id) ? p.state : 'saved' as const, rank: more ? 1 : p.rank, tries: more ? 0 : p.tries, note: `Confirmed by ${by}. ${p.note ?? ''}`.trim().slice(0, 1200) }; }) };
+}
+/** Adds what waits for a second source, and puts other sites' pages on the same story next in line. */
+function widen(inbox: Inbox, held: HeldChange[], page: Page, url: string, now: string): Inbox {
+  const have = new Set(inbox.pages.map(p => p.id)), more = held.some(h => h.confirm) ? page.also.filter(u => site(u) !== site(url) && !have.has(urlKey(u))).slice(0, SECOND) : [];
+  return { ...inbox, held: [...held, ...inbox.held], pages: [...more.map((u): Page => ({ id: urlKey(u), url: u, title: page.title, found: now, at: now, state: 'waiting', note: null, rank: 1, tries: 0, also: [] })), ...inbox.pages] };
 }
 
 /** Takes the next page for this run, or null when there is none. Two runs at once never get the same one. */
@@ -153,13 +180,13 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
     const verdicts = await verify(d.ask, join(cfg, snap), at, text, now.slice(0, 10), facts.map(f => ({ text: f.text, quotes: f.sources.map(s => s.quote) })));
     had.push(...facts.map(f => f.text));
 
-    const judge = (s: Snapshot) => sort(s.kb, cs, verdicts, { url: real ?? '', review: o.review, changes: s.log.changes, date: text.date, today: now.slice(0, 10) });
+    const judge = (s: Snapshot) => sort(s.kb, cs, verdicts, { url: real ?? '', review: o.review, changes: s.log.changes, date: text.date, today: now.slice(0, 10), backing: { waiting: s.inbox.held, text: text.text, supply: type => supplies(cfg, type) } });
     let r: Sorted = judge(snap);
     const finish = async (on?: string) => {
-      const first = sum.hold.length, held = r.hold.map((h, i): HeldChange => ({ id: `${page.id}#${now.replace(/\D/g, '').slice(0, 14)}${first + i ? `-${first + i + 1}` : ''}`, at: now, page: page.id, change: h.change, why: h.why }));
+      const first = sum.hold.length, held = r.hold.map((h, i): HeldChange => ({ id: `${page.id}#${now.replace(/\D/g, '').slice(0, 14)}${first + i ? `-${first + i + 1}` : ''}`, at: now, page: page.id, change: h.change, why: h.why, ...(h.confirm ? { confirm: h.confirm } : {}) }));
       const saved = [...sum.saved, ...r.saved], hold = [...sum.hold, ...r.hold], out = [...sum.out, ...r.out], state: PageState = saved.length ? 'saved' : hold.length ? 'held' : 'nothing';
       const next: Page = { ...page, state, at: now, note: `${state === 'nothing' ? 'Nothing new was left after the checks.' : note}${out.length ? ` Left out: ${out.map(x => `${x.text.slice(0, 140)} (${x.why})`).join('; ')}` : ''}`.slice(0, 1200) };
-      await save(store, cfg, { on, change: r.save ?? undefined, origin: 'auto', message: r.save ? undefined : `Research: ${page.title}`.slice(0, 200), inbox: old => { const x = put(old, next); return { ...x, held: [...held, ...x.held] }; } });
+      await save(store, cfg, { on, change: r.save ?? undefined, origin: 'auto', message: r.save ? undefined : `Research: ${page.title}`.slice(0, 200), inbox: old => widen(confirmed(put(old, next), r.backed, now, host(url)), held, page, url, now) });
       Object.assign(sum, { page: next, saved, hold, out });
     };
     // other pages are saved meanwhile, so the rules run on the very data the facts are written to, again if it has moved on
@@ -168,7 +195,7 @@ async function readOne(store: Store, cfg: IndustryConfig, d: Deps, o: Options, p
       if (e instanceof StaleError && tries < 30) { await new Promise(x => setTimeout(x, 40 + 60 * Math.random() * Math.min(tries + 1, 8))); continue; }
       if (!(e instanceof ChangesetError)) throw e;
       const why = `It did not fit the data as it is now: ${e.problems[0]}`;
-      r = { save: null, saved: [], hold: o.review ? [{ change: cs, facts: facts.map(f => f.text), why: [why] }] : [], out: o.review ? r.out : [...r.out, ...r.saved.map(text => ({ text, why }))] };
+      r = { save: null, saved: [], backed: [], hold: o.review ? [{ change: cs, facts: facts.map(f => f.text), why: [why] }] : [], out: o.review ? r.out : [...r.out, ...r.saved.map(text => ({ text, why }))] };
       await finish(); break;
     }
     return true;
@@ -225,7 +252,7 @@ export async function research(store: Store, cfg: IndustryConfig, d: Deps, o: Op
   }));
 
   const waiting = (await store.read(cfg)).inbox.pages.filter(p => p.state === 'waiting').length, saved = pages.reduce((s, p) => s + p.saved.length, 0), hold = pages.reduce((s, p) => s + p.hold.length, 0), done = pages.filter(p => p.page.state !== 'waiting').length;
-  const summary = `${o.urls ? '' : `${n(searches, 'search', 'searches')}, ${n(found, 'new page')}. `}${n(done, 'page')} read: ${n(saved, 'fact')} added${hold ? `, ${n(hold, 'item')} waiting for you` : ''}.${waiting ? ` ${n(waiting, 'page')} left for the next run.` : ''}`;
+  const summary = `${o.urls ? '' : `${n(searches, 'search', 'searches')}, ${n(found, 'new page')}. `}${n(done, 'page')} read: ${n(saved, 'fact')} added${hold ? `, ${n(hold, 'item')} waiting for ${o.review ? 'you' : 'a second source'}` : ''}.${waiting ? ` ${n(waiting, 'page')} left for the next run.` : ''}`;
   const job = o.gaps ? LOOKUP : RESEARCH, run: CheckRun = { check: job, at: start, ok: !errors.length, found: saved, error: errors.length ? [...new Set(errors)].join(' ').slice(0, 600) : null, note: `${summary} AI cost $${d.spend.usd.toFixed(2)}.${trouble.size ? ` A backup read some pages: ${[...trouble].join(' ')}` : ''}` };
   await save(store, cfg, { origin: 'auto', message: `Research: ${summary}`.slice(0, 200), inbox: old => ({ ...old, runs: [...old.runs.filter(r => r.check !== job), run] }) });
   return { searches, found, pages, waiting, usd: d.spend.usd, errors: [...new Set(errors)], summary };

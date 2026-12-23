@@ -41,11 +41,11 @@ test('gaps: the check hands its question over, and the lookup searches for that 
   };
   const run = () => research(store, config, { search: async q => { asked.push(q.text); return [{ url: 'https://example.com/decision', title: 'The decision', date: null, excerpt: 'Granted.' }]; }, open: async () => ({ text: 'The license was granted.', title: 'The decision', date: null, via: 'direct' }), ask, spend: new Spend() }, { cents: 100, gaps: true });
   const r = await run();
-  assert.deepEqual(asked, [`${NAME} license decision`]); assert.equal(r.pages.length, 1);
+  assert.equal(asked.at(-1), `${NAME} license decision`); assert.ok(asked.slice(0, -1).every(q => /named (supplier|customer)/.test(q))); assert.equal(r.pages.length, 1);
   assert.equal(told.filter(t => t.includes('<questions>') && t.includes('whether the license was granted')).length, 2, 'both who chooses pages and who reads them know the question');
   const { inbox } = await store.read(config);
   assert.equal(inbox.signals.filter(s => s.check === 'gaps').length, 0); assert.ok(inbox.cursors[`gap:${gapId(ID, 'license')}`]); assert.ok(inbox.runs.some(x => x.check === 'lookup')); assert.ok(!inbox.runs.some(x => x.check === 'research' && x.at > TODAY));
-  await run(); assert.equal(asked.length, 1, 'a question is asked once');
+  await run(); assert.equal(asked.filter(q => q.endsWith('license decision')).length, 1, 'a question is asked once'); assert.equal(new Set(asked).size, asked.length, 'and so is a hole in a supply line');
 });
 test('gaps: the day’s news does not search for them', () => {
   assert.ok(!queries({ ...ind, inbox: { ...ind.inbox, signals: [{ id: gapId(ID, 'license'), check: 'gaps', entity: ID, date: TODAY, title: 't', detail: null, url: null, search: 's' }] } }, TODAY).some(q => q.key.startsWith('gap:')));

@@ -1,32 +1,20 @@
 /**
  * What may go into the data. Fixed rules, no AI: the second reading's verdicts come in, and each fact is saved or left
- * out with the reason. Nothing waits for a person, unless RESEARCH_SAVE is set to review: then everything does.
+ * out with the reason. Big news waits until a second source or a first-hand one says the same. Nothing waits for a
+ * person, unless RESEARCH_SAVE is set to review: then everything does.
  */
 import type { KnowledgeBase } from '@/lib/types';
 import { fmtDate } from '@/lib/format';
 import { equalName, sameName } from '@/lib/updates/checks';
-import type { Changeset, LogEntry, NewEntity } from '@/lib/updates/types';
+import type { Changeset, HeldChange, LogEntry, NewEntity } from '@/lib/updates/types';
 import type { Verdict } from './claude';
+import { matching, needsBacking, reread, type Backing } from './confirm';
 import { factsOf, only, showFigure, unproven, type Fact } from './facts';
+import { topJobs } from './posts';
 import { host, knownSite, relied, vetted } from './sites';
 
-export interface Sorted { save: Changeset | null; hold: { change: Changeset; facts: string[]; why: string[] }[]; out: { text: string; why: string }[]; saved: string[] }
+export interface Sorted { save: Changeset | null; hold: { change: Changeset; facts: string[]; why: string[]; confirm?: HeldChange['confirm'] }[]; /** Changes that waited for a second source and now have it. `again` when their page has more to give. */ backed: { id: string; again: boolean }[]; out: { text: string; why: string }[]; saved: string[] }
 
-const TOP = /\b(chief executive|ceo|chief financial|cfo|chair(?:man|woman|person)?|president)\b/gi;
-/** Every top post a title names: "Chairman, President and CEO" is three. */
-const posts = (t: string): string[] => (/\b(vice|deputy|assistant|former|interim)\b/i.test(t) ? [] : [...new Set([...t.toLowerCase().matchAll(TOP)].map(([, m]) => (/exec|ceo/.test(m) ? 'chief executive' : /fin|cfo/.test(m) ? 'chief financial officer' : /^chair/.test(m) ? 'chair' : 'president')))]);
-const FILLER = /^(co|founder|president|and|of|the|chief|executive|operating|financial|technology|officer|ceo|cfo|coo|cto|chair|chairman|chairwoman|chairperson|managing|director|board|member|group|company|corporation|corp|inc|ltd|llc|plc)$/;
-const UNIT = /^(division|operations|business|unit|segment|subsidiary|region|americas?|usa|us|uk|canada|europe|asia|africa|france|germany|japan|korea|china|india|australia)$/;
-/**
- * The top posts at a company, unless the title names one part of it after a comma, "of" or "for": "President, Government
- * Operations" can sit beside the president, and "CEO, Orano USA" beside the chief executive of Orano. Any other extra
- * word leaves it the top post, so an odd title is held against whoever is on file.
- */
-const topJobs = (title: string, employer: string): string[] => {
-  const p = posts(title), words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); if (!p.length) return p;
-  const own = new Set(words(employer));
-  return title.split(/[,(]|\s[-–—]\s|\s(?:of|for|at)\s/i).slice(1).some(t => { const w = words(t), more = w.filter(x => !own.has(x) && !FILLER.test(x)); return more.length > 0 && (w.some(x => UNIT.test(x) && !own.has(x)) || w.some(x => own.has(x) && !FILLER.test(x))); }) ? [] : p;
-};
 /** Two entries can only be one and the same if they are the same sort of thing. A plant often carries its owner's name. */
 const sortOf = (t: string) => (/^(company|investor|agency|institution)$/.test(t) ? 'organization' : /^(facility|project|asset)$/.test(t) ? 'site' : t);
 const near = (a: number, b: number) => Math.abs(a - b) <= 0.1 * Math.max(a, b);
@@ -90,17 +78,20 @@ function clashes(kb: KnowledgeBase, cs: Changeset, f: Fact, left: (link: string)
 }
 
 /** Sorts the facts of one page. `verdicts` count in the order of `factsOf`. */
-export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o: { url: string; review?: boolean; /** The log of changes, which tells what the research brought by itself. */ changes?: LogEntry[]; /** The date the page itself carries. */ date?: string | null; today?: string }): Sorted {
+export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o: { url: string; review?: boolean; /** The log of changes, which tells what the research brought by itself. */ changes?: LogEntry[]; /** The date the page itself carries. */ date?: string | null; today?: string; /** Makes big news wait for a second source. The research always gives it. */ backing?: Backing }): Sorted {
   const base = vetted(kb, o.changes ?? []), known = knownSite(base, o.url), trusted = relied(base, o.url), today = o.today ?? new Date().toISOString().slice(0, 10);
   // a site not used before adds facts, but not with the highest confidence
-  const cs: Changeset = known ? given : { ...given, links: given.links.map(l => (l.confidence === 'high' ? { ...l, confidence: 'medium' as const } : l)) };
+  const cs: Changeset = known ? structuredClone(given) : { ...given, links: given.links.map(l => (l.confidence === 'high' ? { ...l, confidence: 'medium' as const } : l)) };
   const facts = factsOf(kb, cs), by = new Map(verdicts.map(v => [v.n, v])), out: Sorted['out'] = [], why = new Map<Fact, string[]>(), gone = new Set<Fact>();
   const drop = (f: Fact, w: string) => { if (!gone.has(f)) { gone.add(f); out.push({ text: f.text, why: w }); } };
   const adds = new Map(facts.filter(f => f.part === 'entities').map(f => [cs.entities[f.at].id, f])), uses = (id: string) => facts.filter(f => f.needs.includes(id));
   /** Whether a link ties a new entry in: any will do, except that a round has to hang on the company that raised it. */
   const ties = (f: Fact, id: string) => f.part === 'links' && f.needs.includes(id) && (cs.entities.find(e => e.id === id)!.entity_type !== 'financing_round' || cs.links[f.at].type === 'RAISED_FINANCING');
 
-  const leavers = new Set(facts.filter(f => f.part === 'link_edits' && ends(cs.link_edits[f.at]) && by.get(facts.indexOf(f))?.verdict === 'stated' && f.sources.length && f.sources.every(s => s.check === 'found') && trusted).map(f => cs.link_edits[f.at].link));
+  const ending = new Map(facts.filter(f => f.part === 'link_edits' && ends(cs.link_edits[f.at]) && by.get(facts.indexOf(f))?.verdict === 'stated' && f.sources.length && f.sources.every(s => s.check === 'found') && trusted).map(f => [cs.link_edits[f.at].link, f] as const)), leavers = { has: (id: string) => ending.has(id) };
+  // a new holder of a top job stands or falls with the news that the last one left
+  const after = new Map(facts.flatMap(f => { const b = f.part === 'links' ? holderOf(kb, cs.links[f.at], () => false) : null, end = b && ending.get(b.r.id); return end ? [[f, end] as const] : []; }));
+  const backing = o.review ? undefined : o.backing, waits = new Map<Fact, string>();
   for (const f of facts) {
     const v = by.get(facts.indexOf(f)), doubts: Doubt[] = [], doubt = (text: string, ok = false) => doubts.push({ text, ok });
     if (f.sources.some(s => s.check !== 'found') || (!f.sources.length && f.part !== 'answered')) { drop(f, 'The quoted words are not on the page.'); continue; }
@@ -117,12 +108,16 @@ export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o
     if (f.part === 'links' && cs.links[f.at].confidence === 'low') doubt('The page itself is not sure of it.', true);
     const no = o.review ? [] : doubts.filter(d => !d.ok);
     if (no.length) { drop(f, no.map(d => d.text).join(' ')); continue; }
-    why.set(f, o.review ? doubts.map(d => d.text) : []);
+    const need = backing && needsBacking(kb, cs, f, o.url, known, backing, u => knownSite(base, u));
+    if (need?.repeats) { drop(f, 'It is waiting for a second source already, and this page is not one: it passes on the same report.'); continue; }
+    if (need) waits.set(f, need.topic);
+    why.set(f, o.review ? doubts.map(d => d.text) : need ? [`Waiting for a second source, because it is about ${need.topic}.`] : []);
   }
   // nothing outlives the entry it hangs on, and an entry nothing hangs on is no use: a round needs its company, a company at least one link
   for (let again = true; again;) {
     again = false;
     for (const f of facts) if (!gone.has(f) && f.needs.some(id => gone.has(adds.get(id)!))) { drop(f, 'It hangs on something that was left out.'); again = true; }
+    for (const [f, end] of after) if (!gone.has(f) && gone.has(end)) { drop(f, 'Whoever holds the post on file has not been shown to have left.'); again = true; }
     for (const [id, f] of adds) if (!gone.has(f) && !facts.some(x => !gone.has(x) && ties(x, id))) { drop(f, 'No link to it is left.'); again = true; }
   }
   // closing a question takes an answer: something else from this page has to stand
@@ -134,16 +129,18 @@ export function sort(kb: KnowledgeBase, given: Changeset, verdicts: Verdict[], o
     again = false;
     for (const f of left) if (!held.has(f)) {
       const id = f.part === 'entities' ? cs.entities[f.at].id : null;
-      if (f.needs.some(x => held.has(adds.get(x)!)) || (id && !left.some(x => !held.has(x) && ties(x, id)))) { held.add(f); again = true; }
+      if (f.needs.some(x => held.has(adds.get(x)!)) || held.has(after.get(f)!) || (id && !left.some(x => !held.has(x) && ties(x, id)))) { held.add(f); again = true; }
     }
   }
   const save = left.filter(f => !held.has(f));
   // one decision per bundle: facts that share a new entry, or are held for the same reason, are decided together
-  const bundles: Fact[][] = [], shares = (a: Fact, b: Fact) => { const ids = (f: Fact) => [...f.needs, ...(f.part === 'entities' ? [cs.entities[f.at].id] : [])].filter(id => held.has(adds.get(id)!)); return ids(a).some(x => ids(b).includes(x)) || (page.length > 0 && why.get(a)!.length === 0 && why.get(b)!.length === 0) || (why.get(a)!.length > 0 && why.get(a)!.join() === why.get(b)!.join()); };
+  const bundles: Fact[][] = [], shares = (a: Fact, b: Fact) => { const ids = (f: Fact) => [...f.needs, ...(f.part === 'entities' ? [cs.entities[f.at].id] : [])].filter(id => held.has(adds.get(id)!)); return ids(a).some(x => ids(b).includes(x)) || after.get(a) === b || after.get(b) === a || (!!o.review && ( (page.length > 0 && why.get(a)!.length === 0 && why.get(b)!.length === 0) || (why.get(a)!.length > 0 && why.get(a)!.join() === why.get(b)!.join()))); };
   for (const f of held) { const mine = bundles.filter(b => b.some(x => shares(x, f))); const rest = bundles.filter(b => !mine.includes(b)); bundles.splice(0, bundles.length, ...rest, [...mine.flat(), f]); }
+  const settled = backing ? backing.waiting.filter(h => save.some(f => matching(kb, cs, f, h).length)).map(h => ({ id: h.id, again: factsOf(kb, h.change).some(g => !save.some(f => matching(kb, cs, f, h).some(x => x.text === g.text))) })) : [];
   return {
+    backed: settled,
     save: save.length ? only(cs, save) : null, saved: save.map(f => f.text), out,
-    hold: bundles.map(b => b.sort((x, y) => facts.indexOf(x) - facts.indexOf(y))).map(b => ({ change: only(cs, b), facts: b.map(f => f.text), why: [...new Set([...page, ...b.flatMap(f => why.get(f)!)])] })),
+    hold: bundles.map(b => b.sort((x, y) => facts.indexOf(x) - facts.indexOf(y))).map(b => ({ change: only(cs, b), facts: b.map(f => f.text), why: [...new Set([...page, ...b.flatMap(f => why.get(f)!)])], ...(backing ? { confirm: reread(kb, cs, b, waits, o.url, backing.text) } : {}) })),
   };
 }
 

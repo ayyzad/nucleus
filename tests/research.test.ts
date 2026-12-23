@@ -17,12 +17,12 @@ import { openRouter, READER } from '@/lib/research/openrouter';
 import { memoryStore } from '@/lib/updates/store';
 import { config, sample as made } from './data';
 
-/** The sample as if the research had never run. */
-const sample = () => { const d = made(); return { ...d, inbox: { ...d.inbox, pages: [], held: [] } }; };
+/** The sample as if the research had never run, with a page of Larchmoor's own site on file: what it says there needs no second source. */
+const sample = () => { const d = made(); Object.values(d.kb.sources)[0].url = 'https://larchmoornuclear.com/about'; return { ...d, inbox: { ...d.inbox, pages: [], held: [] } }; };
 
 const TODAY = '2026-12-22', kb = sample().kb;
 const TEXT = 'Larchmoor Nuclear raised $120 million in a Series A round led by Willowdusk Ventures. The round closed on December 9, 2026. Zed Sample has joined Larchmoor Nuclear as chief financial officer. Elm One made fuel for the first unit.';
-const URL_ = 'https://example.com/news/larchmoor', said = (quote: string, ref = 's1') => ({ ref, url: URL_, title: 'Larchmoor raises', publisher: 'Example', published_date: '2026-12-09', source_type: 'press_release', quote });
+const URL_ = 'https://larchmoornuclear.com/news/larchmoor', said = (quote: string, ref = 's1') => ({ ref, url: URL_, title: 'Larchmoor raises', publisher: 'Example', published_date: '2026-12-09', source_type: 'press_release', quote });
 const ROUND = 'Larchmoor Nuclear raised $120 million in a Series A round led by Willowdusk Ventures. The round closed on December 9, 2026.', JOB = 'Zed Sample has joined Larchmoor Nuclear as chief financial officer.';
 const deal = (over: object = {}) => ({
   title: 'Larchmoor raises a Series A', note: 'A new round and a new finance chief.', sources: [said(ROUND), said(JOB, 's2')],
@@ -89,7 +89,7 @@ test('research: what the second reading rejects is left out, with what hangs on 
 test('research: in review mode a person saves or dismisses each one', async () => {
   const far = 'https://unknown.test/a', d = () => deps(claude(), { search: async () => [{ ...RESULT, url: far }] });
   // left to itself it saves them
-  const alone = await go(d()); assert.equal(alone.r.pages[0].page.state, 'saved'); assert.deepEqual(alone.data.inbox.held, []); assert.ok(alone.data.kb.entities.some(e => e.id === 'zed'));
+  const alone = await go(d()); assert.ok(alone.data.inbox.held.length && alone.data.inbox.held.every(h => h.confirm), 'by itself it waits for a second source, not for a person');
   for (const yes of [true, false]) {
     const { r, store, data } = await go(d(), { review: true });
     assert.equal(r.pages[0].page.state, 'held'); assert.equal(data.inbox.held.length, 1); assert.match(data.inbox.held[0].why.join(), /first page used from unknown\.test/); assert.ok(!data.kb.entities.some(e => e.id === 'zed'));
@@ -104,9 +104,9 @@ test('research: review mode saves nothing by itself', async () => {
   assert.equal(data.log.changes.length, sample().log.changes.length); assert.equal(data.inbox.held.length, 1);
 });
 test('research: a page that cannot be opened gives way to another with the same story', async () => {
-  const two = [RESULT, { ...RESULT, url: 'https://example.com/other' }], open = async (u: string) => (u.endsWith('other') ? { text: TEXT, title: null, date: null, via: 'direct' as const } : null);
+  const two = [RESULT, { ...RESULT, url: 'https://larchmoornuclear.com/other' }], open = async (u: string) => (u.endsWith('other') ? { text: TEXT, title: null, date: null, via: 'direct' as const } : null);
   const { data } = await go(deps(claude({ stories: [{ best: 0, others: [1, 1, 7], what: 'x', value: 'low' }] }), { search: async () => two, open }));
-  assert.equal(data.inbox.pages[0].state, 'saved'); assert.ok(Object.values(data.kb.sources).some(s => s.url === 'https://example.com/other'));
+  assert.equal(data.inbox.pages[0].state, 'saved'); assert.ok(Object.values(data.kb.sources).some(s => s.url === 'https://larchmoornuclear.com/other'));
   const none = await go(deps(claude(), { open: async () => null })); assert.equal(none.r.pages[0].page.state, 'unreadable');
 });
 test('research: the money and the time both stop it, and a failed page gets three tries', async () => {
@@ -287,8 +287,9 @@ test('rules: a title is the top post unless it names a part of the company', () 
 });
 test('research: a page is judged as the site it really was on', async () => {
   const at = async (url: string | null) => (await go(deps(claude(), { open: async () => ({ text: TEXT, title: null, date: null, via: 'direct', url }) }))).data;
-  const conf = (d: Awaited<ReturnType<typeof at>>) => d.kb.relationships.find(r => r.from_id === 'zed')!.confidence;
-  assert.equal(conf(await at('https://example.com/moved')), 'high'); assert.equal(conf(await at('https://elsewhere.test/a')), 'medium'); assert.equal(conf(await at(null)), 'medium');
+  const zed = (d: Awaited<ReturnType<typeof at>>) => [d.kb.relationships.find(r => r.from_id === 'zed')?.confidence, d.inbox.held.length];
+  assert.deepEqual(zed(await at('https://larchmoornuclear.com/moved')), ['high', 0]);
+  for (const u of ['https://elsewhere.test/a', null]) { const [saved, waits] = zed(await at(u)); assert.equal(saved, undefined); assert.ok(Number(waits) > 0); }
 });
 test('research: when the data moves on before the facts are written, they are judged again', async () => {
   const store = memoryStore(sample()), read = store.read.bind(store), write = store.write.bind(store); let slipped = false;
