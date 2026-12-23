@@ -139,6 +139,15 @@ test('a page does not make itself the owner of what someone else is on file as o
   // nor an operator by a date or a status
   const told = change({ dates: [{ entity: facility.id, event_key: 'x', label: 'Acquired by Larchmoor Nuclear', event_type: 'corporate', is_target: false, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }], fields: [{ entity: facility.id, field: 'status.ownership_status', from: null, to: 'public', sources: ['s1'] }] });
   for (const part of ['dates', 'fields']) { const f = (on: typeof kb) => firstHand(on, told, factsOf(on, told).find(x => x.part === part)!, 'https://larchmoornuclear.com/a', true, ''); assert.ok(!f(operated), part); assert.ok(f(shared), `an owner: ${part}`); }
+  // nor when the sale is said beside something else, or is still a target
+  for (const [label, is_target] of [['Acquired by Larchmoor Nuclear, chief executive resigned', false], ['Acquisition by Larchmoor Nuclear closes', true]] as const) {
+    const c = change({ dates: [{ entity: facility.id, event_key: 'x', label, event_type: 'corporate', is_target, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }] }), f = (on: typeof kb) => firstHand(on, c, factsOf(on, c)[0], 'https://larchmoornuclear.com/a', true, '');
+    assert.ok(!f(operated), label); assert.ok(f(shared), label);
+  }
+  // nor by another word for owning, nor by whoever only bought some of the assets
+  assert.ok(!anew({ type: 'CONTROLS', properties: { ownership_pct: 1 } }, shared), 'the same tie under another name');
+  const assets = { ...bare, relationships: [...bare.relationships, { ...link('larchmoor', facility.id, { is_current: true }), type: 'ACQUIRED_ASSETS_OF' } as typeof like] };
+  assert.ok(!anew({}, assets), 'bought some assets'); for (const part of ['dates', 'fields']) assert.ok(!firstHand(assets, told, factsOf(assets, told).find(x => x.part === part)!, 'https://larchmoornuclear.com/a', true, ''), part);
   for (const on of [runs, operated]) for (const over of [{ properties: { is_current: false } }, { properties: { end_date: '2026-12-01' } }, { modality: 'historical' }, {}]) assert.ok(!anew(over, on), `an operator speaks for an owner: ${JSON.stringify(over)}`);
   assert.ok(!edit({ is_current: true, ownership_pct: 100 }), 'claims it by an edit'); assert.ok(edit({ is_current: false }), 'says it sold'); assert.ok(edit({ ownership_pct: 100 }, { ...bare, relationships: [...bare.relationships, mine] }), 'nobody else is on file');
 });

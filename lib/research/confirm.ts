@@ -75,6 +75,8 @@ const WIRES = new Set(['prnewswire.com', 'prnewswire.co.uk', 'accessnewswire.com
 /** The name a site is registered under: "ir.centrusenergy.com" is centrusenergy.com, "news.bbc.co.uk" is bbc.co.uk. */
 export const site = (url: string) => { const p = host(url).split('.'); return p.slice(p.length > 2 && p.at(-1)!.length === 2 && /^(co|com|org|net|ac|or|gov|go|gc|gouv)$/.test(p.at(-2)!) ? -3 : -2).join('.'); };
 const flat = (s: string) => ` ${s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+/** Ties that make someone the owner. Whoever only bought some of its assets does not speak for it. */
+const TITLE = new Set(['OWNS', 'CONTROLS']);
 const HOLDS = new Set(['OPERATES', 'OWNS', 'DEVELOPS_REACTOR_MODEL', 'BACKS_PROJECT', 'CONTROLS', 'RAISED_FINANCING']);
 /** The entries a fact names. */
 function named(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
@@ -86,7 +88,7 @@ function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const ids = named(kb, cs, f);
   const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
   const firms = (list: string[]) => [...new Set(list)].filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
-  const owns = (type: string) => OWNER.has(type) && type !== 'INVESTS_IN', owners = (of: string) => kb.relationships.filter(x => x.to_id === of && owns(x.type) && now(x)).map(x => x.from_id);
+  const owns = (type: string) => OWNER.has(type) && type !== 'INVESTS_IN', owners = (of: string) => kb.relationships.filter(x => x.to_id === of && TITLE.has(x.type) && now(x)).map(x => x.from_id);
   // Who owns what is for the owners to say, never for whoever runs or backs the plant.
   const edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null, link = f.part === 'links' ? cs.links[f.at] : null, type = link?.type ?? (edit && kb.relationships.find(x => x.id === edit.link)?.type);
   if (type && owns(type)) {
@@ -94,11 +96,12 @@ function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
     // an owner may say that it sold, if it says nothing else
     if (props.is_current === false && (!said.modality || said.modality === 'historical' || (!!link && said.modality === 'confirmed')) && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined)) return firms([from]);
     // what is on file already is changed by its owner alone, also when it is sent as a new entry, and not against another owner
-    if (edit || over(said.properties) || said.modality === 'historical' || kb.relationships.some(x => x.from_id === from && x.to_id === to && x.type === type)) return firms(others.length ? [] : [from]);
+    if (edit || over(said.properties) || said.modality === 'historical' || kb.relationships.some(x => x.from_id === from && x.to_id === to && owns(x.type))) return firms(others.length ? [] : [from]);
     // what is bought may say so itself, and so may whoever sells it
     return firms(others.length ? [to, ...others] : [from, to]);
   }
-  if ((f.part === 'dates' || f.part === 'fields') && big(kb, cs, f, () => false) === TOPIC.owner) return firms(ids.flatMap(id => [id, ...owners(id)]));
+  // a date can say more than one thing, or be a target: what counts is that a sale is in it
+  if (f.part === 'dates' ? BOUGHT.test(cs.dates[f.at].label) : f.part === 'fields' && big(kb, cs, f, () => false) === TOPIC.owner) return firms(ids.flatMap(id => [id, ...owners(id)]));
   const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
   return firms([...ids, ...holders]);
 }
