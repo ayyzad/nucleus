@@ -28,6 +28,7 @@ const TOPIC = { top: 'who runs a company', round: 'a funding round', owner: 'who
 type Link = Pick<Changeset['links'][number], 'type' | 'to' | 'modality' | 'properties'>;
 const nameIn = (kb: KnowledgeBase, cs: Changeset, id: string) => cs.entities.find(e => e.id === id)?.name ?? kb.entities.find(e => e.id === id)?.name ?? id;
 const entityIn = (kb: KnowledgeBase, cs: Changeset, id: string) => cs.entities.find(e => e.id === id) ?? kb.entities.find(e => e.id === id);
+const ACTING = /\b(interim|acting)\b/i;
 /** Someone filling in for the chief executive runs the company as well. */
 const seats = (title: string | null | undefined, employer: string) => topJobs((title ?? '').replace(/\b(interim|acting)\b/gi, ' '), employer);
 
@@ -81,7 +82,8 @@ function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
   const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
   // whoever says they now own something does not settle it while someone else is on file as its owner, and neither does whoever stands behind them
-  const l = f.part === 'links' ? cs.links[f.at] : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
+  // an entry that is edited is held to the same, unless the edit ends it: an owner may say that it sold
+  const l = f.part === 'links' ? cs.links[f.at] : r && !over(cs.link_edits[f.at].properties) ? { from: r.from_id, to: r.to_id, type: r.type } : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
   const about = taken ? [l!.to] : ids, holders = about.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
   return [...new Set([...about, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
 }
@@ -146,7 +148,7 @@ function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): 
     if (x.type !== y.type || !both(x.from, y.from) || !both(x.to, y.to) || (y.modality ?? 'confirmed') !== (x.modality ?? 'confirmed') || clash(p, q, NUMBERS) || over(p) !== over(q) || !!p.is_lead !== !!q.is_lead) return false;
     if (!['WORKS_AT', 'BOARD_MEMBER_OF'].includes(x.type)) return true;
     const mine = seats(p.role_title, nameIn(kb, a, x.to)), theirs = seats(q.role_title, nameIn(kb, b, y.to));
-    return mine.every(j => theirs.includes(j));
+    return mine.every(j => theirs.includes(j)) && ACTING.test(p.role_title ?? '') === ACTING.test(q.role_title ?? '');
   }
   if (f.part === 'link_edits') {
     const x = a.link_edits[f.at], y = b.link_edits[g.at], p = (x.properties ?? {}) as Record<string, unknown>, q = (y.properties ?? {}) as Record<string, unknown>;
@@ -181,9 +183,10 @@ function join(kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange, g: Fact,
     // so many tonnes and so many pounds cannot be compared
     if (p && (p.volume_unit ?? null) !== (q?.volume_unit ?? null)) Object.assign(p, { min_volume: null, max_volume: null, volume_unit: null });
     if (!known) take(p, q, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'market_segment', 'program_round', 'round_stage']);
-    // its title may add a post this page does not give
+    // its title may add a post this page does not give: then only the posts both give are saved, in plain words of our own
     const at = nameIn(kb, cs, cs.links[f.at].to), mine = seats(p?.role_title, at);
-    if (!known && seats(q?.role_title, at).every(j => mine.includes(j))) take(p, q, ['role_title']);
+    if (!known && p && mine.length) { if (seats(q?.role_title, at).every(j => mine.includes(j))) take(p, q, ['role_title']); else { const t = `${ACTING.test(p.role_title ?? '') ? 'interim ' : ''}${mine.join(' and ')}`; p.role_title = t[0].toUpperCase() + t.slice(1); } }
+    else if (!known) take(p, q, ['role_title']);
   }
   if (!known && f.part === 'link_edits') take(cs.link_edits[f.at].properties, h.change.link_edits[g.at].properties, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision']);
   if (!known && f.part === 'dates') take(cs.dates[f.at], h.change.dates[g.at], ['label', 'start_date', 'end_date', 'date_precision']);

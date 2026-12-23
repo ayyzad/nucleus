@@ -107,7 +107,9 @@ test('beside a site relied on, an unknown one adds nothing of its own', () => {
 
 test('a post only the first site gives is not saved with the one both give', () => {
   const one = { ...kb, relationships: kb.relationships.filter(r => r.id !== boss.id), sources: Object.fromEntries(Object.entries(trusted.sources).filter(([k]) => !k.startsWith(B))) }, hire = (role_title: string, url: string) => change({ entities: [{ id: 'quill', name: 'Quill Vane', entity_type: 'person', roles: ['executive'], sources: ['s1'] }], links: [{ from: 'quill', type: 'WORKS_AT', to: boss.to_id, properties: { role_title, is_current: true }, confidence: 'medium', sources: ['s1'] }] }, url);
-  const r = run(hire('Chief Executive Officer', B), B, wait(hire('Chief Executive Officer and Chairman', A), A, undefined, one), undefined, one); assert.equal(r.save!.links[0].properties!.role_title, 'Chief Executive Officer');
+  const both = (b: string, a: string) => run(hire(b, B), B, wait(hire(a, A), A, undefined, one), undefined, one).save?.links[0]?.properties!.role_title;
+  assert.equal(both('Chief Executive Officer', 'Chief Executive Officer and Chairman'), 'Chief executive'); assert.equal(both('CEO and Supreme Ruler', 'Chief Executive Officer and Chairman'), 'Chief executive', 'nor what only the unknown one adds');
+  assert.equal(both('CEO', 'Chief Executive Officer'), 'Chief Executive Officer'); assert.equal(both('Chief Executive Officer', 'Interim Chief Executive Officer'), undefined, 'filling in is something else');
 });
 
 test('a page does not make itself the owner of what someone else is on file as owning', () => {
@@ -121,6 +123,9 @@ test('a page does not make itself the owner of what someone else is on file as o
   const says = (on: typeof kb) => firstHand(on, child, factsOf(on, child).find(f => f.part === 'links')!, 'https://larchmoornuclear.com/a', true, '');
   assert.ok(!says({ ...owned, relationships: [...owned.relationships, link('larchmoor', child.links[0].from, { is_current: true })] }), 'its parent'); assert.ok(!says({ ...owned, relationships: [...owned.relationships, link('larchmoor', facility.id, { is_current: false })] }), 'a former owner');
   assert.ok(says({ ...bare, relationships: [...bare.relationships, link('larchmoor', facility.id, { is_current: true })] }), 'the owner on file');
+  // an entry already on file is no way round it
+  const mine = { ...link('larchmoor', facility.id, { is_current: false }), id: 'r99999' }, edit = (properties: object, on = { ...owned, relationships: [...owned.relationships, mine] }) => { const c = change({ link_edits: [{ link: mine.id, properties, sources: ['s1'] }] }); return firstHand(on, c, factsOf(on, c).find(f => f.part === 'link_edits')!, 'https://larchmoornuclear.com/a', true, ''); };
+  assert.ok(!edit({ is_current: true, ownership_pct: 100 }), 'claims it by an edit'); assert.ok(edit({ is_current: false }), 'says it sold'); assert.ok(edit({ ownership_pct: 100 }, { ...bare, relationships: [...bare.relationships, mine] }), 'nobody else is on file');
 });
 
 /* ---------- The whole run ---------- */
