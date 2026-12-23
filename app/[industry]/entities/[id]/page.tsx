@@ -8,7 +8,7 @@ import { MetricTable } from '@/components/tables';
 import { Badge, Ent, FocusMark, Srcs } from '@/components/ui';
 import { ent } from '@/lib/ent';
 import { fmtDate, human, money, relHuman } from '@/lib/format';
-import { backers, backersOf, deals, listedWaysIn, lookThrough, partText, peopleRows, roundName, seats } from '@/lib/invest';
+import { backers, backersOf, deals, investorLinks, listedWaysIn, lookThrough, partText, peopleRows, roundName, seats } from '@/lib/invest';
 import { KIND_LABEL } from '@/lib/kinds';
 import { LENS, lensTitle } from '@/lib/lens';
 import { newsAbout, storyKey } from '@/lib/news';
@@ -37,8 +37,9 @@ export default async function Profile({ params }: P) {
   const e = m.byId.get(p.id);
   if (!e) notFound();
   const n = m.nodeById.get(e.id)!, rs = m.rels.get(e.id)!;
-  const g = m.subgraph([e.id, ...rs.flatMap(r => [r.from_id, r.to_id])]);
-  const own = g.edges.filter(x => x.from === e.id || x.to === e.id);
+  const invest = e.entity_type === 'financing_round' ? [] : investorLinks(m, e.id);
+  const g = m.subgraph([e.id, ...rs.flatMap(r => [r.from_id, r.to_id]), ...invest.map(x => x.from)]);
+  const own = [...g.edges.filter(x => x.from === e.id || x.to === e.id), ...invest];
   const groups = LENS.map(l => ({ ...l, rs: rs.filter(r => m.lensOf(r, e.id) === l.id) })).filter(l => l.rs.length);
   const evs = m.events.filter(x => x.entity === e.id);
   const ahead = evs.filter(x => x.phase !== 'past').sort((a, b) => a.end.localeCompare(b.end)), past = evs.filter(x => x.phase === 'past').sort((a, b) => b.start.localeCompare(a.start));
@@ -116,8 +117,8 @@ export default async function Profile({ params }: P) {
           <td className="wide">{x.group === 'Individuals' ? <span className="muted">Own money</span> : <Helpers m={m} list={x.p.people} />}</td></Row>)}</tbody></Table>
       </Section>}
 
-      {own.length > 0 && <Section title={`Connections (${rs.length})`} note={e.entity_type === 'person' ? 'Where they work is above, what they have invested in is on the right. Click a name to see its own links.' : 'What feeds or backs it is on the left, what it supplies or holds is on the right. Click a name to see its own links.'}>
-        <EgoGraph id={e.id} nodes={g.nodes} edges={own} height={own.length > 14 ? 620 : own.length > 5 ? 480 : 340} />
+      {own.length > 0 && <Section title={`Connections (${rs.length})`} note={e.entity_type === 'person' ? 'Where they work is above, what they have invested in is on the right. Click a name to see its own links.' : `What feeds or backs it is on the left, what it supplies or holds is on the right.${invest.length ? ' Investors are those who joined its funding rounds.' : ''} Click a name to see its own links.`}>
+        <EgoGraph id={e.id} nodes={g.nodes} edges={own} height={own.length > 24 ? 820 : own.length > 14 ? 620 : own.length > 5 ? 480 : 340} />
         <Table><thead><HeadRow><th>Who</th><th>Link</th><th>Status</th><th>Confidence</th><th>Detail</th><th>Sources</th></HeadRow></thead>
           {groups.map(l => <tbody key={l.id}><tr><th colSpan={7} scope="colgroup">{lensTitle(l, e.entity_type === 'person')}</th></tr>{l.rs.map(r => { const o = r.from_id === e.id ? r.to_id : r.from_id, q = r.properties; return (
             <Row key={r.id}><td><Ent {...ent(m, o)} /></td><td className="nowrap">{relHuman(r.type)}{r.from_id !== e.id && ' it'}</td><td><Badge v={r.modality} /></td><td><Badge v={r.confidence} /></td>

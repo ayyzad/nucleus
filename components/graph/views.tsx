@@ -1,7 +1,7 @@
 'use client';
 /** Ready-made graphs for pages: one entity's surroundings, a flow in columns, a cluster. */
 import { useMemo, useState } from 'react';
-import { lensRings } from '@/lib/lens';
+import { lensRings, splitMoney } from '@/lib/lens';
 import type { GEdge, GNode } from '@/lib/types';
 import { useCard } from '../Card';
 import { useInd } from '../ctx';
@@ -31,7 +31,11 @@ const drawnIn = (nodes: GNode[], id: string | null) => (nodes.some(n => n.id ===
 export function EgoGraph({ id, nodes, edges, height = 560 }: { id: string; nodes: GNode[]; edges: GEdge[]; height?: number }) {
   const { lens } = useInd(), card = useCard();
   const own = useMemo(() => edges.filter(e => e.from === id || e.to === id), [edges, id]);
-  const layout = useMemo(() => egoLayout(nodes, id, lensRings(lens, own, id, nodes.find(n => n.id === id)?.type === 'person')), [nodes, own, id, lens]);
+  const layout = useMemo(() => {
+    const type = new Map(nodes.map(n => [n.id, n.type])), rings = lensRings(lens, own, id, type.get(id) === 'person');
+    const invests = new Set(own.filter(e => e.type === 'INVESTS_IN' && e.to === id).map(e => e.from)), split = type.get(id) !== 'person' && type.get(id) !== 'financing_round';
+    return egoLayout(nodes, id, split ? splitMoney(rings, x => invests.has(x), x => type.get(x) === 'financing_round') : rings);
+  }, [nodes, own, id, lens]);
   // several lines of one kind to the same side need the words once
   const labels = useMemo(() => {
     if (own.length > 14) return false;

@@ -6,8 +6,8 @@ import { along, around, chainLayout, columnLayout, egoLayout, forceLayout, group
 import { configCheck, integrity } from '@/lib/check';
 import { capacityBars, pairings, supplyFlow } from '@/lib/focus';
 import { fmtDate, human, metricValue, money, toCSV } from '@/lib/format';
-import { backers, backersOf, chainRead, deals, isLoan, listedWaysIn, lookThrough, peopleRows, period, seats, trails } from '@/lib/invest';
-import { lensRings } from '@/lib/lens';
+import { backers, backersOf, chainRead, deals, investorLinks, isLoan, listedWaysIn, lookThrough, peopleRows, period, seats, trails } from '@/lib/invest';
+import { lensRings, splitMoney } from '@/lib/lens';
 import { BANDS, getModel } from '@/lib/model';
 import { problemsIn } from '@/lib/updates/gate';
 import { config, ind, sample } from './data';
@@ -139,6 +139,18 @@ test('layouts place every entity once with no overlapping cards', () => {
   }
   const cols = columnLayout(nodes, edges, [{ id: 'a', title: 'A', ids: ['cedarfen', 'dogthorn'] }, { id: 'b', title: 'B', ids: ['junipence', 'hazelquill', 'larchmoor'] }]);
   assert.equal(cols.placed.length, 5); assert.equal(overlaps(cols.placed), 0);
+});
+
+test('a company is drawn with each investor in its rounds, once, apart from the rounds', () => {
+  for (const id of ['hazelquill', 'junipence', 'firlode']) {
+    const links = investorLinks(m, id), want = backersOf(m, id).filter(b => b.group !== 'Government').map(b => b.id), type = (x: string) => m.get(x).entity_type;
+    const own = [...m.edges.filter(e => e.from === id || e.to === id), ...links], g = m.subgraph([id, ...own.flatMap(e => [e.from, e.to])]);
+    assert.ok(links.length > 1, id); assert.ok(links.every(l => l.note && l.to === id && l.type === 'INVESTS_IN')); assert.equal(new Set(own.map(e => e.id)).size, own.length);
+    const pays = new Set(own.filter(e => e.type === 'INVESTS_IN' && e.to === id).map(e => e.from)), rings = splitMoney(lensRings(ind.lens, own, id), x => pays.has(x), x => type(x) === 'financing_round');
+    const drawn = rings.flatMap(r => r.ids); assert.ok(want.every(x => drawn.includes(x)), id); assert.equal(new Set(drawn).size, drawn.length, id);
+    assert.ok(rings.find(r => r.title === 'Funding rounds')!.ids.every(x => type(x) === 'financing_round')); assert.ok(rings.find(r => r.title === 'Investors')!.ids.every(x => type(x) !== 'financing_round'));
+    const ego = egoLayout(g.nodes, id, rings); assert.equal(new Set(ego.placed.map(p => p.id)).size, g.nodes.length, id); assert.equal(overlaps(ego.placed), 0, id);
+  }
 });
 
 test('routes and neighbourhoods', () => {

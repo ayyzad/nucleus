@@ -28,3 +28,14 @@ export function lensRings(lens: LensMap, edges: GEdge[], id: string, person = fa
     ...l, title: lensTitle(l, person), links: edges.filter(e => (e.from === id || e.to === id) && lensGroup(lens, e, id) === l.id).map(e => ({ e, other: e.from === id ? e.to : e.from })),
   })).filter(l => l.links.length).map(l => ({ ...l, ids: [...new Set(l.links.map(x => x.other))] }));
 }
+
+type Rings = ReturnType<typeof lensRings>;
+/** In a company's picture the investors and the rounds get a box each, apart from whoever owns or runs it. Nobody is drawn twice. */
+export function splitMoney(rings: Rings, investor: (id: string) => boolean, round: (id: string) => boolean): (Omit<Rings[number], 'id'> & { id: string })[] {
+  const elsewhere = new Set(rings.filter(r => r.id !== 'backers').flatMap(r => r.ids));
+  return rings.flatMap(r => {
+    if (r.id !== 'backers') return [r];
+    const part = (id: string, title: string, want: (id: string) => boolean) => ({ ...r, id, title, links: r.links.filter(l => want(l.other)), ids: r.ids.filter(id => !elsewhere.has(id) && want(id)) });
+    return [part('investors', 'Investors', id => !round(id) && investor(id)), part('rounds', 'Funding rounds', round), part('backers', r.title, id => !round(id) && !investor(id))].filter(x => x.ids.length);
+  });
+}

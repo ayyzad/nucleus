@@ -1,7 +1,7 @@
 /** Investor analytics. Every figure is a count, a sum or a walk over sourced links; nothing is scored or predicted. */
 import { roundLabel, stageLabel } from './format';
 import type { Model } from './model';
-import type { Entity, Relationship } from './types';
+import type { Entity, GEdge, Relationship } from './types';
 
 export interface Holding { id: string; via: string[]; pct: number | null; rel: string; depth: number; fwd: boolean; /** The link it was reached by. */ key: string }
 
@@ -251,6 +251,17 @@ export const partText = (t: string) => t.replace(/ for the firm\b/, '');
 /** Who a company's money came from: every investor in it, the rounds they joined and the people involved. */
 export const backersOf = (m: Model, company: string) => backers(m).flatMap(b => b.positions.filter(p => p.company === company).map(p => ({ id: b.id, group: b.group, p })))
   .sort((a, b) => +b.p.lead - +a.p.lead || b.p.rounds.length - a.p.rounds.length || b.p.people.length - a.p.people.length);
+
+/**
+ * A line from each investor straight to the company, for pictures. On file the money goes to a round, which hides who is behind it.
+ * Whoever has a money link to the company itself already has a line. The note says which rounds.
+ */
+export function investorLinks(m: Model, company: string): GEdge[] {
+  return backersOf(m, company).filter(b => b.group !== 'Government' && b.p.rounds.length && !m.edges.some(e => e.from === b.id && e.to === company && FUND.has(e.type))).map(b => {
+    const joined = m.edges.filter(e => e.from === b.id && FUND.has(e.type) && b.p.rounds.some(r => r.id === e.to));
+    return { ...(joined.find(e => !e.fwd) ?? joined[0]), id: `via-rounds:${b.id}`, to: company, type: 'INVESTS_IN', cat: m.catOf('INVESTS_IN'), note: b.p.rounds.map(r => `${roundName(m, r.id)}${r.lead ? ' (led)' : ''}`).join(', ') };
+  });
+}
 
 /** Investors with nobody named, and rounds where an investor is in without a named person. */
 export function unnamed(m: Model) {
