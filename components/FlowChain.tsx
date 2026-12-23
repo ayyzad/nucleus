@@ -39,6 +39,8 @@ export function FlowChain({ d, stops }: { d: FlowData; stops: Stops }) {
   // with nothing picked, the player that supplies the most others is lit
   const lit = useMemo(() => (sel ? trace(g.ties, sel.id, id => who.get(id)!.step) : new Set(hub ? g.ties.filter(t => t.kind === 'supply' && t.from === hub.id) : [])), [sel, hub, g, who]);
   const near = new Set([...lit].flatMap(t => [t.from, t.to]));
+  // its own deals stand out from those one step or more further along
+  const own = (t: Tie) => !sel || t.from === sel.id || t.to === sel.id, close = new Set([...lit].filter(own).flatMap(t => [t.from, t.to])), weight = (t: Tie) => (lit.has(t) ? (own(t) ? 2 : 1) : 0);
 
   const h = TOP + Math.max(8, ...g.cols.map(c => c.shown.length)) * ROW + 32, n = d.steps.length;
   const y = new Map<string, number>();
@@ -70,9 +72,9 @@ export function FlowChain({ d, stops }: { d: FlowData; stops: Stops }) {
   return (
     <Stack>
       <TopicChips d={d} at={topic?.id ?? 'all'} set={id => set({ topic: id, at: '' })} all />
-      <div className="fc" style={{ ['--n' as string]: n, ['--h' as string]: `${h}px` }}>
+      <div className={`fc${sel ? ' picked' : ''}`} style={{ ['--n' as string]: n, ['--h' as string]: `${h}px` }}>
         <svg className="fc-lines" viewBox={`0 0 ${n} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-          {[...g.ties].sort((a, b) => +lit.has(a) - +lit.has(b)).map(t => <path key={`${t.kind}${t.from}${t.to}`} d={line(t)} stroke={t.kind === 'supply' ? hue(who.get(t.from)!.step) : 'var(--c-other)'} strokeWidth={lit.has(t) ? 3 : 1.4} opacity={lit.has(t) ? 1 : sel ? .16 : .6} strokeDasharray={t.fwd ? '5 4' : undefined} />)}
+          {[...g.ties].sort((a, b) => weight(a) - weight(b)).map(t => <path key={`${t.kind}${t.from}${t.to}`} d={line(t)} stroke={t.kind === 'supply' ? hue(who.get(t.from)!.step) : 'var(--c-other)'} strokeWidth={[sel ? 1 : 1.4, 1.75, 3][weight(t)]} opacity={[sel ? .07 : .6, .6, 1][weight(t)]} strokeDasharray={t.fwd ? '5 4' : undefined} />)}
         </svg>
         {d.steps.map((s, i) => {
           const c = g.cols[i], also = topic?.core.filter(id => who.get(id)!.steps.includes(i)) ?? [], inTopic = topic ? also.length : s.total, gap = topic?.missing[i];
@@ -82,7 +84,7 @@ export function FlowChain({ d, stops }: { d: FlowData; stops: Stops }) {
               <p>{topic ? <><b className="num">{inTopic}</b> of {s.total} in this topic</> : <><b className="num">{s.total}</b> players</>}</p>
               {c.shown.map(id => {
                 const a = who.get(id)!, on = sel?.id === id;
-                return <Tip as={Toggle} key={id} className={`fc-n${g.core.has(id) ? ' in' : ''}${!sel && hub?.id === id ? ' hub' : ''}${near.has(id) ? ' lit' : sel && !on ? ' off' : ''}`} style={{ ['--y' as string]: `${y.get(id)}px` }} pressed={on} text={a.name} onPressedChange={() => pick(id)}>{a.name}</Tip>;
+                return <Tip as={Toggle} key={id} className={`fc-n${g.core.has(id) ? ' in' : ''}${!sel && hub?.id === id ? ' hub' : ''}${near.has(id) ? (close.has(id) ? ' lit' : ' lit far') : sel && !on ? ' off' : ''}`} style={{ ['--y' as string]: `${y.get(id)}px` }} pressed={on} text={a.name} onPressedChange={() => pick(id)}>{a.name}</Tip>;
               })}
               {!c.shown.length && <div className="fc-gap" style={{ ['--y' as string]: `${clear(i)}px` }}>{gap ? <><b>Missing link</b><span>{also.length ? <>No {topic!.name} supplier is named here. {also.map(id => who.get(id)!.name).join(', ')} also {also.length > 1 ? 'work' : 'works'} at this step.</> : <>Nobody at this step is tied to {topic!.name} in the sources.</>}</span><Link className="link" href={`${base}/research#${gap.id}`}>{gap.topic}</Link></> : <span>{also.length ? <>{also.map(id => who.get(id)!.name).join(', ')} also {also.length > 1 ? 'work' : 'works'} at this step, but {also.length > 1 ? 'are' : 'is'} drawn at another one.</> : 'Nobody at this step is in this topic.'}</span>}</div>}
               {c.more > 0 && <Link className="fc-more" href={`${base}/supply-chain`}>and {c.more} more</Link>}
@@ -97,6 +99,7 @@ export function FlowChain({ d, stops }: { d: FlowData; stops: Stops }) {
       </> : <><div className="about">The whole supply chain<h2>{d.actors.filter(a => a.step >= 0).length} players</h2>Select a name to trace who it buys from and sells to.</div>{hub && <div>Most supply deals<b>{hub.name} {hub.ticker && <span className="tick">{hub.ticker}</span>}</b>The lit lines are its customers.</div>}<div className="go"><Link className="btn" href={`${base}/supply-chain`}>Everyone, step by step</Link></div></>}</div>
       <div className="key">
         <span>{[1, 2, 3, 4].map(i => <i key={i} className="ln bit" style={{ ['--c' as string]: `var(--f-${i})` }} />)}Supplies or sells to, in the colour of the step it comes from</span><span><i className="ln" style={{ ['--c' as string]: 'var(--c-other)' }} />Owns or partners</span><span><i className="ln dash" />Planned or conditional</span>
+        {sel && <><span><i className="ln" style={{ ['--c' as string]: 'var(--text)' }} />Thick: deals with {sel.name} itself</span><span><i className="ln thin" style={{ ['--c' as string]: 'var(--text)' }} />Thin: further along the chain</span></>}
         {topic && <><span><i className="sq" style={{ ['--c' as string]: 'var(--line-strong)' }} />In this topic</span><span><i className="sq open" />Deals with someone who is</span></>}
         <span>A player that works at two steps is drawn once and counted at both. A line that passes behind a name is not a deal with it.</span>
       </div>

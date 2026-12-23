@@ -28,7 +28,12 @@
 .fc-n { position: absolute; left: 12%; width: 76%; top: var(--y); height: 27px; transform: translateY(-50%); padding: 0 var(--sp-2); text-align: left; font-size: var(--t-detail); background: var(--bg); border: 1px solid var(--line); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--c) 45%, var(--bg)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-n.in { box-shadow: inset 3px 0 0 var(--c); background: var(--surface-3); border-color: var(--line-strong); color: var(--text); font-weight: 500; }
 .fc-n.lit { border-color: var(--c); box-shadow: inset 3px 0 0 var(--c); color: var(--text); }
-.fc-n.off { color: var(--faint); }
+.fc-n.far { background: var(--bg); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); box-shadow: none; color: var(--muted); font-weight: 400; }
+/* With a name picked, whatever it has nothing to do with is a faint name without a box, so a lit line runs on through it. */
+.fc-n.off { background: none; border-color: transparent; box-shadow: none; color: var(--faint); font-weight: 400; opacity: .45; transition: opacity .15s; }
+.fc-n.off:hover, .fc-n.off:focus-visible { opacity: 1; background: var(--bg); border-color: var(--line-strong); }
+.picked .fc-more { opacity: .5; } .picked .fc-more:hover, .picked .fc-more:focus-visible { opacity: 1; }
+.picked .fc-col:not(:has(.lit, [aria-pressed='true'])) > :is(h3, p) { opacity: .5; }
 .fc-n:hover { border-color: var(--text); color: var(--text); }
 .fc-n[aria-pressed='true'], .fc-n.hub { background: var(--c); border-color: var(--c); color: var(--on-accent); font-weight: 600; }
 .fc-gap { position: absolute; left: 12%; right: 6%; top: var(--y); transform: translateY(-50%); font-size: var(--t-detail); color: var(--muted); display: grid; gap: var(--sp-2); } .fc-gap b { color: var(--warn); font-weight: 500; }
@@ -36,7 +41,7 @@
 .strip { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line); border-top: 0; background: var(--surface-3); }
 .strip > div { flex: 1 1 140px; font-size: var(--t-detail); color: var(--muted); } .strip > .about { flex: 1.5 1 220px; } .strip > .go { flex: 0 0 auto; align-self: center; display: flex; gap: var(--sp-2); }
 .strip b { display: block; font-size: var(--t-body); font-weight: 500; color: var(--text); margin: 2px 0; } .strip h2 { color: var(--text); margin: 2px 0; } .strip b a:hover { color: var(--accent); }
-.ln { width: 18px; height: 0; border-top: 3px solid var(--c, var(--muted)); display: inline-block; } .ln.bit { width: 10px; } .ln.dash { border-top: 2px dashed var(--muted); }
+.ln { width: 18px; height: 0; border-top: 3px solid var(--c, var(--muted)); display: inline-block; } .ln.bit { width: 10px; } .ln.thin { border-top-width: 1.5px; opacity: .6; } .ln.dash { border-top: 2px dashed var(--muted); }
 .sq { width: 11px; height: 11px; display: inline-block; background: var(--c); } .sq.open { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 .race { width: 100%; } .race td { vertical-align: middle; } .race .when { width: 38%; min-width: 300px; padding-block: 0; }

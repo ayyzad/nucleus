@@ -52,11 +52,11 @@ export function TopicWeb({ d }: { d: FlowData }) {
           <h2>{topic.name}</h2>
           <div className="web-c" style={{ ['--h' as string]: `${web.h}px` }}>
             <svg className="fc-lines" viewBox={`0 0 100 ${web.h}`} preserveAspectRatio="none" aria-hidden="true">
-              {[...web.ties].sort((a, b) => +lit.has(a) - +lit.has(b)).map(t => <path key={`${t.kind}${t.from}${t.to}`} d={line(t)} stroke={`var(--l-${t.kind})`} strokeWidth={lit.has(t) ? 3 : 1.2} opacity={lit.has(t) ? 1 : .4} strokeDasharray={t.fwd ? '5 4' : undefined} />)}
+              {[...web.ties].sort((a, b) => +lit.has(a) - +lit.has(b)).map(t => <path key={`${t.kind}${t.from}${t.to}`} d={line(t)} stroke={`var(--l-${t.kind})`} strokeWidth={lit.has(t) ? 3 : 1} opacity={lit.has(t) ? 1 : .1} strokeDasharray={t.fwd ? '5 4' : undefined} />)}
             </svg>
             {web.sides.map((gs, side) => gs.map(g => (
               <section className={`web-g ${side ? 'rhs' : 'lhs'}`} key={g.step} aria-label={g.name}><h3 style={{ ['--y' as string]: `${web.head.get(g.step)}px` }}>{g.name}</h3>
-                {g.ids.map(id => { const p = web.pos.get(id)!, a = who.get(id)!; return <Toggle key={id} className={`web-n${near.has(id) ? ' lit' : ''}`} style={{ ['--x' as string]: `${p.x}%`, ['--y' as string]: `${p.y}px` }} pressed={id === sel} onPressedChange={() => set({ at: id })}><span>{a.name} {a.ticker && <span className="tick">{a.ticker}</span>}</span></Toggle>; })}
+                {g.ids.map(id => { const p = web.pos.get(id)!, a = who.get(id)!; return <Toggle key={id} className={`web-n${near.has(id) ? ' lit' : id === sel ? '' : ' off'}`} style={{ ['--x' as string]: `${p.x}%`, ['--y' as string]: `${p.y}px` }} pressed={id === sel} onPressedChange={() => set({ at: id })}><span>{a.name} {a.ticker && <span className="tick">{a.ticker}</span>}</span></Toggle>; })}
               </section>)))}
           </div>
           <div className="key">{LABEL.map(([k, l]) => <span key={k}><i className="ln" style={{ ['--c' as string]: `var(--l-${k})` }} />{l}</span>)}<span><i className="ln dash" />Planned or conditional</span>{web.left > 0 && <span>{web.left} with fewer links are not drawn.</span>}</div>
