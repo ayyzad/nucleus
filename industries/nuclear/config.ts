@@ -69,7 +69,7 @@ export const nuclear: IndustryConfig = {
     ['hyperscaler', 'Hyperscalers'], ['utility', 'Utilities & offtakers'], ['offtaker_customer', 'Utilities & offtakers'],
     ['miner', 'Miners'], ['enricher', 'Enrichers'], ['converter', 'Converters'],
     ['fuel_fabricator', 'Fuel fabricators'], ['fuel_fabricator_planned', 'Fuel fabricators'],
-    ['reactor_developer', 'Reactor developers'], ['conventional_fuel_fabricator', 'Fuel fabricators'], ['component_manufacturer', 'Component suppliers'],
+    ['reactor_developer', 'Reactor developers'], ['conventional_fuel_fabricator', 'Fuel fabricators'], ['safety_supplier', 'Safety suppliers'], ['component_manufacturer', 'Component suppliers'],
     ['builder', 'Builders'], ['material_supplier', 'Graphite & helium'], ['transporter', 'Transport'], ['waste_manager', 'Used fuel & waste'],
   ],
 

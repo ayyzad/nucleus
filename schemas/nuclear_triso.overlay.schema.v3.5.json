@@ -41,6 +41,8 @@
                         "policy_measure",
                         "reactor_design",
                         "reactor_developer",
+                        "safety_body",
+                        "safety_supplier",
                         "transporter",
                         "uranium_origin_country",
                         "waste_manager"
@@ -327,5 +329,5 @@
       ]
     }
   },
-  "description": "Compact nuclear-sector overlay extending research_knowledge_base.core.schema.json with nuclear-specific enums and nuclear_reactor domain_specs. v3.4 adds converter/criticality_test/policy_measure roles, conversion/deconversion tags, customer_concentration metric type, commercial_risk gap category, and a shared nuclear_units $def. v3.5 adds global fuel-cycle tags (uranium_mining, htgr, lwr, molten_salt, sodium_cooled, thorium, metallic_fuel, nuclear_graphite) and units Mlb U3O8, Mlb U3O8/yr, tSWU/yr. Adds the supporting steps: builder, conventional_fuel_fabricator, material_supplier, transporter and waste_manager roles, and SUPPLIES_EQUIPMENT_TO and PROVIDES_SERVICES_TO links."
+  "description": "Compact nuclear-sector overlay extending research_knowledge_base.core.schema.json with nuclear-specific enums and nuclear_reactor domain_specs. v3.4 adds converter/criticality_test/policy_measure roles, conversion/deconversion tags, customer_concentration metric type, commercial_risk gap category, and a shared nuclear_units $def. v3.5 adds global fuel-cycle tags (uranium_mining, htgr, lwr, molten_salt, sodium_cooled, thorium, metallic_fuel, nuclear_graphite) and units Mlb U3O8, Mlb U3O8/yr, tSWU/yr. Adds the supporting steps: builder, conventional_fuel_fabricator, material_supplier, transporter and waste_manager roles, and SUPPLIES_EQUIPMENT_TO and PROVIDES_SERVICES_TO links. Adds safety_body and safety_supplier roles."
 }

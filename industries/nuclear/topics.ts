@@ -63,8 +63,10 @@ export function nuclearTopics(kb: KnowledgeBase): TopicDef[] {
     { id: 'smr', group: 'Technology', name: 'SMRs & LWRs', blurb: 'Small modular and light-water reactors competing for the same buyers.', core: () => ids(e => has(e, 'smr', 'lwr', 'leu_plus')) },
     { id: 'enrichment_tech', group: 'Technology', name: 'Centrifuge vs laser', blurb: 'Enrichment technologies, their owners and their capacity plans.', core: () => ids(e => has(e, 'centrifuge_enrichment', 'laser_enrichment')) },
 
-    { id: 'regulation', group: 'Oversight & people', name: 'Licensing & regulation', blurb: 'NRC and DOE authorizations, license reviews and approvals.',
+    { id: 'regulation', group: 'Oversight & people', name: 'Licensing & regulation', blurb: 'Who licenses reactors and fuel, and whose applications they are reviewing.',
       core: () => [...ids(e => role(e, 'regulator', 'authorization_program')), ...linked(['AUTHORIZES', 'LICENSED', 'REVIEWS_LICENSE_FOR'], 'to')] },
+    { id: 'safety', group: 'Oversight & people', name: 'Safety & oversight', blurb: 'The regulators and safety bodies that watch over nuclear plants, and who makes protection systems, radiation monitors and other safety equipment.',
+      core: () => ids(e => role(e, 'safety_body', 'safety_supplier') || (role(e, 'regulator') && ['LICENSED', 'REVIEWS_LICENSE_FOR'].some(t => linked([t], 'from').includes(e.id)))) },
     { id: 'research', group: 'Oversight & people', name: 'National labs & research', blurb: 'Labs, universities and test facilities qualifying fuel and designs.',
       core: () => [...ids(e => e.entity_type === 'institution' || role(e, 'research_institution')), ...linked(['TESTED_AT'], 'to')] },
     { id: 'people', group: 'Oversight & people', name: 'People', blurb: 'Founders, executives and board members, and where they have worked.', core: () => ids(e => e.entity_type === 'person') },

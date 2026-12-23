@@ -75,7 +75,7 @@ export default async function Profile({ params }: P) {
             {n.ticker && <><dt>Ticker</dt><dd><span className="tick">{n.ticker}</span>{e.listing?.exchange ? `, ${e.listing.exchange}` : ''}</dd></>}
             {isCo && !n.ticker && <><dt>Ownership</dt><dd>{known(e.status.ownership_status) ? human(e.status.ownership_status) : 'Not recorded. It may be listed; no ticker is on file.'}</dd></>}
             <dt>Role</dt><dd>{e.roles.map(human).join(', ')}</dd>
-            {e.entity_type !== 'person' && <><dt>Place in the chain</dt><dd>{laneName(m, e.id)}{n.stages.length > 1 && <span className="muted"> (touches {n.stages.map(s => `${m.get(s.id).name}${s.planned ? ', planned' : ''}`).join('; ')})</span>}</dd></>}
+            {m.laneOf(e.id) !== 'people' && <><dt>Place in the chain</dt><dd>{laneName(m, e.id)}{n.stages.length > 1 && <span className="muted"> (touches {n.stages.map(s => `${m.get(s.id).name}${s.planned ? ', planned' : ''}`).join('; ')})</span>}</dd></>}
             {place && <><dt>Location</dt><dd>{place}{loc?.scope_note && <span className="muted"> {loc.scope_note}</span>}</dd></>}
             {known(e.status.operational_status) && <><dt>Status</dt><dd><Badge v={e.status.operational_status} /></dd></>}
             {known(e.status.regulatory_status) && <><dt>Regulatory</dt><dd><Badge v={e.status.regulatory_status} /></dd></>}
