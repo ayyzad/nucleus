@@ -133,6 +133,12 @@ test('a page does not make itself the owner of what someone else is on file as o
   // the same said as a new entry
   const anew = (over: object, on: typeof kb) => { const c = change({ links: [{ from: other.id, type: 'OWNS', to: facility.id, confidence: 'medium', sources: ['s1'], ...over }] }); return firstHand(on, c, factsOf(on, c).find(f => f.part === 'links')!, 'https://larchmoornuclear.com/a', true, ''); };
   const operated = { ...bare, relationships: runs.relationships.filter(r => r.id !== 'r99999') };
+  // one owner does not speak for the other, whichever way it is sent
+  const shared = { ...bare, relationships: [...bare.relationships, { ...link(other.id, facility.id, { is_current: true }), id: 'r99999' }, { ...link('larchmoor', facility.id, { is_current: true }), id: 'r99998' }] };
+  for (const properties of [{ is_current: false }, { end_date: '2026-12-01' }, { ownership_pct: 1 }]) assert.ok(!anew({ properties }, shared), `a co-owner: ${JSON.stringify(properties)}`);
+  // nor an operator by a date or a status
+  const told = change({ dates: [{ entity: facility.id, event_key: 'x', label: 'Acquired by Larchmoor Nuclear', event_type: 'corporate', is_target: false, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }], fields: [{ entity: facility.id, field: 'status.ownership_status', from: null, to: 'public', sources: ['s1'] }] });
+  for (const part of ['dates', 'fields']) { const f = (on: typeof kb) => firstHand(on, told, factsOf(on, told).find(x => x.part === part)!, 'https://larchmoornuclear.com/a', true, ''); assert.ok(!f(operated), part); assert.ok(f(shared), `an owner: ${part}`); }
   for (const on of [runs, operated]) for (const over of [{ properties: { is_current: false } }, { properties: { end_date: '2026-12-01' } }, { modality: 'historical' }, {}]) assert.ok(!anew(over, on), `an operator speaks for an owner: ${JSON.stringify(over)}`);
   assert.ok(!edit({ is_current: true, ownership_pct: 100 }), 'claims it by an edit'); assert.ok(edit({ is_current: false }), 'says it sold'); assert.ok(edit({ ownership_pct: 100 }, { ...bare, relationships: [...bare.relationships, mine] }), 'nobody else is on file');
 });

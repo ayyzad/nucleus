@@ -76,25 +76,29 @@ const WIRES = new Set(['prnewswire.com', 'prnewswire.co.uk', 'accessnewswire.com
 export const site = (url: string) => { const p = host(url).split('.'); return p.slice(p.length > 2 && p.at(-1)!.length === 2 && /^(co|com|org|net|ac|or|gov|go|gc|gouv)$/.test(p.at(-2)!) ? -3 : -2).join('.'); };
 const flat = (s: string) => ` ${s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 const HOLDS = new Set(['OPERATES', 'OWNS', 'DEVELOPS_REACTOR_MODEL', 'BACKS_PROJECT', 'CONTROLS', 'RAISED_FINANCING']);
-/** The companies a fact is about: those it names, and whoever holds the plant or raised the round it names. */
-function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
+/** The entries a fact names. */
+function named(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const r = f.part === 'link_edits' ? kb.relationships.find(x => x.id === cs.link_edits[f.at].link) : null;
-  const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
+  return f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
+}
+/** The companies whose word is enough for a fact: those it names, and whoever holds the plant or raised the round it names. */
+function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
+  const ids = named(kb, cs, f);
   const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
   const firms = (list: string[]) => [...new Set(list)].filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
-  const owns = (type: string) => OWNER.has(type) && type !== 'INVESTS_IN', edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null;
-  const o = f.part === 'links' ? { from: cs.links[f.at].from, to: cs.links[f.at].to, type: cs.links[f.at].type } : r ? { from: r.from_id, to: r.to_id, type: r.type } : null;
-  if (o && owns(o.type)) {
-    // Who owns what is for the owners to say, never for whoever runs or backs the plant.
-    const others = kb.relationships.filter(x => x.to_id === o.to && x.from_id !== o.from && owns(x.type) && now(x)).map(x => x.from_id), props = (edit?.properties ?? {}) as Record<string, unknown>;
-    // an owner may say that it sold, if the edit says nothing else
-    const sold = props.is_current === false && (!edit?.modality || edit.modality === 'historical') && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined);
-    // a claim to what someone else is on file as owning is not settled by whoever makes it
-    if (edit) return firms(sold || !others.length ? [o.from] : []);
-    // what is bought may say so itself, but a tie that is over is for the former owner to say
-    const past = over(cs.links[f.at].properties) || cs.links[f.at].modality === 'historical';
-    return firms(others.length ? (past ? others : [o.to, ...others]) : past ? [o.from] : [o.from, o.to]);
+  const owns = (type: string) => OWNER.has(type) && type !== 'INVESTS_IN', owners = (of: string) => kb.relationships.filter(x => x.to_id === of && owns(x.type) && now(x)).map(x => x.from_id);
+  // Who owns what is for the owners to say, never for whoever runs or backs the plant.
+  const edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null, link = f.part === 'links' ? cs.links[f.at] : null, type = link?.type ?? (edit && kb.relationships.find(x => x.id === edit.link)?.type);
+  if (type && owns(type)) {
+    const [from, to] = ids, others = owners(to).filter(x => x !== from), said = (edit ?? link)!, props = (said.properties ?? {}) as Record<string, unknown>;
+    // an owner may say that it sold, if it says nothing else
+    if (props.is_current === false && (!said.modality || said.modality === 'historical' || (!!link && said.modality === 'confirmed')) && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined)) return firms([from]);
+    // what is on file already is changed by its owner alone, also when it is sent as a new entry, and not against another owner
+    if (edit || over(said.properties) || said.modality === 'historical' || kb.relationships.some(x => x.from_id === from && x.to_id === to && x.type === type)) return firms(others.length ? [] : [from]);
+    // what is bought may say so itself, and so may whoever sells it
+    return firms(others.length ? [to, ...others] : [from, to]);
   }
+  if ((f.part === 'dates' || f.part === 'fields') && big(kb, cs, f, () => false) === TOPIC.owner) return firms(ids.flatMap(id => [id, ...owners(id)]));
   const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
   return firms([...ids, ...holders]);
 }
