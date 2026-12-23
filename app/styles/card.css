@@ -1,0 +1,10 @@
+/* The panel that slides in when a name in a chart or on the map is clicked. Its contents are styled with .net-panel in graph.css. */
+.card-who { flex: 1; min-width: 0; }
+.card-at { position: fixed; inset: 0; z-index: var(--z-list); pointer-events: none; overflow: hidden; }
+/* .net-panel is there for its contents; on a phone it would also make this a strip */
+.card-in.net-panel { position: absolute; inset: 0 0 0 auto; width: min(380px, 100vw); max-height: none; padding: 0; background: var(--surface); border-top: 0; border-left: 1px solid var(--line-strong); pointer-events: auto; overscroll-behavior: contain; transform: translateX(var(--drawer-swipe-movement-x, 0)); transition: transform .2s; }
+.card-in.net-panel:is([data-starting-style], [data-ending-style]) { transform: translateX(100%); }
+.card-in.net-panel:focus-visible { outline: none; }
+.card-body { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); }
+.card-back { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .card-in.net-panel { transition: none; } }

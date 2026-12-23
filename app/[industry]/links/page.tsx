@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Head } from '@/components/blocks';
 import { LinkTable } from '@/components/tables';
 import { load, type PageProps } from '@/lib/page';
 import { linkRow } from '@/lib/rows';
+import { Head } from '@/components/layout';
 
 export const metadata: Metadata = { title: 'Links' };
 export default async function Links({ params }: PageProps) {

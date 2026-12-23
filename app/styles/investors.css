@@ -1,0 +1,10 @@
+/* Investor lookup. */
+/* looking an investor up */
+.look { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.look-list { border: 1px solid var(--line); background: var(--surface); } .look-list .inp { width: calc(100% - 2 * var(--sp-3)); margin: var(--sp-3); }
+.look-list .nil { padding: var(--sp-3); }
+.look-names { max-height: 560px; overflow-y: auto; border-top: 1px solid var(--line); }
+.look-main { min-width: 0; display: grid; gap: var(--sp-4); } 
+@media (max-width: 760px) { .look { grid-template-columns: minmax(0, 1fr); } .look-names { max-height: 230px; } }
+.in-chain { font-size: var(--t-section); vertical-align: middle; }
+.look-main h3 a { color: var(--text); } .look-main h3 a:hover { color: var(--accent); }

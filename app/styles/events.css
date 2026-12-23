@@ -1,0 +1,11 @@
+/* Timeline and event rows. */
+/* ---------- Timeline histogram ---------- */
+.hist { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding-top: var(--sp-3); }
+.hist button { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; background: none; border: 0; padding: 0; position: relative; }
+.hist .p { background: var(--muted); } .hist .f { background: repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 5px); box-shadow: inset 0 0 0 1px var(--accent); }
+.hist button:hover .p, .hist button[aria-pressed='true'] .p { background: var(--text); } .hist button[aria-pressed='true'] { outline: 1px solid var(--text); outline-offset: 1px; }
+.hist-x { display: flex; gap: 2px; font: var(--t-detail) var(--font-mono); color: var(--faint); margin-top: var(--sp-2); } .hist-x span { flex: 1; text-align: center; overflow: visible; white-space: nowrap; }
+.period { position: sticky; top: 0; background: var(--bg); padding: var(--sp-3) 0 var(--sp-2); font-weight: 600; z-index: 2; }
+.evt { display: grid; grid-template-columns: 110px minmax(150px, 230px) minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-4); padding: var(--sp-2) var(--sp-4); border: 1px solid var(--line); margin-top: -1px; background: var(--surface); font-size: var(--t-body); align-items: baseline; }
+.period + .evt { margin-top: 0; } /* or the heading covers its top border */
+.evt:hover { background: var(--surface-2); }

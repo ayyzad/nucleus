@@ -1,6 +1,8 @@
 'use client';
-import { useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { toCSV } from '@/lib/format';
+import { Button, Press } from './controls';
+import { HeadRow, Row, Table } from './Table';
 import { Icon } from './ui';
 
 export interface Col<T> {
@@ -9,16 +11,23 @@ export interface Col<T> {
   val?: (r: T) => string | number | null; csv?: (r: T) => string | number | null; num?: boolean; cls?: string;
 }
 
-export function DataTable<T>({ rows, cols, id, rowKey, sort, desc = false, size = 40, name, empty }: {
+export function DataTable<T>({ rows, cols, id, rowKey, sort, desc = false, size = 40, name, empty, detail, group, groups }: {
   rows: T[]; cols: Col<T>[]; id?: string; rowKey: (r: T) => string; sort?: string; desc?: boolean; size?: number; name?: string; empty?: string;
+  /** What an open row shows under it, when its own cells do not hold everything. */
+  detail?: (r: T) => ReactNode;
+  /** A heading over the rows of each group, in the order of `groups`. */
+  group?: (r: T) => string; groups?: string[];
 }) {
   const [s, setS] = useState({ key: sort ?? '', desc });
   const [page, setPage] = useState(0);
+  const wide = cols.length + 1;
   const sorted = useMemo(() => {
-    const c = cols.find(x => x.key === s.key);
-    if (!c?.val) return rows;
-    const v = c.val;
+    const c = cols.find(x => x.key === s.key), v = c?.val;
+    const place = (r: T) => { const i = groups?.indexOf(group!(r)) ?? 0; return i < 0 ? 999 : i; };
+    if (!v && !group) return rows;
     return [...rows].sort((a, b) => {
+      const apart = group ? place(a) - place(b) || group(a).localeCompare(group(b)) : 0;
+      if (apart || !v) return apart;
       const x = v(a), y = v(b);
       if (x == null || x === '') return y == null || y === '' ? 0 : 1;
       if (y == null || y === '') return -1;
@@ -27,7 +36,7 @@ export function DataTable<T>({ rows, cols, id, rowKey, sort, desc = false, size 
     });
     // columns are declared inline by callers; only the sort choice and rows matter
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, s]);
+  }, [rows, s, !!group]);
   const pages = Math.max(1, Math.ceil(sorted.length / size));
   const at = Math.min(page, pages - 1);
   const slice = sorted.slice(at * size, (at + 1) * size);
@@ -42,37 +51,32 @@ export function DataTable<T>({ rows, cols, id, rowKey, sort, desc = false, size 
 
   return (
     <div id={id}>
-      <div className="tw cards">
-        <table>
-          <thead><tr>{cols.map(c => (
+      <Table>
+          <thead><HeadRow>{cols.map(c => (
             <th key={c.key} className={c.num ? 'r' : ''} aria-sort={s.key === c.key ? (s.desc ? 'descending' : 'ascending') : undefined}>
-              {c.val ? <button onClick={() => { setS({ key: c.key, desc: s.key === c.key ? !s.desc : !!c.num }); setPage(0); }}>{c.label}{s.key === c.key ? (s.desc ? ' ↓' : ' ↑') : ''}</button> : c.label}
-            </th>))}</tr></thead>
+              {c.val ? <Press onClick={() => { setS({ key: c.key, desc: s.key === c.key ? !s.desc : !!c.num }); setPage(0); }}>{c.label}{s.key === c.key ? (s.desc ? ' ↓' : ' ↑') : ''}</Press> : c.label}
+            </th>))}</HeadRow></thead>
           <tbody>
-            {slice.map(r => <tr key={rowKey(r)}>{cols.map(c => <td key={c.key} data-l={c.num ? c.label : undefined} className={`${c.num ? 'r num' : ''} ${c.cls ?? ''}`}>{c.render(r)}</td>)}</tr>)}
-            {!slice.length && <tr><td colSpan={cols.length}><div className="empty">{empty ?? 'Nothing matches these filters. Clear one to see more.'}</div></td></tr>}
+            {slice.map((r, i) => {
+              const k = rowKey(r), g = group?.(r);
+              return (
+                <Fragment key={k}>
+                  {group && (!i || group(slice[i - 1]) !== g) && <tr className="row-group"><th colSpan={wide} scope="colgroup">{g || 'No step on file'} ({sorted.filter(x => group(x) === g).length})</th></tr>}
+                  <Row detail={detail?.(r)} wide={wide}>{cols.map(c => <td key={c.key} data-l={c.num ? c.label : undefined} className={`${c.num ? 'r num' : ''} ${c.cls ?? ''}`}>{c.render(r)}</td>)}</Row>
+                </Fragment>);
+            })}
+            {!slice.length && <tr><td colSpan={wide}><div className="empty">{empty ?? 'Nothing matches these filters. Clear one to see more.'}</div></td></tr>}
           </tbody>
-        </table>
-      </div>
+      </Table>
       {(pages > 1 || name) && (
         <div className="pager">
           <span>{sorted.length ? `${at * size + 1}–${Math.min(sorted.length, (at + 1) * size)} of ${sorted.length}` : 'No rows'}</span>
           <div>
-            {name && <button className="btn ghost" onClick={download}><Icon name="down" />CSV</button>}
-            {pages > 1 && <><button className="btn" disabled={at === 0} onClick={() => setPage(at - 1)}>Previous</button><button className="btn" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button></>}
+            {name && <Button kind="ghost" onClick={download}><Icon name="down" />CSV</Button>}
+            {pages > 1 && <><Button disabled={at === 0} onClick={() => setPage(at - 1)}>Previous</Button><Button disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</Button></>}
           </div>
         </div>
       )}
     </div>
-  );
-}
-
-/** Labelled <select>; an empty value means "all". */
-export function Pick({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: (string | [string, string])[] }) {
-  return (
-    <select className="inp" aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
-      <option value="">{label}</option>
-      {options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{l}</option>; })}
-    </select>
   );
 }

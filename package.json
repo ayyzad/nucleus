@@ -16,11 +16,16 @@
     "check": "tsx scripts/check.ts",
     "research": "tsx scripts/research.ts",
     "apply": "tsx scripts/apply.ts",
+    "coverage": "tsx scripts/coverage.ts",
+    "profiles": "tsx scripts/profiles.ts",
+    "news": "tsx scripts/news.ts",
+    "places": "tsx scripts/places.ts",
     "db": "tsx scripts/db.ts",
     "agent": "tsx scripts/agent.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@vercel/functions": "^4.0.7",
     "@xyflow/react": "^13.1.0",
@@ -39,7 +44,12 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "all-the-cities": "^3.1.0",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
   }
 }

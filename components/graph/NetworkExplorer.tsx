@@ -2,22 +2,28 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { human, relHuman } from '@/lib/format';
+import { cardOf } from '@/lib/card';
+import { human } from '@/lib/format';
 import { KIND_LABEL } from '@/lib/kinds';
 import { lensRings } from '@/lib/lens';
 import type { GEdge, GNode, Kind } from '@/lib/types';
+import { byCountry, Button, Check, Choose, Group, Pick, Tip, Toggle } from '../controls';
+import { CardView } from '../Card';
 import { useInd } from '../ctx';
-import { Star, useFilters } from '../store';
+import { Finder } from '../Finder';
+import { useFilters } from '../store';
 import { FocusMark, Icon, KindMark } from '../ui';
 import { FlowGraph } from './FlowGraph';
 import { chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Layout } from './layout';
 
 const KINDS: Kind[] = ['listed', 'private', 'capital', 'asset', 'public', 'person'];
 
-export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope: startScope = '', full = false, height = 720 }: {
+export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope: startScope = '', full = false, about = false, height = 720 }: {
   nodes: GNode[]; edges: GEdge[]; view?: 'chain' | 'force' | 'group'; scope?: string; full?: boolean; height?: number;
+  /** The page already picked the subject, so the button that narrows to the focus chain is left out. */
+  about?: boolean;
 }) {
-  const { base, lanes, categories, scopes, lens, focus: theme } = useInd();
+  const { base, lanes, categories, scopes, lens, focus } = useInd(), theme = about ? null : focus;
   const router = useRouter();
   const { f, set, reset, dirty } = useFilters({ view: startView as string, scope: startScope, kinds: '', cats: '', cc: '', sure: '', focus: '', to: '', hops: '1' });
   const [sel, setSel] = useState<string | null>(null);
@@ -36,7 +42,7 @@ export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope
   }, []);
 
   const all = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
-  const byName = useMemo(() => new Map(nodes.map(n => [n.name.toLowerCase(), n.id])), [nodes]);
+  const names = useMemo(() => nodes.filter(n => n.type !== 'stage').map(n => ({ value: n.id, label: n.name })), [nodes]);
   const countries = useMemo(() => [...new Set(nodes.map(n => n.cc).filter((c): c is string => !!c))].sort(), [nodes]);
   const off = useMemo(() => ({ kinds: new Set(f.kinds.split(',').filter(Boolean)), cats: new Set(f.cats.split(',').filter(Boolean)) }), [f.kinds, f.cats]);
   const flip = (key: 'kinds' | 'cats', id: string) => {
@@ -79,87 +85,64 @@ export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope
     return { ns, es, layout, paths };
   }, [nodes, edges, off, f.scope, f.cc, f.sure, f.view, f.hops, at, to, lanes, lens, aspect]);
 
-  const cur = sel ? all.get(sel) ?? null : at ? all.get(at)! : null;
-  const rings = useMemo(() => (cur ? lensRings(lens, edges.filter(e => !e.hub), cur.id) : []), [cur, edges, lens]);
+  const who = sel ?? at;
+  const cur = useMemo(() => { const n = who && all.get(who); return n ? cardOf(lens, n, edges, id => all.get(id)) : null; }, [who, all, edges, lens]);
   const setFocus = (id: string) => { set({ focus: id, to: '' }); setSel(null); };
-  const lookup = (v: string, then: (id: string) => void) => { const id = byName.get(v.trim().toLowerCase()); if (id) then(id); };
 
   return (
     <div className={`net${full ? ' full' : ''}`} style={full ? undefined : { height }}>
       <div className="net-bar">
-        <button className="btn" aria-pressed={side} onClick={() => setSide(!side)}><Icon name="filter" />Filters</button>
+        <Toggle className="btn" pressed={side} onPressedChange={setSide}><Icon name="filter" />Filters</Toggle>
         {at ? (
           <>
-            <button className="btn" onClick={() => { set({ focus: '', to: '', hops: '1' }); setSel(null); }}><Icon name="close" />Back to full map</button>
-            {!to && <div className="seg" role="group" aria-label="Distance">{['1', '2', '3'].map(h => <button key={h} aria-pressed={f.hops === h} onClick={() => set({ hops: h })}>{h === '1' ? 'Direct links' : `${h} steps`}</button>)}</div>}
+            <Button onClick={() => { set({ focus: '', to: '', hops: '1' }); setSel(null); }}><Icon name="close" />Back to full map</Button>
+            {!to && <Choose label="Distance" value={f.hops} onChange={hops => set({ hops })} options={[['1', 'Direct links'], ['2', '2 steps'], ['3', '3 steps']]} />}
             <span className="small">{to ? <>{g.paths.length ? `${g.paths.length}${g.paths.length === 10 ? '+' : ''} shortest ${g.paths.length === 1 ? 'route' : 'routes'}, ${g.paths[0].length - 1} links` : 'No route'} from <b>{all.get(at)!.short}</b> to <b>{all.get(to)!.short}</b></> : <>Around <b>{all.get(at)!.name}</b></>}</span>
           </>
         ) : (
-          <div className="seg" role="group" aria-label="Layout">
-            {([['chain', 'Supply chain'], ['force', 'Network'], ['group', 'By type']] as const).map(([v, l]) => <button key={v} aria-pressed={f.view === v} onClick={() => { set({ view: v }); setSel(null); }}>{l}</button>)}
-          </div>
+          <Choose label="Layout" value={f.view} onChange={view => { set({ view }); setSel(null); }} options={[['chain', 'Supply chain'], ['force', 'Network'], ['group', 'By type']]} />
         )}
-        {theme && !at && <button className="btn" aria-pressed={f.scope === '@focus'} onClick={() => set({ scope: f.scope === '@focus' ? '' : '@focus' })} style={f.scope === '@focus' ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}><FocusMark />{theme.name} only</button>}
-        <span className="small muted" style={{ marginLeft: 'auto' }}>{g.layout.placed.length} entities, {g.es.length} links</span>
-        {dirty && <button className="btn ghost" onClick={() => { reset(); setSel(null); }}>Reset</button>}
+        {theme && !at && <Toggle className="btn" pressed={f.scope === '@focus'} onPressedChange={on => set({ scope: on ? '@focus' : '' })}><FocusMark />{theme.name} only</Toggle>}
+        <span className="small muted end">{g.layout.placed.length} entities, {g.es.length} links</span>
+        {dirty && <Button kind="ghost" onClick={() => { reset(); setSel(null); }}>Reset</Button>}
         {!full && <Link className="btn" href={`${base}/network${f.scope ? `?scope=${encodeURIComponent(f.scope)}` : ''}`}><Icon name="expand" />Full screen</Link>}
       </div>
       <div className="net-body">
         {side && (
           <div className="net-side">
-            <fieldset><legend>Focus on</legend>
-              <input className="inp" list="net-names" aria-label="Focus on an entity" placeholder="Company, person, plant…" key={`a${at}`} defaultValue={at ? all.get(at)!.name : ''} onChange={e => lookup(e.target.value, setFocus)} />
-              {at && <input className="inp" list="net-names" aria-label="Find a route to" placeholder="Find a route to…" key={`b${to}`} defaultValue={to ? all.get(to)!.name : ''} onChange={e => { if (!e.target.value) set({ to: '' }); else lookup(e.target.value, id => set({ to: id })); }} />}
-              <datalist id="net-names">{nodes.filter(n => n.type !== 'stage').map(n => <option key={n.id} value={n.name} />)}</datalist>
-            </fieldset>
-            <fieldset><legend>Slice</legend>
-              <select className="inp" aria-label="Slice" value={f.scope} onChange={e => set({ scope: e.target.value })}>
-                <option value="">{scopes[0]?.label}</option>
-                {theme && <option value="@focus">{theme.name} only</option>}
-                {scopes.slice(1).map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select>
-              <select className="inp" aria-label="Country" value={f.cc} onChange={e => set({ cc: e.target.value })}><option value="">Any country</option>{countries.map(c => <option key={c}>{c}</option>)}</select>
-              <select className="inp" aria-label="Certainty" value={f.sure} onChange={e => set({ sure: e.target.value })}><option value="">Confirmed and planned links</option><option value="fact">Confirmed links only</option><option value="high">High-confidence links only</option></select>
-            </fieldset>
-            <fieldset><legend>Show</legend>
-              {KINDS.map(k => <label className="check" key={k}><input type="checkbox" checked={!off.kinds.has(k)} onChange={() => flip('kinds', k)} /><KindMark kind={k} />{KIND_LABEL[k]}</label>)}
-            </fieldset>
+            <Group title="Focus on">
+              <Finder label="Company, person, plant" items={names} value={at ?? ''} onChange={setFocus} onClear={() => set({ focus: '', to: '' })} empty="No match." />
+              {at && <Finder label="Find a route to" items={names} value={to ?? ''} onChange={id => set({ to: id })} onClear={() => set({ to: '' })} empty="No match." />}
+            </Group>
+            <Group title="Slice">
+              <Pick label={scopes[0]?.label ?? 'Everything'} value={f.scope} onChange={scope => set({ scope })} options={[...(theme ? [['@focus', `${theme.name} only`] as [string, string]] : []), ...scopes.slice(1).map(s => [s.id, s.label] as [string, string])]} />
+              <Pick label="Any country" value={f.cc} onChange={cc => set({ cc })} options={byCountry(countries)} />
+              <Pick label="Confirmed and planned links" value={f.sure} onChange={sure => set({ sure })} options={[['fact', 'Confirmed links only'], ['high', 'High-confidence links only']]} />
+            </Group>
+            <Group title="Show">
+              {KINDS.map(k => <Check key={k} on={!off.kinds.has(k)} set={() => flip('kinds', k)}><KindMark kind={k} />{KIND_LABEL[k]}</Check>)}
+            </Group>
           </div>
         )}
         <div className="net-canvas" ref={canvas}>
           {!aspect ? null : g.layout.placed.length
             ? <FlowGraph nodes={g.ns} edges={g.es} layout={g.layout} selected={sel} onSelect={setSel} onOpen={id => router.push(`${base}/entities/${id}`)} labels={!!at && g.es.length <= 16} minimap={full && !at} embedded={!full} />
             : !nodes.some(n => n.type !== 'stage') ? <div className="empty">No companies, people or plants in the data yet.</div>
-            : <div className="empty">Nothing matches these filters. <button className="btn" onClick={reset}>Reset filters</button></div>}
+            : <div className="empty">Nothing matches these filters. <Button onClick={reset}>Reset filters</Button></div>}
         </div>
         {cur && (sel || (at && !to)) && (
           <aside className="net-panel" aria-label={cur.name}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-              <div style={{ flex: 1 }}><h2>{cur.name}</h2><p className="muted">{[KIND_LABEL[cur.kind], cur.cc, cur.op !== 'unknown' && cur.op !== 'not_applicable' ? human(cur.op).toLowerCase() : null].filter(Boolean).join(', ')}{cur.ticker && <span className="tick"> {cur.ticker}</span>}</p></div>
-              <Star id={cur.id} name={cur.name} />
-              {sel && <button className="star" aria-label="Close" onClick={() => setSel(null)}><Icon name="close" /></button>}
-            </div>
-            {cur.desc && <p className="muted">{cur.desc}</p>}
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <Link className="btn primary" href={`${base}/entities/${cur.id}`}>Open profile</Link>
-              {cur.id !== at && <button className="btn" onClick={() => setFocus(cur.id)}>Focus here</button>}
-              {at && cur.id !== at && cur.id !== to && <button className="btn" onClick={() => { set({ to: cur.id }); setSel(null); }}>Route from {all.get(at)!.short}</button>}
-            </div>
-            {rings.map(r => (
-              <div className="grp" key={r.id}><h4>{r.title}</h4>
-                {r.links.map(({ e, other }) => { const o = all.get(other)!; return (
-                  <button className="pick" key={e.id} title={e.note ?? undefined} onClick={() => (g.layout.placed.some(p => p.id === other) ? setSel(other) : setFocus(other))}>
-                    <KindMark kind={o.kind} /><span className="nm">{o.short}</span><span className="faint xs">{relHuman(e.type)}{e.fwd ? ', planned' : ''}</span>
-                  </button>); })}
-              </div>
-            ))}
+            <CardView card={cur} onClose={sel ? () => setSel(null) : undefined} onPick={id => (g.layout.placed.some(p => p.id === id) ? setSel(id) : setFocus(id))}>
+              {cur.id !== at && <Button onClick={() => setFocus(cur.id)}>Focus here</Button>}
+              {at && cur.id !== at && cur.id !== to && <Button onClick={() => { set({ to: cur.id }); setSel(null); }}>Route from {all.get(at)!.short}</Button>}
+            </CardView>
           </aside>
         )}
       </div>
       <div className="net-key">
-        {categories.map(c => <button key={c.id} aria-pressed={!off.cats.has(c.id)} onClick={() => flip('cats', c.id)} title={`Show or hide: ${c.label}`}><i style={{ borderColor: `var(${c.color})` }} />{c.label}</button>)}
+        {categories.map(c => <Tip as={Toggle} key={c.id} pressed={!off.cats.has(c.id)} onPressedChange={() => flip('cats', c.id)} text={`Show or hide: ${c.label}`}><i style={{ borderColor: `var(${c.color})` }} />{c.label}</Tip>)}
         <span><b className="sw" />Planned or not yet confirmed</span>
-        {theme && <span><FocusMark />{theme.name} chain</span>}
+        {focus && <span><FocusMark />{focus.name} chain</span>}
       </div>
     </div>
   );

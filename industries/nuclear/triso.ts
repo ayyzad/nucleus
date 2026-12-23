@@ -22,12 +22,14 @@ export const triso: FocusConfig = {
   ],
   pairing: {
     title: 'Who fuels whom',
+    note: 'The reactor developer buys the enriched uranium, then a TRISO maker turns it into fuel.',
     userRoles: ['reactor_developer'],
     makerRoles: ['fuel_fabricator', 'fuel_fabricator_planned'],
     makerTypes: ['SUPPLIES_FUEL', 'FABRICATES_FUEL_FOR'],
     inputTypes: ['SUPPLIES_ENRICHMENT'],
     allocationTypes: ['ALLOCATES_HALEU_TO'],
     buyerTypes: ['SUPPLIES_REACTORS_TO'],
+    otherSegments: ['large_reactor'],
     labels: { user: 'Reactor developer', maker: 'TRISO maker', input: 'Enrichment', allocation: 'DOE HALEU rounds', buyer: 'Buyers and sites' },
   },
 };

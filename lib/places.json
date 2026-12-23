@@ -1,0 +1,667 @@
+{
+ "Abilene|Texas|US": {
+  "name": "Abilene, TX",
+  "x": 222.963,
+  "y": 292.36
+ },
+ "Aix-en-Provence||FR": {
+  "name": "Aix-en-Provence, France",
+  "x": 515.138,
+  "y": 253.175
+ },
+ "Alameda|California|US": {
+  "name": "Alameda, CA",
+  "x": 160.386,
+  "y": 274.275
+ },
+ "Amsterdam||NL": {
+  "name": "Amsterdam, Netherlands",
+  "x": 513.582,
+  "y": 216.361
+ },
+ "Andrews|Texas|US": {
+  "name": "Andrews, TX",
+  "x": 215.151,
+  "y": 292.788
+ },
+ "Anmoore|WV|US": {
+  "name": "Anmoore, WV",
+  "x": 276.972,
+  "y": 268.989
+ },
+ "Atlanta|GA|US": {
+  "name": "Atlanta, GA",
+  "x": 265.589,
+  "y": 288.049
+ },
+ "Atlanta|Georgia|US": {
+  "name": "Atlanta, GA",
+  "x": 265.589,
+  "y": 288.049
+ },
+ "Austin|Texas|US": {
+  "name": "Austin, TX",
+  "x": 228.492,
+  "y": 299.458
+ },
+ "Baotou|Inner Mongolia|CN": {
+  "name": "Baotou, China",
+  "x": 805.602,
+  "y": 264.195
+ },
+ "Beijing||CN": {
+  "name": "Beijing, China",
+  "x": 823.326,
+  "y": 266.655
+ },
+ "Belfort||FR": {
+  "name": "Belfort, France",
+  "x": 519.038,
+  "y": 236.835
+ },
+ "Bellevue|Washington|US": {
+  "name": "Bellevue, WA",
+  "x": 160.554,
+  "y": 236.966
+ },
+ "Bethlehem|PA|US": {
+  "name": "Bethlehem, PA",
+  "x": 290.638,
+  "y": 264.04
+ },
+ "Bontang||ID": {
+  "name": "Bontang, Indonesia",
+  "x": 826.348,
+  "y": 387.373
+ },
+ "Bryan|Texas|US": {
+  "name": "Bryan, TX",
+  "x": 232.306,
+  "y": 298.145
+ },
+ "Burnaby|British Columbia|CA": {
+  "name": "Burnaby, Canada",
+  "x": 158.465,
+  "y": 230.032
+ },
+ "Busan||KR": {
+  "name": "Busan, South Korea",
+  "x": 858.417,
+  "y": 283.493
+ },
+ "Capenhurst|Cheshire, England|GB": {
+  "name": "Capenhurst, United Kingdom",
+  "x": 491.806,
+  "y": 212.289
+ },
+ "Capenhurst||": {
+  "name": "Capenhurst",
+  "x": 491.806,
+  "y": 212.289
+ },
+ "Casper|Wyoming|US": {
+  "name": "Casper, WY",
+  "x": 204.686,
+  "y": 255.696
+ },
+ "Charlotte|North Carolina|US": {
+  "name": "Charlotte, NC",
+  "x": 275.436,
+  "y": 283.067
+ },
+ "Chevy Chase|Maryland|US": {
+  "name": "Chevy Chase, MD",
+  "x": 285.913,
+  "y": 269.91
+ },
+ "Chicago||US": {
+  "name": "Chicago, IL",
+  "x": 256.528,
+  "y": 259.518
+ },
+ "Châtillon||FR": {
+  "name": "Châtillon, France",
+  "x": 506.371,
+  "y": 231.998
+ },
+ "Clarington|Ontario|CA": {
+  "name": "Clarington, Canada",
+  "x": 281.417,
+  "y": 251.592
+ },
+ "Colchester|VT|US": {
+  "name": "Colchester, VT",
+  "x": 296.811,
+  "y": 249.25
+ },
+ "Columbus|Ohio|US": {
+  "name": "Columbus, OH",
+  "x": 269.448,
+  "y": 266.46
+ },
+ "Copenhagen||DK": {
+  "name": "Copenhagen, Denmark",
+  "x": 534.904,
+  "y": 200.737
+ },
+ "Corpus Christi|Texas|US": {
+  "name": "Corpus Christi, TX",
+  "x": 229.454,
+  "y": 307.295
+ },
+ "Corvallis|Oregon|US": {
+  "name": "Corvallis, OR",
+  "x": 157.605,
+  "y": 249.17
+ },
+ "Courbevoie||FR": {
+  "name": "Courbevoie, France",
+  "x": 506.269,
+  "y": 231.6
+ },
+ "Covert|Michigan|US": {
+  "name": "Covert, MI",
+  "x": 260.389,
+  "y": 257.871
+ },
+ "Daejeon||KR": {
+  "name": "Daejeon, South Korea",
+  "x": 853.847,
+  "y": 279.225
+ },
+ "Dallas|Texas|US": {
+  "name": "Dallas, TX",
+  "x": 231.093,
+  "y": 291.258
+ },
+ "Davidson|NC|US": {
+  "name": "Davidson, NC",
+  "x": 275.447,
+  "y": 282.13
+ },
+ "Denver|Colorado|US": {
+  "name": "Denver, CO",
+  "x": 208.376,
+  "y": 267.264
+ },
+ "El Segundo|CA|US": {
+  "name": "El Segundo, CA",
+  "x": 171.065,
+  "y": 287.48
+ },
+ "Erwin|Tennessee|US": {
+  "name": "Erwin, TN",
+  "x": 271.064,
+  "y": 279.928
+ },
+ "Espoo||FI": {
+  "name": "Espoo, Finland",
+  "x": 568.478,
+  "y": 176.997
+ },
+ "Essen||DE": {
+  "name": "Essen, Germany",
+  "x": 519.479,
+  "y": 220.493
+ },
+ "Eurajoki||FI": {
+  "name": "Eurajoki, Finland",
+  "x": 560.37,
+  "y": 171.349
+ },
+ "Ezeiza||AR": {
+  "name": "Ezeiza, Argentina",
+  "x": 337.444,
+  "y": 491.135
+ },
+ "Frankenthal||DE": {
+  "name": "Frankenthal, Germany",
+  "x": 523.204,
+  "y": 228.889
+ },
+ "Gaithersburg|MD|US": {
+  "name": "Gaithersburg, MD",
+  "x": 285.552,
+  "y": 269.407
+ },
+ "Gaithersburg|Maryland|US": {
+  "name": "Gaithersburg, MD",
+  "x": 285.552,
+  "y": 269.407
+ },
+ "Gillette|Wyoming|US": {
+  "name": "Gillette, WY",
+  "x": 206.938,
+  "y": 250.233
+ },
+ "Glasgow||GB": {
+  "name": "Glasgow, United Kingdom",
+  "x": 488.173,
+  "y": 199.803
+ },
+ "Grand Rapids|Michigan|US": {
+  "name": "Grand Rapids, MI",
+  "x": 262.033,
+  "y": 255.329
+ },
+ "Greenwood Village|Colorado|US": {
+  "name": "Greenwood Village, CO",
+  "x": 208.47,
+  "y": 267.704
+ },
+ "Hartlepool|England|GB": {
+  "name": "Hartlepool, United Kingdom",
+  "x": 496.638,
+  "y": 205.555
+ },
+ "Helenwood|Tennessee|US": {
+  "name": "Helenwood, TN",
+  "x": 265.139,
+  "y": 278.946
+ },
+ "Helsinki||FI": {
+  "name": "Helsinki, Finland",
+  "x": 569.265,
+  "y": 177.196
+ },
+ "Houston|Texas|US": {
+  "name": "Houston, TX",
+  "x": 235.102,
+  "y": 301.074
+ },
+ "Huntsville|Alabama|US": {
+  "name": "Huntsville, AL",
+  "x": 259.484,
+  "y": 284.751
+ },
+ "Huzhou|Zhejiang|CN": {
+  "name": "Huzhou, China",
+  "x": 833.592,
+  "y": 297.512
+ },
+ "Hyderabad|Telangana|IN": {
+  "name": "Hyderabad, India",
+  "x": 717.934,
+  "y": 338.693
+ },
+ "Idaho Falls|Idaho|US": {
+  "name": "Idaho Falls, ID",
+  "x": 188.794,
+  "y": 253.411
+ },
+ "Irving|Texas|US": {
+  "name": "Irving, TX",
+  "x": 230.698,
+  "y": 291.156
+ },
+ "Juzbado|Salamanca|ES": {
+  "name": "Juzbado, Spain",
+  "x": 483.722,
+  "y": 262.372
+ },
+ "Jyväskylä||FI": {
+  "name": "Jyväskylä, Finland",
+  "x": 571.447,
+  "y": 165.242
+ },
+ "Kawasaki||JP": {
+  "name": "Kawasaki, Japan",
+  "x": 888.103,
+  "y": 282.068
+ },
+ "Kerava||FI": {
+  "name": "Kerava, Finland",
+  "x": 569.736,
+  "y": 175.885
+ },
+ "Knoxville|Tennessee|US": {
+  "name": "Knoxville, TN",
+  "x": 266.887,
+  "y": 280.561
+ },
+ "Lanzhou|Gansu|CN": {
+  "name": "Lanzhou, China",
+  "x": 788.444,
+  "y": 280.231
+ },
+ "Las Vegas|Nevada|US": {
+  "name": "Las Vegas, NV",
+  "x": 180.174,
+  "y": 279.825
+ },
+ "Lemont|Illinois|US": {
+  "name": "Lemont, IL",
+  "x": 255.551,
+  "y": 260.174
+ },
+ "London|England|GB": {
+  "name": "London, United Kingdom",
+  "x": 499.651,
+  "y": 220.261
+ },
+ "London||GB": {
+  "name": "London, United Kingdom",
+  "x": 499.651,
+  "y": 220.261
+ },
+ "Los Alamos|NM|US": {
+  "name": "Los Alamos, NM",
+  "x": 204.703,
+  "y": 280.81
+ },
+ "Lynchburg|VA|US": {
+  "name": "Lynchburg, VA",
+  "x": 280.16,
+  "y": 275.528
+ },
+ "Maliaño|Cantabria|ES": {
+  "name": "Maliaño, Spain",
+  "x": 489.333,
+  "y": 253.589
+ },
+ "McLean|Virginia|US": {
+  "name": "McLean, VA",
+  "x": 285.618,
+  "y": 270.155
+ },
+ "Menlo Park|California|US": {
+  "name": "Menlo Park, CA",
+  "x": 160.605,
+  "y": 275.387
+ },
+ "Mercury|NV|US": {
+  "name": "Mercury, NV",
+  "x": 177.806,
+  "y": 278.151
+ },
+ "Metropolis|IL|US": {
+  "name": "Metropolis, IL",
+  "x": 253.522,
+  "y": 276.444
+ },
+ "Midland|Michigan|US": {
+  "name": "Midland, MI",
+  "x": 265.98,
+  "y": 252.84
+ },
+ "Mississauga|Ontario|CA": {
+  "name": "Mississauga, Canada",
+  "x": 278.727,
+  "y": 252.981
+ },
+ "Mol||BE": {
+  "name": "Mol, Belgium",
+  "x": 514.213,
+  "y": 221.669
+ },
+ "Montreal|Quebec|CA": {
+  "name": "Montreal, Canada",
+  "x": 295.589,
+  "y": 245.458
+ },
+ "Moscow||RU": {
+  "name": "Moscow, Russia",
+  "x": 604.488,
+  "y": 200.361
+ },
+ "Mountain View|California|US": {
+  "name": "Mountain View, CA",
+  "x": 160.878,
+  "y": 275.625
+ },
+ "Napa|California|US": {
+  "name": "Napa, CA",
+  "x": 160.318,
+  "y": 272.42
+ },
+ "New Castle|PA|US": {
+  "name": "New Castle, PA",
+  "x": 276.814,
+  "y": 262.653
+ },
+ "North Vancouver|British Columbia|CA": {
+  "name": "North Vancouver, Canada",
+  "x": 158.141,
+  "y": 229.819
+ },
+ "Nyköping||SE": {
+  "name": "Nyköping, Sweden",
+  "x": 547.244,
+  "y": 184.941
+ },
+ "Oak Ridge|TN|US": {
+  "name": "Oak Ridge, TN",
+  "x": 265.918,
+  "y": 280.391
+ },
+ "Oak Ridge|Tennessee|US": {
+  "name": "Oak Ridge, TN",
+  "x": 265.918,
+  "y": 280.391
+ },
+ "Omaha|Nebraska|US": {
+  "name": "Omaha, NE",
+  "x": 233.499,
+  "y": 261.722
+ },
+ "Osaka|Osaka|JP": {
+  "name": "Osaka, Japan",
+  "x": 876.395,
+  "y": 284.875
+ },
+ "Paducah|KY|US": {
+  "name": "Paducah, KY",
+  "x": 253.889,
+  "y": 276.68
+ },
+ "Paris||FR": {
+  "name": "Paris, France",
+  "x": 506.524,
+  "y": 231.782
+ },
+ "Peachtree Corners|Georgia|US": {
+  "name": "Peachtree Corners, GA",
+  "x": 266.051,
+  "y": 287.309
+ },
+ "Peine||DE": {
+  "name": "Peine, Germany",
+  "x": 528.431,
+  "y": 216.61
+ },
+ "Pelindaba||ZA": {
+  "name": "Pelindaba, South Africa",
+  "x": 577.583,
+  "y": 461.96
+ },
+ "Perth|Western Australia|AU": {
+  "name": "Perth, Australia",
+  "x": 821.837,
+  "y": 481.491
+ },
+ "Petten||NL": {
+  "name": "Petten, Netherlands",
+  "x": 512.972,
+  "y": 214.551
+ },
+ "Piketon|OH|US": {
+  "name": "Piketon, OH",
+  "x": 269.405,
+  "y": 269.676
+ },
+ "Plano|Texas|US": {
+  "name": "Plano, TX",
+  "x": 231.392,
+  "y": 290.475
+ },
+ "Plzeň||CZ": {
+  "name": "Plzeň, Czechia",
+  "x": 537.167,
+  "y": 227.963
+ },
+ "Pocatello|Idaho|US": {
+  "name": "Pocatello, ID",
+  "x": 187.651,
+  "y": 255.678
+ },
+ "Pretoria||ZA": {
+  "name": "Pretoria, South Africa",
+  "x": 578.3,
+  "y": 461.79
+ },
+ "Redwood City|California|US": {
+  "name": "Redwood City, CA",
+  "x": 160.455,
+  "y": 275.278
+ },
+ "Resende|Rio de Janeiro|BR": {
+  "name": "Resende, Brazil",
+  "x": 376.537,
+  "y": 451.818
+ },
+ "Reston|Virginia|US": {
+  "name": "Reston, VA",
+  "x": 285.164,
+  "y": 270.032
+ },
+ "Richland|WA|US": {
+  "name": "Richland, WA",
+  "x": 168.654,
+  "y": 242.357
+ },
+ "Rokkasho-mura|Aomori Prefecture|JP": {
+  "name": "Rokkasho-mura, Japan",
+  "x": 892.694,
+  "y": 262.777
+ },
+ "Salt Lake City|Utah|US": {
+  "name": "Salt Lake City, UT",
+  "x": 189.192,
+  "y": 263.546
+ },
+ "Sampleton||CA": {
+  "name": "Sampleton, Canada",
+  "x": 220.833,
+  "y": 221.633
+ },
+ "Sampleton||GB": {
+  "name": "Sampleton, United Kingdom",
+  "x": 495.833,
+  "y": 215.33
+ },
+ "Sampleton||JP": {
+  "name": "Sampleton, Japan",
+  "x": 883.889,
+  "y": 279.739
+ },
+ "Sampleton||US": {
+  "name": "Sampleton, United States",
+  "x": 226.111,
+  "y": 267.044
+ },
+ "San Diego||US": {
+  "name": "San Diego, CA",
+  "x": 174.542,
+  "y": 291.48
+ },
+ "Santa Barbara|California|US": {
+  "name": "Santa Barbara, CA",
+  "x": 167.505,
+  "y": 285.796
+ },
+ "Santa Clara|California|US": {
+  "name": "Santa Clara, CA",
+  "x": 161.235,
+  "y": 275.736
+ },
+ "Saskatoon|Saskatchewan|CA": {
+  "name": "Saskatoon, Canada",
+  "x": 203.697,
+  "y": 217.458
+ },
+ "Seattle|Washington|US": {
+  "name": "Seattle, WA",
+  "x": 160.189,
+  "y": 236.984
+ },
+ "Seoul||KR": {
+  "name": "Seoul, South Korea",
+  "x": 852.718,
+  "y": 274.995
+ },
+ "Shanghai||CN": {
+  "name": "Shanghai, China",
+  "x": 837.383,
+  "y": 296.371
+ },
+ "Sheffield||GB": {
+  "name": "Sheffield, United Kingdom",
+  "x": 495.928,
+  "y": 211.717
+ },
+ "Shidao Bay (Shidaowan)|Shandong|CN": {
+  "name": "Shidao Bay (Shidaowan), China",
+  "x": 840.361,
+  "y": 277.075
+ },
+ "Shippingport|PA|US": {
+  "name": "Shippingport, PA",
+  "x": 276.611,
+  "y": 264.025
+ },
+ "Stockholm||SE": {
+  "name": "Stockholm, Sweden",
+  "x": 550.191,
+  "y": 181.829
+ },
+ "Subiaco|Western Australia|AU": {
+  "name": "Subiaco, Australia",
+  "x": 821.741,
+  "y": 481.479
+ },
+ "Summit|New Jersey|US": {
+  "name": "Summit, NJ",
+  "x": 293.431,
+  "y": 263.711
+ },
+ "Tokyo||JP": {
+  "name": "Tokyo, Japan",
+  "x": 888.033,
+  "y": 281.49
+ },
+ "Toronto|Ontario|CA": {
+  "name": "Toronto, Canada",
+  "x": 279.399,
+  "y": 252.515
+ },
+ "Torrance|California|US": {
+  "name": "Torrance, CA",
+  "x": 171.276,
+  "y": 287.759
+ },
+ "Vancouver|British Columbia|CA": {
+  "name": "Vancouver, Canada",
+  "x": 158.002,
+  "y": 230.103
+ },
+ "West Valley City|Utah|US": {
+  "name": "West Valley City, UT",
+  "x": 188.886,
+  "y": 263.799
+ },
+ "Wettingen||CH": {
+  "name": "Wettingen, Switzerland",
+  "x": 523.101,
+  "y": 237.542
+ },
+ "Wiesbaden||DE": {
+  "name": "Wiesbaden, Germany",
+  "x": 522.915,
+  "y": 226.528
+ },
+ "Wilmington|North Carolina|US": {
+  "name": "Wilmington, NC",
+  "x": 283.487,
+  "y": 286.452
+ }
+}

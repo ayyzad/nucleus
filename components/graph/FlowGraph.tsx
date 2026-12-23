@@ -1,12 +1,16 @@
 'use client';
 import '@xyflow/react/style.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, useViewportStore } from '@xyflow/react';
+import { createPortal } from 'react-dom';
+import { Toolbar } from '@base-ui/react/toolbar';
+import { Background, BackgroundVariant, MiniMap, Panel, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, useViewportStore, ViewportPortal } from '@xyflow/react';
 import { fmtDate, human, relHuman } from '@/lib/format';
 import type { GEdge, GNode } from '@/lib/types';
 import { useInd } from '../ctx';
+import { Icon } from '../ui';
 import { edgeTypes, nodeTypes, type FlowEdge, type FlowNode } from './nodes';
-import { bounds, type Layout } from './layout';
+import { fitLabels, labelScale, SIDES, type Side } from './labels';
+import { along, around, bounds, type Layout } from './layout';
 
 export interface FlowProps {
   nodes: GNode[];
@@ -19,6 +23,10 @@ export interface FlowProps {
   lit?: Set<string> | null;
   /** Write the link type on every line, or only on the lines named here. */
   labels?: boolean | Set<string>;
+  /** Write the link type on the lines that light up, while there is room. */
+  litLabels?: boolean;
+  /** Known routes through the graph; hovering lights every route through a name from end to end. */
+  trails?: string[][];
   minimap?: boolean;
   /** Let the page scroll when the pointer is over a graph embedded in it. */
   embedded?: boolean;
@@ -36,39 +44,24 @@ function Zoom({ report }: { report: (z: number) => void }) {
 
 // room for the zoom buttons on the right and, around dots, for labels that stick out
 const fit = (shape: Layout['shape']) => ({ padding: { top: '20px', bottom: shape === 'dot' ? '34px' : '20px', left: shape === 'dot' ? '84px' : '22px', right: shape === 'dot' ? '84px' : '64px' }, maxZoom: 1.15 }) as const;
-const labelScale = (zoom: number) => Math.min(5, Math.max(.7, 1 / Math.max(zoom, .1)));
 
-type Side = 'b' | 't' | 'r' | 'l';
 /**
- * Where each dot's name fits at this zoom, most connected first: below, above, right or left of the dot.
- * Names never cover each other; the biggest may cover a dot if there is no free side.
+ * To pick something out, one veil fades everything and what is lit is lifted above it. Fading each of a thousand names and
+ * lines on its own gives the browser thousands of layers to hold at once, and the page goes black while it catches up.
  */
-function fitLabels(nodes: FlowNode[], zoom: number, first?: string | null): Map<string, Side> {
-  const k = labelScale(zoom), out = new Map<string, Side>();
-  const dots = nodes.filter(n => n.type === 'dot').sort((a, b) => +(b.id === first) - +(a.id === first) || (b.width ?? 0) - (a.width ?? 0));
-  const marks = dots.map(n => [n.position.x, n.position.y, n.position.x + (n.width ?? 0), n.position.y + (n.height ?? 0)]), kept: number[][] = [];
-  const from = Math.min(...marks.map(b => b[0])) - 80 * k, to = Math.max(...marks.map(b => b[2])) + 80 * k; // past this the canvas cuts it off
-  dots.forEach((n, i) => {
-    const g = (n.data as { n: GNode }).n, [x0, y0, x1, y1] = marks[i];
-    const w = ((g.short.length + (g.ticker ? g.ticker.length + 1 : 0)) * 6.6 + 6) * k, h = 17 * k, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const at: Record<Side, number[]> = {
-      b: [cx - w / 2, y1 + 5, cx + w / 2, y1 + 5 + h], t: [cx - w / 2, y0 - 5 - h, cx + w / 2, y0 - 5],
-      r: [x1 + 7, cy - h / 2, x1 + 7 + w, cy + h / 2], l: [x0 - 7 - w, cy - h / 2, x0 - 7, cy + h / 2],
-    };
-    const free = (s: Side, over: number[][]) => at[s][0] >= from && at[s][2] <= to && !over.some(b => b[0] < at[s][2] && b[2] > at[s][0] && b[1] < at[s][3] && b[3] > at[s][1]);
-    const sides: Side[] = ['b', 't', 'r', 'l'];
-    const side = sides.find(s => free(s, kept) && free(s, marks)) ?? (i < 16 ? sides.find(s => free(s, kept)) : undefined);
-    if (side) { kept.push(at[side]); out.set(n.id, side); }
-  });
-  return out;
-}
+const OVER = 5;
 
-function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, labels = false, minimap = false, embedded = false, children }: FlowProps) {
+function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, labels = false, litLabels = false, trails, minimap = false, embedded = false, children }: FlowProps) {
   const { categories, asOf } = useInd();
-  const { fitView, getZoom, setViewport, setCenter } = useReactFlow();
+  const { fitView, getZoom, setViewport, setCenter, zoomIn, zoomOut } = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
   const [home, setHome] = useState(1);
-  const [hover, setHover] = useState<string | null>(null);
+  // what the pointer is on, and the side its name was on when the pointer got there
+  const [over, setOver] = useState<{ id: string; side?: Side } | null>(null), hover = over?.id ?? null;
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** A short wait before lighting up and before letting go, so crossing the picture does not flash it at every dot. */
+  const point = useCallback((to: { id: string; side?: Side } | null, now = false) => { clearTimeout(wait.current); if (now) setOver(to); else wait.current = setTimeout(() => setOver(to), to ? 70 : 140); }, []);
+  useEffect(() => () => clearTimeout(wait.current), []);
   const [overEdge, setOverEdge] = useState<GEdge | null>(null);
   const byId = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
 
@@ -78,7 +71,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
       ...layout.placed.flatMap((p): FlowNode[] => {
         const n = byId.get(p.id);
         if (!n) return [];
-        const common = { id: p.id, position: { x: p.x, y: p.y }, width: p.w, height: p.h, ariaLabel: `${n.name}, ${n.deg} links` };
+        const common = { id: p.id, position: { x: p.x, y: p.y }, width: p.w, height: p.h, ariaLabel: n.type === 'stage' ? n.name : `${n.name}, ${n.deg} links` };
         return [layout.shape === 'card' ? { ...common, type: 'card', data: { n } } : { ...common, type: 'dot', data: { n } }];
       }),
     ];
@@ -105,20 +98,18 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
   const at = hover ?? selected;
   const near = useMemo(() => {
     if (!at || !byId.has(at)) return null;
-    const s = new Set([at]);
-    edges.forEach(e => { if (e.from === at) s.add(e.to); if (e.to === at) s.add(e.from); });
-    return s;
-  }, [at, edges, byId]);
+    return (trails && along(edges, at, trails)) ?? around(edges, at, id => byId.get(id)?.type === 'financing_round');
+  }, [at, edges, byId, trails]);
 
-  // while something is picked out, only it and its neighbours are named, so their names get the space
-  const named = useMemo(() => (layout.shape === 'dot' ? fitLabels(near ? flow.filter(n => near.has(n.id)) : flow, zoom, at) : null), [flow, zoom, layout.shape, near, at]);
+  const rest = useMemo(() => (layout.shape === 'dot' ? fitLabels(flow, zoom) : null), [flow, zoom, layout.shape]);
+  const named = useMemo(() => (rest && near && at ? fitLabels(flow, zoom, { at, side: over?.side, near: near.ids, rest }) : rest), [flow, zoom, near, at, over, rest]);
 
   const shown = useMemo(() => flow.map(n => {
-    if (n.type === 'frame') return n;
-    const on = near ? near.has(n.id) : lit ? lit.has(n.id) : null;
-    const className = [on === null ? '' : on ? 'is-hl' : 'is-dim', n.id === selected ? 'is-sel' : '', named?.has(n.id) ? `lb-on lb-${named.get(n.id)}` : ''].filter(Boolean).join(' ');
-    return n.className === className ? n : { ...n, className };
-  }), [flow, near, lit, selected, named]);
+    if (n.type === 'frame') return near || lit ? { ...n, zIndex: OVER, className: 'is-over' } : n;
+    const on = near ? near.ids.has(n.id) : !!lit?.has(n.id);
+    const className = [on ? 'is-hl' : '', n.id === selected ? 'is-sel' : '', n.id === hover ? 'is-at' : '', named?.has(n.id) ? `lb-on lb-${named.get(n.id)}` : ''].filter(Boolean).join(' ');
+    return (n.className ?? '') === className ? n : { ...n, className, ...(on ? { zIndex: OVER + (n.id === hover ? 3 : 2) } : {}) };
+  }), [flow, near, lit, selected, hover, named]);
 
   const links = useMemo((): FlowEdge[] => {
     const have = new Set(layout.placed.map(p => p.id));
@@ -130,15 +121,19 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
     });
   }, [edges, layout, labels]);
   const shownLinks = useMemo(() => links.map(l => {
-    const on = near ? l.source === at || l.target === at : lit ? lit.has(l.source) && lit.has(l.target) : null;
-    return on === null ? l : { ...l, className: on ? 'is-hl' : 'is-dim', zIndex: on ? 5 : 0 };
-  }), [links, near, lit, at]);
+    const on = near ? near.links.has(l.id) : lit ? lit.has(l.source) && lit.has(l.target) : false;
+    return !on ? l : { ...l, className: 'is-hl', zIndex: OVER + 1, ...(litLabels && near && near.links.size <= 8 ? { data: { ...l.data!, label: true } } : {}) };
+  }), [links, near, lit, litLabels]);
+
+  const all = useMemo(() => bounds(layout), [layout]);
 
   const pick = useCallback((id: string) => onSelect?.(id === selected ? null : id), [onSelect, selected]);
   const h = hover ? byId.get(hover) : null;
+  // what is under the pointer is described where the key sits, below the picture, so it never covers a name
+  const under = h || overEdge ? box.current?.closest('.net') : null;
 
   return (
-    <div ref={box} className={`flow${links.length < 70 ? ' sparse' : ''}`} data-shape={layout.shape} data-lod={zoom < .5 ? 'low' : 'mid'} style={{ ['--inv' as string]: labelScale(zoom) }}>
+    <div ref={box} className={`flow${links.length < 70 ? ' sparse' : ''}${hover ? ' over' : ''}`} data-shape={layout.shape} data-lod={zoom < .5 ? 'low' : 'mid'} style={{ ['--inv' as string]: labelScale(zoom) }}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
         {categories.map(c => <marker key={c.id} id={`ar-${c.id}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 .8 7 4 0 7.2z" style={{ fill: `var(${c.color})` }} /></marker>)}
       </defs></svg>
@@ -148,20 +143,20 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
         nodesConnectable={false} edgesFocusable={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
         zoomOnScroll={!embedded} preventScrolling={!embedded} zoomOnDoubleClick={false} nodeDragThreshold={4}
         onNodeClick={(_, n) => { if (n.type !== 'frame') pick(n.id); }} onNodeDoubleClick={(_, n) => { if (n.type !== 'frame') onOpen?.(n.id); }}
-        onNodeMouseEnter={(_, n) => { if (n.type !== 'frame') setHover(n.id); }} onNodeMouseLeave={() => setHover(null)}
+        onNodeMouseEnter={(_, n) => { if (n.type !== 'frame') point({ id: n.id, side: SIDES.find(s => n.className?.includes(`lb-${s}`)) }, !!hover); }} onNodeMouseLeave={() => point(null)}
         onEdgeMouseEnter={(_, l) => setOverEdge(l.data?.e ?? null)} onEdgeMouseLeave={() => setOverEdge(null)} onPaneClick={() => onSelect?.(null)}
       >
         <Zoom report={setZoom} />
+        <ViewportPortal><div className={`veil${near || lit ? ' on' : ''}`} style={{ left: all.x - 2000, top: all.y - 2000, width: all.w + 4000, height: all.h + 4000 }} /></ViewportPortal>
         <Background variant={BackgroundVariant.Dots} gap={28} size={1} color="var(--line)" />
-        <Controls showInteractive={false} position="bottom-right" />
+        <Panel position="bottom-right"><Toolbar.Root className="zoom" orientation="vertical" aria-label="Zoom">{([['Zoom in', 'plus', () => zoomIn()], ['Zoom out', 'minus', () => zoomOut()], ['Fit the whole graph', 'expand', () => fitView(fit(layout.shape))]] as const).map(([l, icon, go]) => <Toolbar.Button key={l} aria-label={l} onClick={() => void go()}><Icon name={icon} /></Toolbar.Button>)}</Toolbar.Root></Panel>
         {minimap && zoom > home * 1.25 && <MiniMap position="top-right" pannable zoomable nodeColor={n => (n.type === 'frame' ? 'var(--surface-3)' : `var(${MARK[(n.data as { n: GNode }).n.kind] ?? '--muted'})`)} maskColor="color-mix(in srgb, var(--bg) 62%, transparent)" style={{ width: 168, height: 104 }} />}
       </ReactFlow>
-      {(h || overEdge) && (
+      {under && createPortal(
         <div className="flow-read" role="status">
-          {h ? <><b>{h.name}</b>{h.ticker && <span className="tick"> {h.ticker}</span>} <span className="muted">{human(h.type)}, {h.deg} links{h.desc ? `. ${h.desc.length > 150 ? `${h.desc.slice(0, 150)}…` : h.desc}` : ''}</span></>
-            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b> <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span></>}
-        </div>
-      )}
+          {h ? <><b>{h.name}</b>{h.ticker && <span className="tick"> {h.ticker}</span>} {h.type !== 'stage' && <span className="muted">{human(h.type)}, {h.deg} {h.deg === 1 ? 'link' : 'links'}{h.desc ? `. ${h.desc.length > 150 ? `${h.desc.slice(0, 150)}…` : h.desc}` : ''}</span>}</>
+            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {overEdge.say ? 'to' : relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b>{overEdge.say && ` ${overEdge.say}`} <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span></>}
+        </div>, under)}
       {children}
       <span className="sr">Data as of {fmtDate(asOf)}</span>
     </div>

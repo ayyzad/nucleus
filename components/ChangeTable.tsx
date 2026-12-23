@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { fmtDate, human, money, relHuman } from '@/lib/format';
 import type { Changeset, QuoteCheck } from '@/lib/updates/types';
+import { HeadRow, Row, Table } from './Table';
 
 const CHECK: Record<QuoteCheck, [string, string]> = { found: ['b-pos', 'Quote is on the page'], unread: ['b-warn', 'Page blocks programs, open it to check'], missing: ['b-neg', 'Quote is not on the page'] };
 const val = (v: unknown) => (v === null || v === undefined || v === '' ? 'nothing' : typeof v === 'number' && Math.abs(v) >= 10_000 ? money(v) : /^[a-z0-9_]+$/.test(String(v)) ? human(String(v)) : String(v));
@@ -21,9 +22,9 @@ export function ChangeTable({ change, checks, name }: { change: Changeset; check
     ...change.answered.map(id => ({ what: 'Question answered', text: name(id), sources: [] })),
   ];
   return (
-    <div className="tw"><table><thead><tr><th>Change</th><th>Detail</th><th>Confidence</th><th>Source and its words</th></tr></thead><tbody>
-      {rows.map((r, i) => <tr key={i}><td className="nowrap">{r.what}</td><td className="wide">{r.text}</td><td className="nowrap">{r.conf ? human(r.conf) : <span className="none">–</span>}</td>
-        <td className="wide quotes">{r.sources.map(id => { const s = src.get(id), c = s && checks[id]; return s ? <div key={id}><a className="link" href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.publisher ?? s.title}</a>{s.published_date && <span className="muted"> {fmtDate(s.published_date)}</span>}<blockquote>{s.quote}</blockquote>{c && <span className={`badge ${CHECK[c][0]}`}>{CHECK[c][1]}</span>}</div> : <div key={id} className="muted">Already on file as {id.replace('web:', '#')}</div>; })}</td></tr>)}
-    </tbody></table></div>
+    <Table><thead><HeadRow><th>Change</th><th>Detail</th><th>Confidence</th><th>Source and its words</th></HeadRow></thead><tbody>
+      {rows.map((r, i) => <Row key={i}><td className="nowrap">{r.what}</td><td className="wide">{r.text}</td><td className="nowrap">{r.conf ? human(r.conf) : <span className="none">–</span>}</td>
+        <td className="wide quotes">{r.sources.map(id => { const s = src.get(id), c = s && checks[id]; return s ? <div key={id}><a className="link" href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.publisher ?? s.title}</a>{s.published_date && <span className="muted"> {fmtDate(s.published_date)}</span>}<blockquote>{s.quote}</blockquote>{c && <span className={`badge ${CHECK[c][0]}`}>{CHECK[c][1]}</span>}</div> : <div key={id} className="muted">Already on file as {id.replace('web:', '#')}</div>; })}</td></Row>)}
+    </tbody></Table>
   );
 }

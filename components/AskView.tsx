@@ -3,9 +3,11 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AskState, Turn } from '@/lib/updates/ask';
 import { ChangeTable } from './ChangeTable';
+import { Area, Button, Form, Press, Reveal } from './controls';
 import { useInd } from './ctx';
 import { call, Gate, useSetup } from './Gate';
 import { Markdown } from './Markdown';
+import { Bar, Cell, Grid, Stack } from './layout';
 
 type State = AskState & { saved: { turn: number; change: string | null }[] };
 const VERB = { search: 'Searched', open: 'Opened', read: 'Looked in the data for', note: '', propose: '' };
@@ -50,27 +52,25 @@ export function AskView({ names, examples }: { names: Record<string, string>; ex
   const working = !!id && (!s || s.status === 'working') && !error, over = s && ['budget', 'failed'].includes(s.status);
   return (
     <Gate state={gate} what="Ask" only={['A password', 'A place to save', 'A Claude API key', 'The analyst']}>
-      <div className="ask">
+      <Stack>
         {s?.turns.map((t, i) => <TurnView key={i} t={t} i={i} s={s} names={names} live={working && i === s.turns.length - 1} onSaved={() => poke(n => n + 1)} />)}
-        {id && !s && !error && <div className="cells"><div className="cell muted small" aria-live="polite">Starting…</div></div>}
-        {s?.asks.map(a => <div className="cells" key={a.id}><div className="cell"><p className="small">It wants to {a.what}</p><div className="filters" style={{ marginTop: 10 }}><button className="btn" disabled={busy} onClick={() => allow(a.id, true)}>Allow</button><button className="btn ghost" disabled={busy} onClick={() => allow(a.id, false)}>Do not allow</button></div></div></div>)}
+        {id && !s && !error && <Grid><Cell className="muted small" aria-live="polite">Starting…</Cell></Grid>}
+        {s?.asks.map(a => <Grid key={a.id}><Cell><p className="small">It wants to {a.what}</p><Bar><Button disabled={busy} onClick={() => allow(a.id, true)}>Allow</Button><Button kind="ghost" disabled={busy} onClick={() => allow(a.id, false)}>Do not allow</Button></Bar></Cell></Grid>)}
         {s?.message && <p className="notice" role="status">{s.message}</p>}
         {error && <p className="notice err" role="alert">{error}</p>}
         {!working && !over && (
-          <form className="cells" onSubmit={e => { e.preventDefault(); if (q.trim().length > 1) (id ? more : ask)(); }}>
-            <div className="cell">
-              <label className="sr" htmlFor="q">{id ? 'Follow-up question' : 'Your question'}</label>
-              <textarea id="q" ref={box} className="note-box" rows={id ? 2 : 4} maxLength={4000} value={q} onChange={e => setQ(e.target.value)} placeholder={id ? 'Ask a follow-up' : 'Ask about a company, a deal, a person, a step in the chain or how they connect'}
-                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) e.currentTarget.form!.requestSubmit(); }} />
-              <div className="filters" style={{ marginTop: 10 }}><button className="btn primary" disabled={busy || q.trim().length < (id ? 2 : 5)}>{id ? 'Ask follow-up' : 'Ask'}</button>{id && <button type="button" className="btn" onClick={() => { go(null); setQ(''); }}>New question</button>}
+          <Form className="cells" onSubmit={e => { e.preventDefault(); if (q.trim().length > 1) (id ? more : ask)(); }}>
+            <Cell>
+              <Area label={id ? 'Follow-up question' : 'Your question'} box={box} rows={id ? 2 : 4} maxLength={4000} value={q} set={setQ} placeholder={id ? 'Ask a follow-up' : 'Ask about a company, a deal, a person, a step in the chain or how they connect'} />
+              <Bar><Button type="submit" kind="primary" disabled={busy || q.trim().length < (id ? 2 : 5)}>{id ? 'Ask follow-up' : 'Ask'}</Button>{id && <Button onClick={() => { go(null); setQ(''); }}>New question</Button>}
                 {!id && <span className="muted small">It reads the data here, searches the web and answers with sources. Nothing is saved until you say so.</span>}
-                {s?.costUsd != null && <span className="count">This conversation has cost ${s.costUsd.toFixed(2)}</span>}</div>
-            </div>
-          </form>
+                {s?.costUsd != null && <span className="count">This conversation has cost ${s.costUsd.toFixed(2)}</span>}</Bar>
+            </Cell>
+          </Form>
         )}
-        {over && <div className="filters"><button className="btn" onClick={() => go(null)}>New question</button>{s.costUsd != null && <span className="muted small">This conversation cost ${s.costUsd.toFixed(2)}</span>}</div>}
-        {!id && <div className="cells"><div className="cell flush"><div className="cell-h"><h2>Try one of these</h2></div><ul className="rows">{examples.map(x => <li key={x}><button className="linkish" onClick={() => { setQ(x); box.current?.focus(); }}>{x}</button></li>)}</ul></div></div>}
-      </div>
+        {over && <Bar><Button onClick={() => go(null)}>New question</Button>{s.costUsd != null && <span className="muted small">This conversation cost ${s.costUsd.toFixed(2)}</span>}</Bar>}
+        {!id && <Grid><Cell flush title="Try one of these"><ul className="rows">{examples.map(x => <li key={x}><Press className="linkish" onClick={() => { setQ(x); box.current?.focus(); }}>{x}</Press></li>)}</ul></Cell></Grid>}
+      </Stack>
     </Gate>
   );
 }
@@ -89,17 +89,17 @@ function TurnView({ t, i, s, names, live, onSaved }: { t: Turn; i: number; s: St
     setBusy(false);
   };
   return (
-    <article className="cells turn">
-      <div className="cell"><h2>{t.question}</h2></div>
-      {(live || t.steps.length > 0) && <div className="cell"><details open={live}><summary className="small muted" aria-live="polite">{live ? 'Working on it. This usually takes a few minutes, and you can leave and come back to this address.' : `How it got there (${t.steps.length} steps)`}</summary>
-        <ol className="steps">{t.steps.map(x => <li key={x.id} className={x.kind}>{VERB[x.kind] && <span className="muted">{VERB[x.kind]} </span>}{x.url ? <a className="link" href={x.url} target="_blank" rel="noopener noreferrer nofollow">{x.text}</a> : x.kind === 'note' ? <Markdown text={x.text} /> : x.text}</li>)}</ol></details></div>}
-      {t.answer && <div className="cell"><Markdown text={t.answer} /></div>}
-      {!live && p && <div className="cell flush"><div className="cell-h"><h2>Proposed changes to the data</h2></div><p className="muted small" style={{ padding: '0 20px 12px' }}>{p.change.note}{unread > 0 && ` ${unread} ${unread === 1 ? 'page' : 'pages'} could not be read by a program, so check ${unread === 1 ? 'that quote' : 'those quotes'} yourself.`}</p><ChangeTable change={p.change} checks={p.checks} name={name} /></div>}
-      {!live && (t.answer || p) && s.status !== 'refused' && <div className="cell">
-        {saved && !msg ? <p className="small">{saved.change ? 'This answer and its changes are saved in the data.' : 'This answer is saved.'}</p> : msg?.ok ? null : <div className="filters">
-          {p && <button className="btn primary" disabled={busy} onClick={() => store(true)}>Save the changes and this answer</button>}
-          {t.answer && <button className="btn" disabled={busy} onClick={() => store(false)}>{p ? 'Save only the answer' : 'Save this answer'}</button>}</div>}
-        {msg && <p className={`small${msg.ok ? '' : ' err'}`} role="status" style={{ whiteSpace: 'pre-line', marginTop: msg.ok ? 0 : 10 }}>{msg.text}</p>}</div>}
-    </article>
+    <Grid as="article" className="turn">
+      <Cell><h2>{t.question}</h2></Cell>
+      {(live || t.steps.length > 0) && <Cell><Reveal key={String(live)} open={live} head={<span className="small muted" aria-live="polite">{live ? 'Working on it. This usually takes a few minutes, and you can leave and come back to this address.' : `How it got there (${t.steps.length} steps)`}</span>}>
+        <ol className="steps">{t.steps.map(x => <li key={x.id} className={x.kind}>{VERB[x.kind] && <span className="muted">{VERB[x.kind]} </span>}{x.url ? <a className="link" href={x.url} target="_blank" rel="noopener noreferrer nofollow">{x.text}</a> : x.kind === 'note' ? <Markdown text={x.text} /> : x.text}</li>)}</ol></Reveal></Cell>}
+      {t.answer && <Cell><Markdown text={t.answer} /></Cell>}
+      {!live && p && <Cell flush title="Proposed changes to the data"><p className="muted small">{p.change.note}{unread > 0 && ` ${unread} ${unread === 1 ? 'page' : 'pages'} could not be read by a program, so check ${unread === 1 ? 'that quote' : 'those quotes'} yourself.`}</p><ChangeTable change={p.change} checks={p.checks} name={name} /></Cell>}
+      {!live && (t.answer || p) && s.status !== 'refused' && <Cell>
+        {saved && !msg ? <p className="small">{saved.change ? 'This answer and its changes are saved in the data.' : 'This answer is saved.'}</p> : msg?.ok ? null : <Bar>
+          {p && <Button kind="primary" disabled={busy} onClick={() => store(true)}>Save the changes and this answer</Button>}
+          {t.answer && <Button disabled={busy} onClick={() => store(false)}>{p ? 'Save only the answer' : 'Save this answer'}</Button>}</Bar>}
+        {msg && <p className={`small${msg.ok ? '' : ' err'}`} role="status" style={{ whiteSpace: 'pre-line' }}>{msg.text}</p>}</Cell>}
+    </Grid>
   );
 }

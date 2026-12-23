@@ -1,0 +1,45 @@
+/* Constants: fonts, text sizes, distances, and the colours of each theme. */
+/* Sharp ruled grid, carried over from the original dashboard: no rounded corners, no floating cards. */
+:root {
+  --font-body: 'Switzer', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  /* The only text sizes, one per job. tests/controls.test.ts fails on any other. Names inside a graph are apart: they scale with the zoom.
+     One thing stands out in a row, its subject. Neighbouring levels differ in two ways, not size alone. Blue text means "click this". */
+  --t-title: clamp(28px, 3.2vw, 40px); --t-key: 28px; --t-section: 22px; --t-card: 16px; --t-row: 15px; --t-body: 14px; --t-detail: 12px;
+  --rail: 216px;
+  /* The only distances between things. tests/spacing.test.ts fails on any other. 1px and 2px stay for rules and hairline gaps. */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  /* What covers what, for things that float over the page. Inside one picture, small numbers do. */
+  --z-top: 40; --z-list: 50; --z-scrim: 55; --z-menu: 60; --z-search: 100; --z-tip: 110;
+  --scrim: rgba(0, 0, 0, .55);
+  /* CSS cannot use a constant for a screen width. The steps are 1180 (columns stack), 820 (the menu folds away) and 760 (phone). */
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0d0f; --surface: #0f1417; --surface-2: #151b1f; --surface-3: #1d252a;
+  --line: #263037; --line-strong: #3a4750;
+  --text: #e6ebee; --muted: #9aa7af; --faint: #74828b;
+  --accent: #4cc3ff; --accent-soft: rgba(76, 195, 255, .13); --on-accent: #04131c;
+  --pos: #5fcf86; --warn: #e9b14c; --neg: #f07a6a;
+  --c-supply: #3b72ff; --c-demand: #cc3616; --c-ownership: #14a39b; --c-funding: #ca8f1b; --c-regulatory: #a545b8; --c-other: #7b8992;
+  --c-person: #b9c4ca;
+  /* the supply chain, two steps to a colour */
+  --f-1: #c98500; --f-2: #3987e5; --f-3: #199e70; --f-4: #9085e9;
+  --l-supply: #3987e5; --l-funds: #c98500; --l-rules: #b05cc4; --l-ties: #199e70; --l-rivals: #e66767;
+  --r-1: #3987e5; --r-2: #e66767; --r-3: #9085e9;
+  --s-1: #2f8fd6; --s-2: #199e70; --s-3: #c98500; --s-4: #7b8992;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f1f3f4; --surface: #ffffff; --surface-2: #f6f8f8; --surface-3: #e9edef;
+  --line: #d5dbdf; --line-strong: #aeb9c0;
+  --text: #172026; --muted: #51606a; --faint: #6b7982;
+  --accent: #0a6fa8; --accent-soft: rgba(10, 111, 168, .1); --on-accent: #ffffff;
+  --pos: #23793f; --warn: #8f5800; --neg: #b3382a;
+  --c-supply: #2450e0; --c-demand: #a8260f; --c-ownership: #0b8f80; --c-funding: #e39a0c; --c-regulatory: #c566d8; --c-other: #7f8c94;
+  --c-person: #51606a;
+  --f-1: #b87900; --f-2: #2a78d6; --f-3: #12875c; --f-4: #7a5fd0;
+  --l-supply: #2a78d6; --l-funds: #b87900; --l-rules: #a545b8; --l-ties: #12875c; --l-rivals: #d23c3c;
+  --r-1: #0a6fa8; --r-2: #d23c3c; --r-3: #7a5fd0;
+  --s-1: #2a78d6; --s-2: #12875c; --s-3: #b87900; --s-4: #7f8c94;
+}

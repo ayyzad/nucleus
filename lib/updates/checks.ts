@@ -1,16 +1,19 @@
 /**
- * Scheduled checks. Each one compares the data with an official register using fixed rules: no model, no judgement.
+ * Scheduled checks. Most compare the data with an official register using fixed rules. `steps` and `gaps` ask a model
+ * whether companies sit at the right step and what is missing about them, and like the rest they only report.
  * What they notice goes to the inbox on the Updates page. The one thing they write into the data themselves is the
  * exchange of a ticker already on file, because the SEC publishes that as a plain table.
  */
 import type { Industry } from '@/industries/types';
 import type { Entity, KnowledgeBase } from '@/lib/types';
 import { urlKey } from './apply';
+import { findGaps, resting } from './gaps';
 import { openPublic } from './quotes';
+import { auditSteps, placings, type Judges } from './steps';
 import { emptyChangeset, type Changeset, type CheckRun, type Inbox, type Signal } from './types';
 
 export type Get = (url: string, init?: RequestInit) => Promise<unknown>;
-interface Ctx { ind: Industry; kb: KnowledgeBase; get: Get; /** Date only. */ since: string; today: string; status: (url: string) => Promise<number>; /** Go through everything, however long it takes. */ all: boolean }
+interface Ctx { ind: Industry; kb: KnowledgeBase; get: Get; /** Date only. */ since: string; today: string; status: (url: string) => Promise<number>; /** Go through everything, however long it takes. */ all: boolean; /** Null when there is no key for Claude. */ judges: Judges | null }
 export interface Check {
   id: string;
   name: string;
@@ -21,7 +24,7 @@ export interface Check {
   /** Days between runs. */
   every: number;
   /** `looked`: for a `state` check that covers a part at a time, the ids it can speak for. The rest keep what was said before. */
-  run: (c: Ctx) => Promise<{ signals: Omit<Signal, 'check'>[]; change?: Changeset; looked?: Set<string> }>;
+  run: (c: Ctx) => Promise<{ signals: Omit<Signal, 'check'>[]; change?: Changeset; looked?: Set<string>; note?: string }>;
 }
 
 const SEC_TABLE = 'https://www.sec.gov/files/company_tickers_exchange.json';
@@ -205,7 +208,38 @@ const links: Check = {
   },
 };
 
-export const CHECKS: Check[] = [filings, offerings, notices, awards, listings, dates, links];
+/** Whose turn it is: whoever changed since the last run, and a seventh of the rest. */
+function due(ind: Industry, since: string, today: string, all: boolean) {
+  const turn = Math.floor(Date.parse(today) / 86_400_000) % 7, fresh = new Set(ind.log.changes.filter(c => c.at.slice(0, 10) >= since).flatMap(c => [...c.touched.entities, ...c.touched.links]));
+  ind.kb.relationships.forEach(r => { if (fresh.has(r.id)) { fresh.add(r.from_id); fresh.add(r.to_id); } });
+  return (id: string, key = id) => all || fresh.has(id) || weekday(key) === turn;
+}
+/** What a check cost, given what had been spent before it began: the checks of one pass share a purse. */
+const cost = (j: Judges, before: number) => (j.spend ? ` Cost $${(j.spend.usd - before).toFixed(4)}.` : '');
+
+const steps: Check = {
+  id: 'steps', name: 'Companies at the right step', kind: 'state', every: 1,
+  what: 'A small AI model reads what is on file about each company and says which steps it belongs at. Where that differs from where it is filed, a stronger model decides. New and changed entries are read the next day, the rest once a week.',
+  async run({ ind, today, since, all, judges }) {
+    const before = judges?.spend?.usd ?? 0;
+    const mine = due(ind, since, today, all);
+    const r = await auditSteps(ind, placings(ind).filter(p => mine(p.entity.id, p.key)), today, judges);
+    return { signals: r.signals, looked: r.looked, note: `Read ${r.looked.size}, doubted ${r.doubted.length}, reported ${r.signals.length}.${judges ? cost(judges, before) : ' No key for Claude, so only the word rule ran.'}` };
+  },
+};
+
+const gaps: Check = {
+  id: 'gaps', name: 'What is still missing', kind: 'state', every: 1,
+  what: 'After the research, a small AI model reads what is on file about each company and names the most important thing that is not. The most important eight are then looked up on the web within minutes, once each. New and changed companies are read the next day, the rest once a week.',
+  async run({ ind, today, since, all, judges }) {
+    if (!judges) return { signals: [], looked: new Set(), note: 'No key for Claude, so it did not run.' };
+    const before = judges.spend?.usd ?? 0;
+    const r = await findGaps(ind, due(ind, since, today, all), today, judges);
+    return { signals: r.signals, looked: r.looked, note: `Read ${r.read} companies, found ${r.signals.length} ${r.signals.length === 1 ? 'gap' : 'gaps'}.${cost(judges, before)}` };
+  },
+};
+
+export const CHECKS: Check[] = [filings, offerings, notices, awards, listings, dates, links, steps, gaps];
 
 const day = (iso: string, shift = 0) => new Date(Date.parse(iso) + shift * 86_400_000).toISOString().slice(0, 10);
 const KEEP_DAYS = 180, FIRST_DAYS = 45, OVERLAP = 3;
@@ -214,7 +248,7 @@ const KEEP_DAYS = 180, FIRST_DAYS = 45, OVERLAP = 3;
 export interface Outcome { kind: Check['kind']; run: CheckRun; signals: Signal[]; looked?: Set<string>; change?: Changeset }
 
 /** Runs what is due, or what is named. One failing register never stops the others. Writes nothing. */
-export async function runChecks(ind: Industry, o: { now: string; only?: string[]; force?: boolean; all?: boolean; get?: Get; status?: (url: string) => Promise<number> }): Promise<Outcome[]> {
+export async function runChecks(ind: Industry, o: { now: string; only?: string[]; force?: boolean; all?: boolean; get?: Get; status?: (url: string) => Promise<number>; judges?: Judges | null }): Promise<Outcome[]> {
   const { kb, inbox } = ind, get = o.get ?? liveGet(), status = o.status ?? liveStatus, today = o.now.slice(0, 10), out: Outcome[] = [];
   for (const c of CHECKS) {
     if (o.only?.length && !o.only.includes(c.id)) continue;
@@ -223,9 +257,9 @@ export async function runChecks(ind: Industry, o: { now: string; only?: string[]
     // look back a few days past the last good run, because registers post late; ids keep repeats out
     const since = last ? day(last, -OVERLAP) : day(today, -FIRST_DAYS);
     try {
-      const r = await c.run({ ind, kb, get, status, since, today, all: !!o.all }), have = new Set(inbox.signals.map(s => s.id));
+      const r = await c.run({ ind, kb, get, status, since, today, all: !!o.all, judges: o.judges ?? null }), have = new Set(inbox.signals.map(s => s.id));
       const signals = r.signals.map(s => ({ ...s, check: c.id }));
-      out.push({ kind: c.kind, run: { check: c.id, at: o.now, ok: true, found: signals.filter(s => !have.has(s.id)).length, error: null }, signals, looked: r.looked, change: r.change });
+      out.push({ kind: c.kind, run: { check: c.id, at: o.now, ok: true, found: signals.filter(s => !have.has(s.id)).length, error: null, ...(r.note ? { note: r.note } : {}) }, signals, looked: r.looked, change: r.change });
     } catch (e) { out.push({ kind: c.kind, run: { check: c.id, at: o.now, ok: false, found: 0, error: (e as Error).message.slice(0, 300) }, signals: [] }); }
   }
   return out;
@@ -247,10 +281,10 @@ export function fold(inbox: Inbox, kb: KnowledgeBase, outcomes: Outcome[], today
   return tidy({ ...inbox, runs: [...runs.values()], cursors, signals }, kb, today);
 }
 
-/** A notice leaves the inbox once its page is cited in the data, or after six months. A dead page leaves with its source. */
+/** A notice leaves the inbox once its page is cited in the data, or after six months. A dead page leaves with its source, a misplaced company when it is moved, a gap when it was searched for. */
 export function tidy(inbox: Inbox, kb: KnowledgeBase, today: string): Inbox {
-  const cited = new Set(Object.values(kb.sources).filter(s => s.url).map(s => urlKey(s.url!))), feeds = new Set(CHECKS.filter(c => c.kind === 'feed').map(c => c.id));
-  return { ...inbox, signals: inbox.signals.filter(s => (s.check === 'links' ? s.id.slice(6) in kb.sources : !feeds.has(s.check)) || (feeds.has(s.check) && s.date >= day(today, -KEEP_DAYS) && !(s.url && cited.has(urlKey(s.url))))).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)) };
+  const at = new Set(placings({ kb }).map(p => p.key)), cited = new Set(Object.values(kb.sources).filter(s => s.url).map(s => urlKey(s.url!))), feeds = new Set(CHECKS.filter(c => c.kind === 'feed').map(c => c.id));
+  return { ...inbox, signals: inbox.signals.filter(s => (s.check === 'links' ? s.id.slice(6) in kb.sources : s.check === 'steps' ? at.has(s.id) : s.check === 'gaps' ? kb.entities.some(e => e.id === s.entity) && !resting(inbox, s.id, today) : !feeds.has(s.check)) || (feeds.has(s.check) && s.date >= day(today, -KEEP_DAYS) && !(s.url && cited.has(urlKey(s.url))))).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)) };
 }
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));

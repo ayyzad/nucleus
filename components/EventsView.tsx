@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 import { daysBetween, fmtDate, human, toCSV } from '@/lib/format';
 import type { EventRow } from '@/lib/types';
 import { useInd } from './ctx';
-import { Pick } from './DataTable';
+import { Button, Choose, Pick, Search, Tip, Toggle } from './controls';
 import { Star, useFilters } from './store';
 import { Ent, Icon, Srcs } from './ui';
+import { Bar, Cell, Grid } from './layout';
 
 const quarter = (d: string) => `${d.slice(0, 4)} Q${Math.ceil(Number(d.slice(5, 7)) / 3)}`;
 /** When a period starts, as a heading: coarse dates keep their own bucket rather than a false month. */
@@ -45,30 +46,29 @@ export function EventsView({ rows, years }: { rows: EventRow[]; years: [number, 
   const types = [...new Set(rows.map(e => e.type))].sort();
   return (
     <>
-      <div className="filters">
-        <div className="seg" role="group" aria-label="Time">{([['ahead', 'Ahead'], ['past', 'Happened'], ['all', 'Both']] as const).map(([v, l]) => <button key={v} aria-pressed={!f.at && f.phase === v} onClick={() => set({ phase: v, at: '' })}>{l}</button>)}</div>
-        <input type="search" className="inp" aria-label="Search events" placeholder="Company, ticker or event" value={f.q} onChange={e => set({ q: e.target.value })} />
+      <Bar>
+        <Choose label="Time" value={f.at ? null : f.phase} onChange={phase => set({ phase, at: '' })} options={[['ahead', 'Ahead'], ['past', 'Happened'], ['all', 'Both']]} />
+        <Search value={f.q} set={q => set({ q })} hint="Company, ticker or event" />
         <Pick label={scopes[0]?.label ?? 'Everything'} value={f.scope} onChange={scope => set({ scope })} options={[...(focus ? [['@focus', `${focus.name} only`] as [string, string]] : []), ...scopes.slice(1).map(s => [s.id, s.label] as [string, string])]} />
         <Pick label="Any type" value={f.type} onChange={type => set({ type })} options={types.map(t => [t, human(t)])} />
         <Pick label="Any step" value={f.lane} onChange={lane => set({ lane })} options={lanes.map(l => [l.id, l.name])} />
-        {dirty && <button className="btn ghost" onClick={reset}>Clear filters</button>}
-        <button className="btn ghost" onClick={save}><Icon name="down" />CSV ({list.length})</button>
-      </div>
-      <div className="cells"><div className="cell">
-        <div className="cell-h"><h2>Events by quarter</h2><div className="key"><span><i style={{ width: 12, height: 10, background: 'var(--muted)' }} />Happened, or date passed</span><span><i style={{ width: 12, height: 10, background: 'repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 4px)', boxShadow: 'inset 0 0 0 1px var(--accent)' }} />Ahead</span></div></div>
+        {dirty && <Button kind="ghost" onClick={reset}>Clear filters</Button>}
+        <Button kind="ghost" onClick={save}><Icon name="down" />CSV ({list.length})</Button>
+      </Bar>
+      <Grid><Cell title="Events by quarter" action={<div className="key"><span><i style={{ width: 12, height: 10, background: 'var(--muted)' }} />Happened, or date passed</span><span><i style={{ width: 12, height: 10, background: 'repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 4px)', boxShadow: 'inset 0 0 0 1px var(--accent)' }} />Ahead</span></div>}>
         <div className="hist">{bins.map(b => { const n = b.past + b.next; const tip = `${b.id}: ${b.past} happened, ${b.next} ahead`; return (
-          <button key={b.id} title={tip} aria-label={tip} aria-pressed={f.at === b.id} disabled={!n} onClick={() => set({ at: f.at === b.id ? '' : b.id })}>
+          <Tip key={b.id} as={Toggle} text={tip} aria-label={tip} pressed={f.at === b.id} disabled={!n} onPressedChange={(on: boolean) => set({ at: on ? b.id : '' })}>
             {n > 0 && <span className="num xs muted" style={{ lineHeight: 1.1 }}>{n}</span>}{b.next > 0 && <i className="f" style={{ height: `${(b.next / max) * 78}%` }} />}{b.past > 0 && <i className="p" style={{ height: `${(b.past / max) * 78}%` }} />}
-          </button>); })}</div>
+          </Tip>); })}</div>
         <div className="hist-x">{bins.map((b, i) => <span key={b.id}>{i % 4 === 0 ? b.id.slice(0, 4) : ''}</span>)}</div>
-      </div></div>
+      </Cell></Grid>
       {!list.length && <p className="empty">No events match. Clear a filter to see more.</p>}
       <div>{groups.map((g, i) => (
         <section key={`${g.name}${i}`}><h2 className="period">{g.name}</h2>
           {g.rows.map(e => (
             <div className="evt" key={e.id}>
-              <span className="num small" style={{ color: e.phase === 'upcoming' ? 'var(--accent)' : 'var(--muted)' }}>{fmtDate(e.start, e.precision)}{e.phase === 'upcoming' && e.precision === 'day' && <span className="faint xs"> {daysBetween(asOf, e.start)}d</span>}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}><Ent id={e.entity} name={e.entityName} kind={e.kind} ticker={e.ticker} focus={e.focus} /><Star id={e.entity} name={e.entityName} /></span>
+              <span className="num small" style={{ color: e.phase === 'upcoming' ? 'var(--text)' : 'var(--muted)' }}>{fmtDate(e.start, e.precision)}{e.phase === 'upcoming' && e.precision === 'day' && <span className="faint xs"> {daysBetween(asOf, e.start)}d</span>}</span>
+              <span className="line"><Ent id={e.entity} name={e.entityName} kind={e.kind} ticker={e.ticker} focus={e.focus} /><Star id={e.entity} name={e.entityName} /></span>
               <span className="txt">{e.label} <span className="tag">{human(e.type)}</span></span><Srcs items={e.sources} max={2} />
             </div>))}
         </section>))}</div>

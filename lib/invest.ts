@@ -3,7 +3,7 @@ import { roundLabel, stageLabel } from './format';
 import type { Model } from './model';
 import type { Entity, Relationship } from './types';
 
-export interface Holding { id: string; via: string[]; pct: number | null; rel: string; depth: number; fwd: boolean }
+export interface Holding { id: string; via: string[]; pct: number | null; rel: string; depth: number; fwd: boolean; /** The link it was reached by. */ key: string }
 
 const OWN = new Set(['OWNS', 'CONTROLS']);
 const ASSET = new Set(['OPERATES', 'DEVELOPS_REACTOR_MODEL', 'HOLDS_RIGHTS_TO']);
@@ -21,7 +21,7 @@ export function lookThrough(m: Model, id: string, maxDepth = 3): Holding[] {
       const fwd = soon || m.isFwd(r);
       const step = OWN.has(r.type) ? r.properties.ownership_pct : 100;
       const p = pct == null || step == null ? null : (pct * step) / 100;
-      out.push({ id: r.to_id, via, pct: p, rel: r.type, depth, fwd });
+      out.push({ id: r.to_id, via, pct: p, rel: r.type, depth, fwd, key: r.id });
       walk(r.to_id, [...via, r.to_id], p, depth + 1, fwd);
     }
   };
@@ -30,7 +30,7 @@ export function lookThrough(m: Model, id: string, maxDepth = 3): Holding[] {
 }
 
 export type WayKind = 'Owns' | 'Funds' | 'Supplies or buys' | 'Partners';
-export interface Way { id: string; how: WayKind; detail: string; rel: Relationship | null; pct: number | null; direct: boolean }
+export interface Way { id: string; how: WayKind; detail: string; rel: Relationship | null; pct: number | null; direct: boolean; /** The link behind it, when it is a direct one. */ key?: string }
 const WAY_ORDER: WayKind[] = ['Owns', 'Funds', 'Supplies or buys', 'Partners'];
 
 function wayKind(m: Model, type: string): WayKind | null {
@@ -50,7 +50,7 @@ export function listedWaysIn(m: Model, id: string): Way[] {
   };
   for (const l of m.E.filter(e => e.listing?.ticker && e.id !== id)) {
     const h = lookThrough(m, l.id).find(x => x.id === id);
-    if (h) add({ id: l.id, how: 'Owns', pct: h.pct, detail: h.via.length ? `through ${h.via.map(v => m.get(v).name).join(', ')}` : '', rel: null, direct: !h.via.length });
+    if (h) add({ id: l.id, how: 'Owns', pct: h.pct, detail: h.via.length ? `through ${h.via.map(v => m.get(v).name).join(', ')}` : '', rel: null, direct: !h.via.length, key: h.via.length ? undefined : h.key });
   }
   for (const r of m.rels.get(id) ?? []) {
     const other = m.get(r.from_id === id ? r.to_id : r.from_id);
@@ -58,7 +58,7 @@ export function listedWaysIn(m: Model, id: string): Way[] {
     const how = wayKind(m, r.type);
     // a listed company below this one in the ownership chain is not a way in to it
     if (!how || (how === 'Owns' && r.from_id === id)) continue;
-    add({ id: other.id, how, pct: r.properties.ownership_pct, detail: m.edgeNote(r) ?? '', rel: r, direct: true });
+    add({ id: other.id, how, pct: r.properties.ownership_pct, detail: m.edgeNote(r) ?? '', rel: r, direct: true, key: r.id });
   }
   return [...best.values()].sort((a, b) => WAY_ORDER.indexOf(a.how) - WAY_ORDER.indexOf(b.how) || m.deg(b.id) - m.deg(a.id));
 }
@@ -106,7 +106,7 @@ export function seats(m: Model, target: string): Seat[] {
   const by = new Map<string, Seat>();
   const seat = (id: string, r: Relationship, own: boolean): Seat => {
     const s: Seat = by.get(id) ?? { id, lead: false, own, note: null, conf: r.confidence, sources: [], people: [] };
-    s.lead ||= !!r.properties.is_lead; s.note ??= r.properties.scope_note; s.sources = [...new Set([...s.sources, ...r.sources])];
+    s.lead ||= !!r.properties.is_lead; s.note ??= m.scopeNote(r); s.sources = [...new Set([...s.sources, ...r.sources])];
     by.set(id, s);
     return s;
   };
@@ -153,7 +153,16 @@ export function deals(m: Model): Deal[] {
   return list.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 }
 
-export interface Helper { id: string; title: string | null; parts: { round: string | null; text: string }[]; board: string | null }
+/** Money from a government that has to be paid back. The record holds one kind of award, so its note says which it is. */
+export const isLoan = (d: Deal) => !d.entity && /\bloan\b/i.test(d.note ?? '');
+
+/** The years a set of deals spans, what fell in the year before the data's date, and how many have no date. */
+export function period(list: Deal[], asOf: string) {
+  const dated = list.filter(d => d.date).map(d => d.date!.slice(0, 4)).sort(), from = `${+asOf.slice(0, 4) - 1}${asOf.slice(4)}`;
+  return { first: dated[0] ?? null, last: dated.at(-1) ?? null, undated: list.length - dated.length, year: list.filter(d => d.date && d.date > from && d.date <= asOf).reduce((s, d) => s + (d.amount ?? 0), 0) };
+}
+
+export interface Helper { id: string; title: string | null; /** The rounds a source ties them to; empty when they are only known to sit there for the firm. */ rounds: string[]; parts: { round: string | null; text: string }[]; board: string | null }
 export interface Position { company: string; rounds: { id: string; lead: boolean }[]; lead: boolean; type: string; note: string | null; people: Helper[] }
 export interface Backer {
   id: string; group: 'Funds' | 'Lenders' | 'Strategic' | 'Government' | 'Individuals';
@@ -180,7 +189,8 @@ export function backers(m: Model): Backer[] {
     p.type ||= m.rels.get(t)!.find(r => r.from_id === s.id && r.to_id === t && FUND.has(r.type))?.type ?? 'INVESTS_IN';
     for (const a of s.people) {
       let h = p.people.find(x => x.id === a.id);
-      if (!h) p.people.push(h = { id: a.id, title: a.title, parts: [], board: boardSeat(m, a.id, company) });
+      if (!h) p.people.push(h = { id: a.id, title: a.title, rounds: [], parts: [], board: boardSeat(m, a.id, company) });
+      if (round) h.rounds.push(round);
       if (a.part) h.parts.push({ round, text: a.part });
     }
     by.set(s.id, b);
@@ -192,7 +202,7 @@ export function backers(m: Model): Backer[] {
     for (const p of b.positions) {
       p.rounds.sort((x, y) => date(x.id).localeCompare(date(y.id)));
       for (const r of m.rels.get(p.company)!.filter(x => x.type === 'BOARD_MEMBER_OF' && x.to_id === p.company && !p.people.some(h => h.id === x.from_id) && out(m, x.from_id, 'WORKS_AT').some(j => j.to_id === b.id)))
-        p.people.push({ id: r.from_id, title: titleAt(m, r.from_id, b.id), parts: [], board: boardSeat(m, r.from_id, p.company) });
+        p.people.push({ id: r.from_id, title: titleAt(m, r.from_id, b.id), rounds: [], parts: [], board: boardSeat(m, r.from_id, p.company) });
     }
     const cos = new Set(b.positions.map(p => p.company));
     if (b.group !== 'Government') b.coInvestors = all.filter(o => o !== b && o.group !== 'Government' && o.positions.some(p => cos.has(p.company))).map(o => o.id);
@@ -202,6 +212,31 @@ export function backers(m: Model): Backer[] {
   all.sort((a, b) => b.positions.length - a.positions.length || m.get(a.id).name.localeCompare(m.get(b.id).name));
   memo.set(m, all);
   return all;
+}
+
+/** Each way money reached a company: person, firm, round, company, leaving out what is not on file. Nobody is put on a round their firm joined without them. */
+export function trails(m: Model): string[][] {
+  return backers(m).filter(b => b.group !== 'Government').flatMap(b => b.positions.flatMap(p => {
+    if (!p.rounds.length) return p.people.length ? p.people.map(h => [h.id, b.id, p.company]) : [[b.id, p.company]];
+    return p.rounds.flatMap(r => { const who = p.people.filter(h => !h.rounds.length || h.rounds.includes(r.id)); return who.length ? who.map(h => [h.id, b.id, r.id, p.company]) : [[b.id, r.id, p.company]]; });
+  }));
+}
+
+export interface Stake { company: string; rounds: { id: string; lead: boolean }[]; /** The firm a person acted for; null for their own money. */ via: string | null; people: string[] }
+export interface Investor { id: string; group: Backer['group']; stakes: Stake[]; staff: string[]; /** Who else is in the same companies, those met most often first. */ mates: { id: string; n: number }[] }
+/** Everyone who can be looked up: each backer, and each person who put in their own money or did a deal for a firm. */
+export function investors(m: Model): Investor[] {
+  const all = backers(m), people = new Map<string, Stake[]>();
+  const add = (id: string, s: Stake) => people.set(id, [...(people.get(id) ?? []), s]);
+  for (const b of all) for (const p of b.positions) {
+    if (b.group === 'Individuals') add(b.id, { company: p.company, rounds: p.rounds, via: null, people: [] });
+    else if (b.group !== 'Government') p.people.forEach(h => add(h.id, { company: p.company, rounds: p.rounds, via: b.id, people: [] }));
+  }
+  const inIt = (company: string) => all.filter(b => b.group !== 'Government' && b.positions.some(p => p.company === company)).map(b => b.id);
+  const mates = (id: string, stakes: Stake[]) => { const n = new Map<string, number>(), own = new Set([id, ...stakes.map(s => s.via)]); new Set(stakes.map(s => s.company)).forEach(c => inIt(c).filter(x => !own.has(x)).forEach(x => n.set(x, (n.get(x) ?? 0) + 1))); return [...n].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n || m.get(a.id).name.localeCompare(m.get(b.id).name)); };
+  const firms = all.filter(b => b.group !== 'Individuals').map((b): Investor => { const stakes = b.positions.map(p => ({ company: p.company, rounds: p.rounds, via: null, people: p.people.map(h => h.id) })); return { id: b.id, group: b.group, stakes, staff: b.people.filter(p => p.now).map(p => p.id), mates: b.group === 'Government' ? [] : mates(b.id, stakes) }; });
+  const count = (x: Investor) => new Set(x.stakes.map(s => s.company)).size;
+  return [...firms, ...[...people].map(([id, stakes]): Investor => ({ id, group: 'Individuals', stakes, staff: [], mates: mates(id, stakes) }))].sort((a, b) => count(b) - count(a) || m.get(a.id).name.localeCompare(m.get(b.id).name));
 }
 
 function boardSeat(m: Model, person: string, company: string): string | null {
@@ -226,7 +261,7 @@ export function unnamed(m: Model) {
 /* ---------- Supply chain ---------- */
 export type Presence = 'confirmed' | 'planned' | 'role';
 export interface StageRead {
-  id: string; name: string; index: number; kind: 'stage' | 'demand';
+  id: string; name: string; index: number; kind: 'stage' | 'demand' | 'support';
   members: { id: string; presence: Presence }[]; confirmed: number; planned: number; role: number; listed: number;
   countries: string[]; next: string[]; gaps: string[];
 }
@@ -241,7 +276,6 @@ const ORDER: Presence[] = ['confirmed', 'planned', 'role'];
  * role:      tagged with the role, but no sourced link to the stage yet.
  */
 export function chainRead(m: Model): StageRead[] {
-  const support = new Set(m.ind.supportRoles ?? []);
   return m.lanes.map(l => {
     const members = new Map<string, Presence>();
     if (l.kind === 'demand') m.nodes.filter(n => PLAYER.has(n.type) && n.lane === l.id).forEach(n => members.set(n.id, 'confirmed'));
@@ -255,12 +289,12 @@ export function chainRead(m: Model): StageRead[] {
         if (!held && !m.rels.get(n.id)!.some(r => r.type === 'BLOCKED_FROM')) members.set(n.id, presence(n.id));
       });
       m.nodes.filter(n => n.type === 'company' && !n.stages.length && !['defunct', 'blocked'].includes(n.op)
-        && n.roles.some(r => m.ind.roleToLane[r] === l.id && !support.has(r)) && n.lane === l.id).forEach(n => members.set(n.id, 'role'));
+        && n.roles.some(r => m.ind.roleToLane[r] === l.id) && n.lane === l.id).forEach(n => members.set(n.id, 'role'));
     }
     const list = [...members].map(([id, presence]) => ({ id, presence }))
       .sort((a, b) => ORDER.indexOf(a.presence) - ORDER.indexOf(b.presence) || m.deg(b.id) - m.deg(a.id));
     return {
-      id: l.id, name: l.name, index: l.index, kind: l.kind as 'stage' | 'demand', members: list,
+      id: l.id, name: l.name, index: l.index, kind: l.kind as StageRead['kind'], members: list,
       confirmed: list.filter(x => x.presence === 'confirmed').length, planned: list.filter(x => x.presence === 'planned').length, role: list.filter(x => x.presence === 'role').length,
       listed: list.filter(x => m.get(x.id).listing?.ticker).length,
       countries: [...new Set(list.map(x => m.get(x.id).location?.country_code).filter((c): c is string => !!c))].sort(),

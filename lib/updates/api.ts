@@ -14,7 +14,7 @@ export class ApiError extends Error { constructor(public status: number, message
 export const industryOf = (slug: unknown) => { const i = typeof slug === 'string' ? getIndustry(slug) : undefined; if (!i) throw new ApiError(404, 'No such industry.'); return i; };
 /** The store, for a request that is going to save something. */
 export const writable = async () => { const s = getStore(), no = await s.blocked(); if (no) throw new ApiError(503, no); return s; };
-export const theAnalyst = async () => { const a = await analystOf(getStore()); if (!a) throw new ApiError(503, 'The analyst has not been created yet. The set-up page does it.'); return a; };
+export const theAnalyst = async () => { const a = await analystOf(getStore()); if (!a) throw new ApiError(503, 'The analyst has not been created yet. Run npm run agent on your own machine, once.'); return a; };
 export const signedIn = async () => tokenOk((await cookies()).get(COOKIE)?.value);
 /** Pages are kept between visits, so a save has to say that they are out of date. */
 export const refresh = () => revalidatePath('/', 'layout');
@@ -34,7 +34,7 @@ export async function setup() {
   if (pw) missing.push({ what: 'A password', fix: pw });
   if (no) missing.push({ what: 'A place to save', fix: no });
   if (!claudeKey()) missing.push({ what: 'A Claude API key', fix: 'Set ANTHROPIC_API_KEY.' });
-  if (!(await analystOf(store))) missing.push({ what: 'The analyst', fix: 'Create it on the set-up page.' });
+  if (!(await analystOf(store))) missing.push({ what: 'The analyst', fix: 'Run npm run agent on your own machine, once.' });
   const search = researchMissing();
   if (search) missing.push({ what: SEARCH_KEY, fix: search });
   return missing;

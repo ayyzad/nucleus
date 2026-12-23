@@ -8,7 +8,7 @@ Investment research on a graph. Map an industry as companies, investors, people,
 
 Nuclear energy is the example that comes with it, with TRISO fuel as a theme that has a page of its own. The schemas, pages and research work the same for any industry: see [Add another industry](#add-another-industry).
 
-Next.js 16 (App Router), React 19, React Flow 13, Postgres.
+Next.js 16 (App Router), React 19, React Flow 13, Base UI, Postgres.
 
 **This repository holds the code, the schemas and two small data files, not a full dataset.** In the sample, every company, person, number and source is made up, so you can run it and see every page work. The example holds a few real facts from public records. Your own data stays in your own database.
 
@@ -37,30 +37,35 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | `npm test` | Tests what is derived from the data and the whole update path, on the sample. Set `TEST_DATABASE_URL` to test the database code too. |
 | `npm run typecheck` | TypeScript. |
 | `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`. |
-| `npm run check` | Runs the daily checks that are due. `-- --force` runs all, `-- filings dates` runs some. |
+| `npm run check` | Runs the daily checks that are due. Two of them ask Claude: `steps`, whether companies are at the right step, and `gaps`, what is missing about them. Each costs under 10 cents for a full pass. `-- --force` runs all, `-- filings dates` runs some. |
 | `npm run research` | Finds news, takes facts from it, checks them and adds them. `-- --dry` saves nothing, `-- --search` only shows what it finds. |
+| `npm run places` | Looks up where new cities are, for the map, and redraws its outlines. Run it when Map lists someone whose city is on file |
+| `npm run news -- file.json` | Adds headlines to the pages of those they are about. The automatic research adds its own. |
+| `npm run coverage` | How complete the data is and who is missing. `-- file.json` adds outside lists, totals or what was searched for, `-- --todo` lists what is still to look for. |
 | `npm run apply -- change.json` | Checks a change file and saves it. `--dry-run` only checks. |
-| `npm run agent` | Creates or updates the Ask analyst in your Claude account. The set-up page does this too. |
+| `npm run agent` | Creates or updates the Ask analyst in your Claude account. |
 | `npm run new-industry` | Creates another industry. See below. |
 
 ## Pages
 
 | Page | Answers |
 | --- | --- |
-| Overview | Where the chain is thick or thin, what is next, who matters |
+| Overview | Who is at each step and what joins them, one topic at a time; the latest news, each story with a graph of who it reaches; the reactor race; what is built against what is promised; which country leads |
 | A theme of your choice, here TRISO | Who supplies whom, running against announced capacity, money, people, dates |
 | Supply chain | Everyone at each step, confirmed or planned |
+| Map | Who is in which city: offices, plants and projects. Anyone without a city on file is listed beside it |
 | Topics | Themes, each with its own graph, companies, dates and sources |
+| Topic web | Everyone tied to a topic: who supplies, funds, licenses, partners and competes |
 | Network | The full React Flow graph: filter, focus on a name, find the route between two |
-| Ways to invest | Listed companies and what a share also owns; listed routes to companies with no ticker |
-| Investors & deals | Every round and backer, the person who did the deal for each firm, and who invests alongside whom |
+| Ways to invest | What you can buy directly, what you can reach through a listed company, and what has no way in on file |
+| Investors & deals | Look up a company, fund, person or lender and see every company they are in, the rounds, who invests alongside them and the news. Then every round and backer, and who did the deal for each firm |
 | Events | What is due, what happened, what has passed without a recorded outcome |
-| Watchlist | Your stars and notes, saved in your browser only |
+| Watchlist | Your stars, saved in your browser only |
 | Ask | Questions to an analyst that knows this data and searches the web. You approve what it saves |
 | Updates | What the automatic research found and what waits for your decision, what the daily checks noticed, and the log of every change with its sources |
 | All entities, Links, Metrics, Sources | The reference tables, with filters and CSV export |
+| Coverage | What each company should have on file, what was searched for and not found, every supply line followed from the mine to the reactor and why it stops where it does, names on outside lists that are missing, and whether world totals add up |
 | People, Open questions, Data model | Who works where and did which deal, what the sources do not settle, and the schemas |
-| Set-up and backup | What is still missing, loading data, downloading a backup |
 
 `/` or `⌘K` searches everything. Filters live in the URL, so any view can be bookmarked or sent.
 
@@ -96,6 +101,7 @@ industries/nuclear/                          steps, topics, wording, link colour
 lib/                                         everything derived from the data
   updates/                                   checks, the Ask analyst, and the one path that writes data
   research/                                  finding pages, reading them, and the rules for what may be saved
+components/layout.tsx                        Page layout: Head, Section, Grid, Cell, Bar, Split, Stack
 components/graph/                            React Flow layouts, nodes and explorer
 data/                                        your own files, if you keep any. Git ignores this folder
 ```
@@ -122,15 +128,23 @@ They never mix. As soon as you have data of your own, the sample is gone.
    | `ANTHROPIC_API_KEY` | The Ask page and the automatic research. From [platform.claude.com](https://platform.claude.com) |
    | `EXA_API_KEY` | The automatic research. From [dashboard.exa.ai](https://dashboard.exa.ai) |
    | `FIRECRAWL_API_KEY` | The same. From [firecrawl.dev](https://www.firecrawl.dev). One of the two is enough, both is better |
+   | `OPENROUTER_API_KEY` | Optional. Lets Mistral 5 Flash read the pages. Without it a small Claude model does. From [openrouter.ai](https://openrouter.ai/settings/keys) |
 
 4. **Deploy again**, so the settings take effect.
-5. **Open `/setup`** on the site and sign in. Load your data file there, and create the analyst. The page lists anything still missing.
+5. **Load your data and create the analyst** from your own machine, with the same settings in `.env.local`:
+
+   ```bash
+   npm run db -- load data/nuclear.json
+   npm run agent
+   ```
+
+   The Ask and Updates pages list any setting they still need.
 
 **Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. Saving, checks and Ask still ask for the password then.
 
 **Previews.** In the Neon integration, turn on a database branch for each preview deployment. Otherwise a preview reads and writes your live data.
 
-**Backups and undo.** `/setup` downloads everything as one file. Every save can be taken back:
+**Backups and undo.** `npm run db -- export nuclear backup.json` saves everything as one file. Every save can be taken back:
 
 ```bash
 npm run db -- history nuclear
@@ -148,7 +162,7 @@ Any host that runs Next.js and any Postgres will do. Without Vercel, have a sche
 
 Four things can change the data, and all of them go through the same steps in `lib/updates`: build a change, open each cited page and look for the quoted words, test the result against the schemas and references, then save it in one step with a log entry. A change that fails any step is not saved.
 
-**1. Daily checks. No AI.** They compare the data with official registers, using fixed rules.
+**1. Daily checks.** They compare the data with official registers, using fixed rules. The last two ask a small Claude model instead, and cost a few cents a day at most.
 
 | Check | Looks at | Does |
 | --- | --- | --- |
@@ -159,6 +173,8 @@ Four things can change the data, and all of them go through the same steps in `l
 | Tickers and exchanges | SEC table | Flags new, moved and missing tickers. Fills in the exchange itself |
 | Dates that have passed | the data | Lists targets with no outcome recorded |
 | Source pages still there | every cited page, once a week | Lists the ones that are gone |
+| Companies at the right step | the data | Lists companies that seem to be at the wrong step of the chain. A stronger model confirms each one |
+| What is still missing | the data, right after the research | Names the most important thing not on file about each company. The lookup that follows searches for the first eight, once each |
 
 What they find appears on the Updates page as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
 
@@ -166,12 +182,12 @@ What they find appears on the Updates page as leads to look at. Only the exchang
 
 | Step | Who does it | What happens |
 | --- | --- | --- |
-| Find | Exa, or Firecrawl | Searches for each topic in `industries/nuclear/config.ts` and for a seventh of the companies, so each company gets a turn every week. New filings from the daily checks join in |
+| Find | Exa, or Firecrawl | Searches for each topic in `industries/nuclear/config.ts` and for a seventh of the companies, so each company gets a turn every week. Two companies a day are also searched for old deals, with no date limit. New filings from the daily checks join in |
 | Choose | Claude | Picks the pages worth reading, one per story, and passes over the rest |
 | Read | The server, or Firecrawl | Opens the page directly. Firecrawl takes PDFs and sites that block programs |
-| Take facts | Claude | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact |
+| Take facts | Mistral 5 Flash through OpenRouter, twice | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact. The second time it looks only for what it missed. If it cannot do a page, a small Claude model does, and then the stronger one |
 | Check | Code | The words must be on the page and give each amount. Ids, units and dates must fit the data |
-| Check again | Claude, a second time | Judges each finished fact against the page, without knowing how it was arrived at |
+| Check again | A stronger Claude model | Judges each finished fact against the page, without knowing how it was arrived at |
 | Add or hold | Code | Adds what passed. Holds the rest on the Updates page for you, with the reason |
 
 It holds a fact when:
@@ -181,13 +197,15 @@ It holds a fact when:
 - it is the first page used from that site
 - the page itself is not sure
 
-A fact the second reading rejects is left out, and the page's row on the Updates page says why. A page it has read is remembered and not read again.
+A fact the stronger model rejects is left out, and the page's row on the Updates page says why. A page it has read is remembered and not read again.
 
-- One run stops at about $2 of Claude. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
+- A day stops at about $2 of AI models: three quarters for the news, a quarter for looking up what is missing. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
 - Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
 - `RESEARCH_SAVE=review` holds everything for you.
 - `npm run research -- --url https://…` reads one page you choose. `-- --about its_id` searches for one company, by its id in the data.
 - Your own searches and sites to skip go in your data, under `picks.research`.
+
+Twenty minutes after it starts, a second job looks up what the check "What is still missing" asked for, and nothing else. Its answers go through the same steps. To run both yourself: `npm run check -- gaps`, then `npm run research -- --gaps`.
 
 **3. Ask.** Type a question. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
 
@@ -210,7 +228,7 @@ If a page cannot be read by a program, because of a login or a bot wall, its quo
 - One question stops at $3. Change that with `ASK_BUDGET_CENTS`.
 - It can read the web and that copy. It has no shell, no credentials and no way to save anything itself.
 - A question pauses while no one has its page open and continues when you return to its address.
-- To change how it works, edit `lib/updates/agent.ts`, deploy, and press the button on `/setup` again.
+- To change how it works, edit `lib/updates/agent.ts`, deploy, and run `npm run agent` again.
 
 ## Add another industry
 

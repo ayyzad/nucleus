@@ -21,7 +21,7 @@ for (const { industry } of await store.list()) {
   if (!ind) continue;
   const all = force || only.length > 0, r = await runAndSave(store, ind, { force: all, all, only });
   console.log(`${ind.slug}:${r.ran.length ? '' : ' nothing due'}`);
-  r.ran.forEach(x => console.log(`  ${x.ok ? 'ok  ' : 'FAIL'}  ${x.check.padEnd(9)} ${x.ok ? `${x.found} new` : x.error}`));
+  r.ran.forEach(x => console.log(`  ${x.ok ? 'ok  ' : 'FAIL'}  ${x.check.padEnd(9)} ${x.ok ? `${x.found} new${x.note ? `. ${x.note}` : ''}` : x.error}`));
   r.changes.forEach(c => console.log(`  saved ${c.title}: ${c.fields.map(f => `${f.entity} ${f.from ?? 'none'} to ${f.to}`).join(', ')}`));
   failed += r.failed.length;
 }

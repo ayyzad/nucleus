@@ -25,7 +25,7 @@ export type NewEntity = Pick<Entity, 'id' | 'name' | 'entity_type' | 'roles'> & 
 
 /** Only these fields can be changed on something already in the data. */
 export const SETTABLE = ['name', 'description', 'listing.ticker', 'listing.exchange', 'status.ownership_status', 'status.operational_status', 'status.regulatory_status', 'status.status_note',
-  'financing_details.amount_usd', 'financing_details.post_money_valuation_usd'] as const;
+  'location.city', 'location.region_or_state', 'location.country_code', 'financing_details.amount_usd', 'financing_details.post_money_valuation_usd'] as const;
 export interface SetField { entity: string; field: (typeof SETTABLE)[number]; to: string | number | null; from?: string | number | null; sources: string[] }
 
 export interface NewLink {
@@ -89,6 +89,8 @@ export interface Signal {
   title: string;
   detail: string | null;
   url: string | null;
+  /** For a gap: what the lookup searches for. */
+  search?: string;
 }
 export interface CheckRun { check: string; at: string; ok: boolean; found: number; error: string | null; /** What the run did, in a sentence. */ note?: string }
 

@@ -1,4 +1,4 @@
-/** npm run agent: creates the analyst in your Claude account, or updates it after lib/updates/agent.ts changes. The set-up page does the same. */
+/** npm run agent: creates the analyst in your Claude account, or updates it after lib/updates/agent.ts changes. */
 import './env';
 import Anthropic from '@anthropic-ai/sdk';
 import { setUpAnalyst } from '@/lib/updates/analyst';

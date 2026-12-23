@@ -17,8 +17,8 @@ const Ports = () => <><Handle type="target" position={Position.Left} style={hidd
 const Card = memo(function Card({ data: { n } }: NodeProps<CardNode>) {
   return (
     <>
-      <div className={`card-n${n.focus ? ' focus' : ''}`} title={n.name}>
-        <KindMark kind={n.kind} /><span className="nm">{n.short}</span>
+      <div className={`card-n${n.focus ? ' focus' : ''}${n.type === 'stage' ? ' blank' : ''}`}>
+        {n.type !== 'stage' && <KindMark kind={n.kind} />}<span className="nm">{n.short}</span>
         {n.ticker && <span className="tick">{n.ticker}</span>}{n.focus && <FocusMark />}
       </div>
       <Ports />
@@ -29,7 +29,7 @@ const Card = memo(function Card({ data: { n } }: NodeProps<CardNode>) {
 const Dot = memo(function Dot({ data: { n } }: NodeProps<DotNode>) {
   return (
     <>
-      <div className={`dot-n${n.focus ? ' focus' : ''}`} title={n.name}>
+      <div className={`dot-n${n.focus ? ' focus' : ''}`}>
         <span className={`k k-${n.kind}`} /><span className="lb">{n.short}{n.ticker && <> <span className="tick">{n.ticker}</span></>}</span>
       </div>
       <Ports />
@@ -69,6 +69,14 @@ function route(a: Box, b: Box, shape: 'card' | 'dot', bend: number): [string, nu
   } else if (b.y > a.y) s = [a.x + a.w / 2, a.y + a.h, Position.Bottom, b.x + b.w / 2, b.y - 4, Position.Top];
   else s = [a.x + a.w / 2, a.y, Position.Top, b.x + b.w / 2, b.y + b.h + 4, Position.Bottom];
   const [d, lx, ly] = getBezierPath({ sourceX: s[0], sourceY: s[1], sourcePosition: s[2], targetX: s[3], targetY: s[4], targetPosition: s[5], curvature: .3 });
+  // a line that crosses other columns wears its label just before the far end, not on top of what it passes
+  if (Math.abs(s[3] - s[0]) > 300 && s[2] !== s[5] && (s[2] === Position.Left || s[2] === Position.Right)) {
+    const mid = (s[0] + s[3]) / 2, at = (p0: number, p1: number, p2: number, p3: number, k: number) => (1 - k) ** 3 * p0 + 3 * (1 - k) ** 2 * k * p1 + 3 * (1 - k) * k * k * p2 + k ** 3 * p3;
+    const x = (k: number) => at(s[0], mid, mid, s[3], k), stop = s[3] - Math.sign(s[3] - s[0]) * 66;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 14; i++) { const k = (lo + hi) / 2; if ((x(k) - stop) * Math.sign(s[3] - s[0]) < 0) lo = k; else hi = k; }
+    return [d, x(lo), at(s[1], s[1], s[4], s[4], lo)];
+  }
   return [d, lx, ly];
 }
 
@@ -81,7 +89,7 @@ const Link = memo(function Link({ source, target, data }: EdgeProps<FlowEdge>) {
   return (
     <>
       <BaseEdge path={d} className={`e${e.fwd ? ' fwd' : ''}`} style={{ stroke: `var(--c-${e.cat})` }} markerEnd={`url(#ar-${e.cat})`} interactionWidth={14} />
-      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{relHuman(e.type)}</div></EdgeLabelRenderer>}
+      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{e.say ?? relHuman(e.type)}</div></EdgeLabelRenderer>}
     </>
   );
 });

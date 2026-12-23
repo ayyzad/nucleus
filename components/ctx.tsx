@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import type { EdgeCategory, LensGroup } from '@/industries/types';
 import type { Kind } from '@/lib/types';
 
-export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'band' }
+export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'support' | 'band' }
 export interface IndustryCtx {
   slug: string; base: string; name: string; sector: string; asOf: string;
   lanes: LaneLite[];

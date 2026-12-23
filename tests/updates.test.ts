@@ -47,6 +47,15 @@ test('the same link again adds its source instead of a copy', () => {
   assert.equal(now.properties.role_title, r.properties.role_title); assert.equal(now.confidence, r.confidence); assert.equal(now.sources.length, r.sources.length + 1);
 });
 
+test('a place can be set where none was on file, and a bad country code is refused', () => {
+  const kb = structuredClone(ind.kb), e = kb.entities.find(x => x.entity_type === 'company')!;
+  e.location = null;
+  const set = (to: string) => applyChangeset(kb, change({ fields: [{ entity: e.id, field: 'location.country_code', from: null, to, sources: ['s1'] }] }), 'ask', NOW);
+  assert.deepEqual(set('GB').kb.entities.find(x => x.id === e.id)!.location, { city: null, region_or_state: null, country_code: 'GB', scope_note: null });
+  assert.equal(e.location, null);
+  assert.match(problems(() => set('Britain')), /two-letter country code/);
+});
+
 test('a removal keeps what the link said and why it went', () => {
   const r = ind.kb.relationships[0], out = applyChangeset(ind.kb, change({ removals: [{ link: r.id, why: 'The page does not say this', sources: ['s1'] }] }), 'ask', NOW);
   assert.ok(!out.kb.relationships.some(x => x.id === r.id));
@@ -114,6 +123,12 @@ test('files: a save writes data, log and answer together, and the same answer on
   assert.equal(now.log.changes.length, old.log.changes.length + 1); assert.equal(now.log.analyses[0].change, applied!.entry.id); assert.deepEqual(now.picks, old.picks);
   await assert.rejects(save(store, config, { origin: 'ask', change: note('Again'), analysis: ask }, NOW), /already been saved/);
   await assert.rejects(store.write(config, old.version, { inbox: EMPTY }, 'late'), StaleError);
+}));
+
+test('files: several saves at once all count, and none writes over another', () => folder(async root => {
+  const store = fileStore(root), old = await store.read(config), n = 6;
+  await Promise.all(Array.from({ length: n }, (_, i) => save(store, config, { origin: 'ask', change: note(`Note ${i}`) }, NOW)));
+  assert.equal((await store.read(config)).log.changes.length, old.log.changes.length + n);
 }));
 
 test('files: the sample is read when there is nothing else, and never written to', () => folder(async root => {

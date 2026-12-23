@@ -8,7 +8,7 @@ import type { Entity, EventRow, GEdge, GNode, Kind, Relationship, SrcLite } from
 
 const FACT = new Set(['confirmed', 'historical']);
 
-export interface Lane { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'band' }
+export interface Lane { id: string; name: string; index: number; /** `support`: a step beside the chain that serves many others, such as transport. */ kind: 'stage' | 'demand' | 'support' | 'band' }
 export interface Topic extends Omit<TopicDef, 'core'> { core: string[]; coreSet: Set<string>; reach: Set<string>; rels: Relationship[] }
 
 /** Bands around the chain: not a step in it, but they decide who gets funded, licensed and led. */
@@ -21,6 +21,7 @@ export const BANDS: Lane[] = [
 export type Model = ReturnType<typeof build>;
 
 const cache = new WeakMap<object, Model>(); // by the data itself, so a saved change builds a new model
+const NO_ROUND = /^the (round was not stated|source does not name the round)\.?$/i;
 export function getModel(ind: Industry): Model {
   let m = cache.get(ind.kb);
   if (!m) cache.set(ind.kb, (m = build(ind)));
@@ -52,11 +53,13 @@ function build(ind: Industry) {
   /* ---------- lanes ---------- */
   const seq = (e: Entity) => e.metrics.find(m => m.metric_type === 'sequence_order')?.value ?? 0;
   const stageE = E.filter(e => e.entity_type === 'stage').sort((a, b) => seq(a) - seq(b));
+  const beside = (id: string) => !!ind.supportStages?.includes(id);
   const lanes: Lane[] = [
-    ...stageE.map((e, i): Lane => ({ id: e.id, name: e.name, index: i + 1, kind: 'stage' })),
-    ...ind.demandLanes.map((d, i): Lane => ({ id: d.id, name: d.name, index: stageE.length + i + 1, kind: 'demand' })),
+    ...stageE.filter(e => !beside(e.id)).map((e, i): Lane => ({ id: e.id, name: e.name, index: i + 1, kind: 'stage' })),
+    ...ind.demandLanes.map((d, i): Lane => ({ id: d.id, name: d.name, index: stageE.filter(e => !beside(e.id)).length + i + 1, kind: 'demand' })),
   ];
-  const stageN = new Map(stageE.map((e, i) => [e.id, i + 1]));
+  lanes.push(...stageE.filter(e => beside(e.id)).map((e, i): Lane => ({ id: e.id, name: e.name, index: lanes.length + i + 1, kind: 'support' })));
+  const stageN = new Map(lanes.filter(l => l.kind !== 'demand').map(l => [l.id, l.index]));
 
   const stagesOf = new Map<string, GNode['stages']>();
   R.forEach(r => {
@@ -74,14 +77,16 @@ function build(ind: Industry) {
     if (o) return o;
     if (e.entity_type === 'stage') return e.id;
     const st = stagesOf.get(e.id);
-    if (st?.length) { const sure = st.filter(s => !s.planned); return (sure.length ? sure : st).at(-1)!.id; }
+    // a lab that tests fuel is still a lab
+    if (st?.every(s => beside(s.id)) && ['agency', 'institution', 'program'].includes(e.entity_type)) return 'oversight';
+    if (st?.length) { const own = st.filter(s => !beside(s.id)), at = own.length ? own : st, sure = at.filter(s => !s.planned); return (sure.length ? sure : at).at(-1)!.id; }
     if (e.entity_type === 'investor' || e.entity_type === 'financing_round') return 'capital';
     if (e.entity_type === 'person') return 'people';
     const demand = ind.demandLanes.find(d => e.roles.some(r => d.roles.includes(r)));
     if (demand) return demand.id;
     if (['agency', 'institution', 'program'].includes(e.entity_type)) return 'oversight';
-    const hits = e.roles.map(r => ind.roleToLane[r]).filter(Boolean).sort();
-    return hits.at(-1) ?? null;
+    const hits = e.roles.map(r => ind.roleToLane[r]).filter(l => stageN.has(l)).sort();
+    return hits.filter(h => !beside(h)).at(-1) ?? hits.at(-1) ?? null;
   };
   const OWNERSHIP = ['OPERATES', 'OWNS', 'DEVELOPS_REACTOR_MODEL', 'SITED_AT', 'CONTROLS'];
   const laneOf = (id: string): string => {
@@ -127,7 +132,13 @@ function build(ind: Industry) {
   const catByType = new Map(ind.edgeCategories.flatMap(c => c.types.map(t => [t, c.id] as const)));
   const catOf = (t: string) => catByType.get(t) ?? 'other';
   const isFwd = (r: Relationship) => !FACT.has(r.modality);
-  const edgeNote = (r: Relationship) => r.properties.scope_note ?? r.properties.status_note ?? r.properties.role_title ?? r.properties.market_segment;
+  /** "The round was not stated" is about one source. When another names the round, it would only contradict it. */
+  const scopeNote = (r: Relationship) => {
+    const note = r.properties.scope_note;
+    const known = () => rels.get(r.from_id)!.some(x => x.from_id === r.from_id && byId.get(x.to_id)?.financing_details?.issuer_entity_id === r.to_id);
+    return note && r.type === 'INVESTS_IN' && NO_ROUND.test(note) && known() ? null : note;
+  };
+  const edgeNote = (r: Relationship) => scopeNote(r) ?? r.properties.status_note ?? r.properties.role_title ?? r.properties.market_segment;
   const edge = (r: Relationship): GEdge => ({
     id: r.id, from: r.from_id, to: r.to_id, type: r.type, cat: catOf(r.type), conf: r.confidence, mod: r.modality, fwd: isFwd(r),
     hub: stageN.has(r.to_id) !== stageN.has(r.from_id), note: edgeNote(r) ?? null,
@@ -185,6 +196,6 @@ function build(ind: Industry) {
 
   return {
     ind, kb, asOf, E, R, S: kb.sources, byId, get, rels, deg, lanes, laneOf, stagesOf, stageE, scopeSets, scopesOf, focusCore,
-    nodes, nodeById, edges, edge, subgraph, catOf, isFwd, edgeNote, src, events, upcoming, past, topics, topicById, lensOf,
+    nodes, nodeById, edges, edge, subgraph, catOf, isFwd, edgeNote, scopeNote, src, events, upcoming, past, topics, topicById, lensOf,
   };
 }

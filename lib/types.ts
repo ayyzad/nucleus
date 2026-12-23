@@ -178,6 +178,8 @@ export interface GEdge {
   /** Link to a supply-chain stage node; lanes already show this. */
   hub: boolean;
   note: string | null;
+  /** Words for the line itself, where the link type would mislead. */
+  say?: string;
 }
 
 export interface EventRow {

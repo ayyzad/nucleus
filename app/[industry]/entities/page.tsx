@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Head } from '@/components/blocks';
 import { EntityTable } from '@/components/tables';
 import { load, type PageProps } from '@/lib/page';
 import { entityRow } from '@/lib/rows';
+import { Head } from '@/components/layout';
 
 export const metadata: Metadata = { title: 'All entities' };
 export default async function Entities({ params }: PageProps) {

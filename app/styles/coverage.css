@@ -1,0 +1,10 @@
+/* Coverage tables. */
+/* ---------- Coverage ---------- */
+.cv { display: inline-block; width: 12px; height: 12px; vertical-align: middle; }
+.cv-on { background: var(--pos); } .cv-none { background: linear-gradient(135deg, var(--muted) 50%, transparent 50%); box-shadow: inset 0 0 0 1px var(--muted); }
+.cv-todo { box-shadow: inset 0 0 0 1.5px var(--warn); } .cv-na { background: var(--line-strong); height: 2px; } .cv-own { background: var(--accent); }
+.rub th:not(:first-child), .rub td:not(:first-child) { text-align: center; padding-inline: var(--sp-2); } .rub th { white-space: normal; line-height: 1.2; }
+.rub .why:not(:first-child) { text-align: left; min-width: 260px; } .rubd + .rubd { margin-top: var(--sp-3); } .rubd > .reveal-h { padding: var(--sp-2) 0; } .rubd > .reveal-b { padding-top: 0; }
+.adds { display: grid; gap: var(--sp-4); } .adds > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 48px minmax(0, 1.2fr); gap: var(--sp-2) var(--sp-4); align-items: center; }
+.adds .bar { display: block; height: 10px; background: var(--surface-3); } .adds .bar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 760px) { .adds > div { grid-template-columns: minmax(0, 1fr) 48px; } .adds > div > :first-child, .adds > div > :last-child { grid-column: 1 / -1; } }

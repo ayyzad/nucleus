@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Head } from '@/components/blocks';
 import { EventsView } from '@/components/EventsView';
 import { fmtDate } from '@/lib/format';
 import { load, type PageProps } from '@/lib/page';
+import { Head } from '@/components/layout';
 
 export const metadata: Metadata = { title: 'Events' };
 export default async function Events({ params }: PageProps) {

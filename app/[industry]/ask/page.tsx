@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { AskView } from '@/components/AskView';
-import { Head, Section } from '@/components/blocks';
 import { SavedAnswers } from '@/components/Saved';
 import { relHuman } from '@/lib/format';
 import { load, type PageProps } from '@/lib/page';
+import { Head, Section } from '@/components/layout';
 
 export const metadata: Metadata = { title: 'Ask' };
 

@@ -1,0 +1,19 @@
+/* The topic web. */
+/* ---------- Topic web ---------- */
+.web { display: grid; grid-template-columns: minmax(0, 1fr) 320px; border: 1px solid var(--line); background: var(--surface); }
+.web-main > h2 { padding: var(--sp-4) var(--sp-4) 0; } .web-main > .key { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+.web-c { position: relative; height: var(--h); margin: var(--sp-2) 0; }
+.web-g h3 { position: absolute; top: var(--y); font-size: var(--t-detail); font-weight: 400; color: var(--muted); transform: translateY(-50%); } .web-g.lhs h3 { right: 70%; } .web-g.rhs h3 { left: 70%; }
+.web-n { position: absolute; top: var(--y); transform: translateY(-50%); background: none; border: 0; padding: var(--sp-1) 0; font-size: var(--t-body); color: var(--muted); display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+.web-n::before { content: ''; width: 8px; height: 8px; background: var(--faint); flex: none; }
+.web-g.lhs .web-n { right: calc(100% - var(--x) - 4px); flex-direction: row-reverse; } .web-g.rhs .web-n { left: calc(var(--x) - 4px); }
+.web-n:hover, .web-n.lit { color: var(--text); font-weight: 500; } .web-n.lit::before { background: var(--text); }
+.web-n[aria-pressed='true'] { color: var(--text); font-weight: 600; } .web-n[aria-pressed='true']::before { background: var(--accent); width: 11px; height: 11px; }
+.web-side { border-left: 1px solid var(--line); background: var(--surface-2); padding: var(--sp-4) var(--sp-5); font-size: var(--t-body); } .web-side > p { color: var(--muted); margin: var(--sp-1) 0 var(--sp-3); }
+.web-side dl > div { border-top: 1px solid var(--line); padding: var(--sp-3) 0; } .web-side dt { font-size: var(--t-detail); color: var(--muted); } .web-side dd { font-weight: 500; } .web-side dd button { background: none; border: 0; padding: 0; font-weight: 500; text-align: left; } .web-side dd button:hover { color: var(--accent); text-decoration: underline; }
+
+@media (max-width: 1180px) {
+  .web-c .fc-lines { display: none; }
+  .web { grid-template-columns: minmax(0, 1fr); } .web-side { border-left: 0; border-top: 1px solid var(--line); }
+  .web-c { height: auto; padding: 0 var(--sp-4); } .web-g { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); padding: var(--sp-2) 0; } .web-g h3 { position: static; transform: none; flex: 0 0 100%; } .web-g .web-n, .web-g.lhs .web-n { position: static; transform: none; flex-direction: row; padding: var(--sp-2) 0; }
+}

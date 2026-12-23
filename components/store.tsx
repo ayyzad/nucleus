@@ -1,11 +1,12 @@
 'use client';
-/** Watchlist and notes. Kept in this browser only; nothing is sent anywhere. */
+/** Watchlist. Kept in this browser only; nothing is sent anywhere. */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useInd } from './ctx';
+import { Tip, Toggle } from './controls';
 import { Icon } from './ui';
 
-export interface Watch { ids: string[]; notes: Record<string, string> }
-const EMPTY: Watch = { ids: [], notes: {} };
+export interface Watch { ids: string[] }
+const EMPTY: Watch = { ids: [] };
 const cache = new Map<string, { raw: string | null; val: Watch }>();
 const subs = new Set<() => void>();
 const key = (slug: string) => `nucleus.watch.${slug}`;
@@ -16,7 +17,7 @@ function read(slug: string): Watch {
   const c = cache.get(slug);
   if (c && c.raw === raw) return c.val;
   let val = EMPTY;
-  try { if (raw) { const p = JSON.parse(raw); val = { ids: p.ids ?? [], notes: p.notes ?? {} }; } } catch { /* unreadable: start clean */ }
+  try { if (raw) { const p = JSON.parse(raw); val = { ids: p.ids ?? [] }; } } catch { /* unreadable: start clean */ }
   cache.set(slug, { raw, val });
   return val;
 }
@@ -35,19 +36,13 @@ export function useWatch() {
   return {
     watch,
     toggle: (id: string) => { const w = read(slug); save({ ...w, ids: w.ids.includes(id) ? w.ids.filter(x => x !== id) : [...w.ids, id] }); },
-    setNote: (id: string, text: string) => { const w = read(slug); const notes = { ...w.notes }; if (text.trim()) notes[id] = text; else delete notes[id]; save({ ...w, notes }); },
   };
 }
 
 export function Star({ id, name }: { id: string; name: string }) {
   const { watch, toggle } = useWatch();
   const on = watch.ids.includes(id);
-  return <button className="star" aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${name} ${on ? 'from' : 'to'} watchlist`} title={on ? 'On your watchlist' : 'Add to watchlist'} onClick={() => toggle(id)}><Icon name="star" /></button>;
-}
-
-export function NoteBox({ id }: { id: string }) {
-  const { watch, setNote } = useWatch();
-  return <textarea className="note-box" aria-label="Your notes" placeholder="Your thesis, questions, price levels. Saved in this browser only." value={watch.notes[id] ?? ''} onChange={e => setNote(id, e.target.value)} />;
+  return <Tip as={Toggle} className="star" pressed={on} aria-label={`${name} on your watchlist`} text={on ? 'On your watchlist' : 'Add to watchlist'} onPressedChange={() => toggle(id)}><Icon name="star" /></Tip>;
 }
 
 /** Filter state mirrored to the URL so any filtered view can be bookmarked. */

@@ -2,11 +2,11 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'Investment research on a graph: companies, people, capital, events and a source for every fact.' };
+export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'See how an industry connects: companies, investors, people, deals and what is due next, with a source for every fact.' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
-// set the saved theme before first paint
-const theme = `try{var t=localStorage.getItem('nucleus.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+// set the saved theme and menu width before first paint
+const theme = `try{var t=localStorage.getItem('nucleus.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('nucleus.rail')==='slim')document.documentElement.dataset.rail='slim'}catch(e){}`;
 
 export default function Root({ children }: { children: ReactNode }) {
   return (

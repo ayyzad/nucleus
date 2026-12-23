@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DealList, EventList, GapList, Head, Section } from '@/components/blocks';
+import { DealList, EventList, GapList } from '@/components/blocks';
 import { NetworkExplorer } from '@/components/graph/NetworkExplorer';
 import { Badge, Ent, Srcs, Stat } from '@/components/ui';
 import { ent } from '@/lib/ent';
 import { human } from '@/lib/format';
 import { deals, peopleRows } from '@/lib/invest';
 import { load, onFirstVisit, type PageProps } from '@/lib/page';
+import { Cell, Grid, Head, Section } from '@/components/layout';
+import { HeadRow, Row, Table } from '@/components/Table';
 
 type P = PageProps<{ topic: string }>;
 export const generateStaticParams = onFirstVisit;
@@ -34,20 +36,20 @@ export default async function TopicPage({ params }: P) {
   return (
     <div className="page">
       <Head title={t.name} crumb={<><Link href={`${base}/topics`}>Topics</Link><span>{t.group}</span></>} side={<>{prev && <Link className="btn" href={`${base}/topics/${prev.id}`}>← {prev.name}</Link>}{next && <Link className="btn" href={`${base}/topics/${next.id}`}>{next.name} →</Link>}</>}>{t.blurb}</Head>
-      <div className="cells stats"><Stat v={t.core.length} l="entities in the topic" /><Stat v={core.filter(n => n.ticker).length} l="listed" /><Stat v={t.rels.length} l="links" /><Stat v={up.length} l="dates ahead" /><Stat v={sources.length} l="sources" /></div>
-      <NetworkExplorer nodes={g.nodes} edges={edges} view={t.core.length > 60 ? 'chain' : 'force'} height={600} />
+      <Grid cols="stats"><Stat v={t.core.length} l="entities in the topic" /><Stat v={core.filter(n => n.ticker).length} l="listed" /><Stat v={t.rels.length} l="links" /><Stat v={up.length} l="dates ahead" /><Stat v={sources.length} l="sources" /></Grid>
+      <NetworkExplorer about nodes={g.nodes} edges={edges} view={t.core.length > 60 ? 'chain' : 'force'} height={600} />
       <Section title="Entities">
-        <div className="tw"><table><thead><tr><th>Name</th><th>Type</th><th>Country</th><th>What it does</th><th>Status</th><th className="r">Links</th></tr></thead>
-          <tbody>{core.map(n => <tr key={n.id}><td><Ent {...ent(m, n.id)} /></td><td className="muted nowrap">{human(n.type)}</td><td>{n.cc ?? <span className="none">–</span>}</td><td className="wide muted">{n.desc ?? <span className="none">No description</span>}</td><td className="nowrap"><Badge v={n.op} /></td><td className="r num">{n.deg}</td></tr>)}</tbody></table></div>
+        <Table><thead><HeadRow><th>Name</th><th>Type</th><th>Country</th><th>What it does</th><th>Status</th><th className="r">Links</th></HeadRow></thead>
+          <tbody>{core.map(n => <Row key={n.id}><td><Ent {...ent(m, n.id)} /></td><td className="muted nowrap">{human(n.type)}</td><td>{n.cc ?? <span className="none">–</span>}</td><td className="wide muted">{n.desc ?? <span className="none">–</span>}</td><td className="nowrap"><Badge v={n.op} /></td><td className="r num" data-l="Links">{n.deg}</td></Row>)}</tbody></Table>
       </Section>
-      <section className="cells c3">
-        <div className="cell flush"><div className="cell-h"><h2>Dates ahead</h2></div><EventList m={m} rows={up} limit={10} empty="Nothing dated ahead for this topic." /></div>
-        <div className="cell flush"><div className="cell-h"><h2>Latest developments</h2></div><EventList m={m} rows={past} limit={8} /></div>
-        <div className="cell flush"><div className="cell-h"><h2>Money</h2></div><DealList m={m} rows={money} limit={10} />
-          {people.length > 0 && <><div className="cell-h" style={{ padding: '18px 20px 0' }}><h2>People</h2></div><ul className="rows">{people.slice(0, 8).map(x => <li key={x.id}><Ent {...ent(m, x.id)} /></li>)}</ul></>}</div>
-      </section>
-      {gaps.length > 0 && <section className="cells"><div className="cell flush"><div className="cell-h"><h2>Open questions</h2></div><GapList m={m} gaps={gaps} /></div></section>}
-      <Section title={`Sources (${sources.length})`}><ul className="small" style={{ columns: '340px', columnGap: 28 }}>{m.src(sources).map(s => <li key={s.id} style={{ breakInside: 'avoid', padding: '4px 0' }}><Srcs items={[s]} /><span className="muted">{s.title ?? s.publisher}</span></li>)}</ul></Section>
+      <Grid as="section" cols={3}>
+        <Cell flush title="Dates ahead"><EventList m={m} rows={up} limit={10} empty="Nothing dated ahead for this topic." /></Cell>
+        <Cell flush title="Latest developments"><EventList m={m} rows={past} limit={8} /></Cell>
+        <Cell flush title="Money"><DealList m={m} rows={money} limit={10} />
+          {people.length > 0 && <><div className="cell-h"><h2>People</h2></div><ul className="rows">{people.slice(0, 8).map(x => <li key={x.id}><Ent {...ent(m, x.id)} /></li>)}</ul></>}</Cell>
+      </Grid>
+      {gaps.length > 0 && <Grid as="section"><Cell flush title="Open questions"><GapList m={m} gaps={gaps} /></Cell></Grid>}
+      <Section title={`Sources (${sources.length})`}><ul className="small srcs">{m.src(sources).map(s => <li key={s.id}><Srcs items={[s]} /><span className="muted">{s.title ?? s.publisher}</span></li>)}</ul></Section>
     </div>
   );
 }

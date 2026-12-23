@@ -20,6 +20,12 @@ export function mentions(ind: Pick<Industry, 'kb' | 'picks'>, text: string): str
   return out.sort((a, b) => b[1] - a[1]).map(x => x[0]);
 }
 
+/** The companies, plants and bodies a headline is about. "Plant (Owner)" is not named when only its owner is, and people are left to their companies. */
+export function subjects(ind: Pick<Industry, 'kb' | 'picks'>, text: string): string[] {
+  const all = mentions(ind, text), by = new Map(ind.kb.entities.map(e => [e.id, e])), low = flat(text), bare = (name: string) => flat(name.replace(/\s*\([^)]*\)/g, ''));
+  return all.filter(id => { const e = by.get(id)!, owner = e.name.match(/\(([^)]*)\)/)?.[1]; return e.entity_type !== 'person' && !(owner && !low.includes(bare(e.name)) && all.some(x => x !== id && bare(by.get(x)!.name) === flat(owner))); });
+}
+
 /** The same for every page of a run, so Claude reads it once and reuses it: the vocabulary, and every id with its name. */
 export const reference = (kb: KnowledgeBase) => [...vocabulary(kb), '', 'EVERYTHING ON FILE, as id "name" type', ...kb.entities.map(e => `${e.id} "${e.name}" ${e.entity_type}`)].join('\n');
 

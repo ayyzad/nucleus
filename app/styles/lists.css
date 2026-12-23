@@ -1,0 +1,15 @@
+/* Ruled lists and headlines. */
+/* ---------- Lists ---------- */
+.rows > li, .rows > a { display: grid; gap: var(--sp-1) var(--sp-3); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--line); font-size: var(--t-body); align-items: baseline; }
+.rows > a:hover { background: var(--surface-2); }
+.ev { grid-template-columns: 92px minmax(0, 1fr); }
+.ev .d { color: var(--muted); font-size: var(--t-detail); white-space: nowrap; padding-top: 1px; }
+.ev p { color: var(--muted); font-size: var(--t-body); overflow-wrap: anywhere; }
+.ev .up { color: var(--text); }
+/* headlines read as text until you point at them */
+:is(.ev, .signals) .link, .head-l { color: var(--text); font-size: var(--t-row); font-weight: 500; } :is(.ev, .signals) .link:hover, .head-l:hover { color: var(--accent); text-decoration: none; }
+.rank { grid-template-columns: minmax(0, 1fr) auto; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); font-size: var(--t-body); }
+.kv dt { color: var(--muted); } .kv dd { overflow-wrap: anywhere; }
+.more { display: block; padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--line); font-size: var(--t-body); color: var(--accent); }
+.more:hover { background: var(--surface-2); }

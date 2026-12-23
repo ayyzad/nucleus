@@ -26,7 +26,7 @@ export const CHANGE_SCHEMA = obj(['title', 'note', 'sources'], {
   }), 'Every page the facts below come from.'),
   entities: list(obj(['id', 'name', 'entity_type', 'roles', 'sources'], {
     id: { type: 'string', pattern: '^[a-z][a-z0-9_]*$', description: 'New, lower case, words joined by underscores.' }, name: str,
-    entity_type: { enum: ['company', 'investor', 'person', 'agency', 'institution', 'program', 'facility', 'project', 'product_model', 'financing_round', 'asset'] },
+    entity_type: { enum: ['company', 'investor', 'person', 'agency', 'institution', 'program', 'facility', 'project', 'product_model', 'financing_round', 'asset', 'stage'], description: 'stage: a new step of the chain, added by hand only. Never propose one.' },
     roles: { type: 'array', items: str, minItems: 1, description: 'From the role list at the top of the knowledge file.' }, description: strN,
     location: { anyOf: [{ type: 'null' }, obj(['city', 'region_or_state', 'country_code', 'scope_note'], { city: strN, region_or_state: strN, country_code: { type: ['string', 'null'], pattern: '^[A-Z]{2}$' }, scope_note: strN })] },
     listing: { anyOf: [{ type: 'null' }, obj(['ticker', 'exchange'], { ticker: str, exchange: strN })] },

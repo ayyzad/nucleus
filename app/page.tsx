@@ -7,7 +7,13 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const have = new Set((await held()).map(h => h.industry)), list = industries.filter(i => have.has(i.slug));
-  if (!list.length) redirect('/setup');
+  if (!list.length) return (
+    <main className="page">
+      <h1>No data yet</h1>
+      <p className="muted" style={{ maxWidth: '60ch' }}>The database is connected and empty. Load a data file from your own machine, with <code>DATABASE_URL</code> in <code>.env.local</code>:</p>
+      <pre className="code">npm run db -- load data/{industries[0].slug}.json</pre>
+    </main>
+  );
   if (list.length === 1) redirect(`/${list[0].slug}`);
   return (
     <main className="page">

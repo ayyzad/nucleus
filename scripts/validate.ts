@@ -1,8 +1,10 @@
 /** npm run validate: the sample, the example and the data in use, each against its schemas, then references, counts and picks. Also runs before every build. */
 import './env';
 import { getIndustry } from '@/industries';
-import type { Dataset } from '@/industries/types';
+import { join, type Dataset } from '@/industries/types';
 import { readFileSync, readdirSync } from 'node:fs';
+import { lines } from '@/lib/coverage';
+import { getModel } from '@/lib/model';
 import { ChangesetError } from '@/lib/updates/apply';
 import { dbDown } from '@/lib/updates/api-errors';
 import { parseDataset, problemsIn } from '@/lib/updates/gate';
@@ -28,9 +30,12 @@ try {
     const ind = getIndustry(h.industry);
     if (!ind) { console.log(`skip  ${h.industry}: there is data for it, but no config in /industries`); continue; }
     const d = await store.read(ind);
-    report(`${store.where === 'database' ? 'database' : 'data'}/${ind.slug}`, d, problemsIn(ind, d));
+    const wrong = problemsIn(ind, d); report(`${store.where === 'database' ? 'database' : 'data'}/${ind.slug}`, d, wrong);
+    // a gap in what is known is not an error, but it is never passed over in silence
+    const loose = wrong.length ? [] : lines(getModel(join(ind, d))).filter(l => l.state === 'open');
+    if (loose.length) console.log(`note  ${loose.length} supply lines stop short with no reason on file: ${loose.slice(0, 8).map(l => l.id).join(', ')}${loose.length > 8 ? ' and more' : ''}. See npm run coverage`);
   }
-  if (!held.length && store.where === 'database') console.log('note  the database is empty. Load your data on the set-up page or with npm run db -- load');
+  if (!held.length && store.where === 'database') console.log('note  the database is empty. Load your data with npm run db -- load');
 } catch (e) {
   // a build must not depend on the database being awake
   if (!dbDown(e)) throw e;

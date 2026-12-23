@@ -1,0 +1,37 @@
+/* Heads, distances between blocks, ruled grids and stats. Used through components/layout.tsx. */
+/* ---------- Page heads ---------- */
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-4); flex-wrap: wrap; }
+.head p { color: var(--muted); max-width: 68ch; margin-top: var(--sp-2); }
+.crumb { font-size: var(--t-body); color: var(--muted); margin-bottom: var(--sp-2); display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.crumb a { color: var(--accent); } .crumb a:hover { text-decoration: underline; }
+.section-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-1) var(--sp-3); flex-wrap: wrap; }
+.section-h p { color: var(--muted); font-size: var(--t-body); flex: 0 0 100%; }
+
+/* ---------- Space between siblings ----------
+   The parent sets it, so a block never carries its own margin: 24 between sections, 12 inside one, 4 from a heading to its note. */
+:where(section:not([class]), .cell:not(.flush, .stat), .stack-y, .quotes, figure, .panels > *) > :where(* + *) { margin-top: var(--sp-3); }
+:where(.cell, .panels > *, .stack-y) > :where(h2, h3) + :where(p.muted, p.small, p.sm) { margin-top: var(--sp-1); }
+:is(h2, h3).sub { margin-top: var(--sp-5); }
+.page > .filters + *, .page > .chips + * { margin-top: var(--sp-3); }
+.fc + .strip, .tw + .pager { margin-top: 0; }
+
+/* ---------- Ruled grid ---------- */
+.cells { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.news .cell { position: relative; } .news .cell:hover, .news .cell:focus-within { background: var(--surface-2); }
+.news h3 { text-wrap: pretty; } .news h3 a:hover { color: var(--accent); } .news h3 a::after { content: ''; position: absolute; inset: 0; } .news .so { font-size: var(--t-body); text-wrap: pretty; }
+.news dl { font-size: var(--t-body); display: grid; gap: var(--sp-1); } .news dl div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: var(--sp-2); } .news dt { color: var(--muted); }
+ul.plain { list-style: disc; padding-left: var(--sp-4); display: grid; gap: var(--sp-2); text-wrap: pretty; }
+.cell { background: var(--surface); padding: var(--sp-4) var(--sp-4); }
+.cell.flush { padding: 0; }
+.cell-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-1) var(--sp-3); flex-wrap: wrap; } .cell-h p { flex: 0 0 100%; color: var(--muted); font-size: var(--t-body); }
+:where(.cell.flush) > :where(.cell-h, p, .tags) { padding: var(--sp-4); } :where(.cell.flush) > :where(.cell-h + p, .cell-h + .tags, p + .tags) { padding-top: 0; } .cell.flush > * + .cell-h, .foot { border-top: 1px solid var(--line); }
+.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.c2 > :only-child, .c3 > :only-child { grid-column: 1 / -1; }
+.c-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.c-3-2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.stat .v { font-size: var(--t-key); font-weight: 500; line-height: 1.15; }
+.stat .l { font-size: var(--t-body); color: var(--muted); margin-top: var(--sp-1); }
+.stat .when { font-size: var(--t-detail); color: var(--muted); margin-top: var(--sp-2); }
+.stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

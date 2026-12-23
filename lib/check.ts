@@ -43,6 +43,11 @@ export function configCheck(ind: Industry): string[] {
   const topics = new Set(ind.topics(ind.kb).map(t => t.id));
   Object.entries(picks.topics ?? {}).forEach(([t, x]) => { if (!topics.has(t)) out.push(`picks.topics names missing topic "${t}"`); x.ids?.forEach(id => need(`picks.topics.${t}`, id)); });
   Object.values(ind.laneTopic ?? {}).forEach(t => { if (!topics.has(t)) out.push(`laneTopic names missing topic "${t}"`); });
+  Object.entries(picks.profiles ?? {}).forEach(([id, p]) => { need('picks.profiles', id); p.jobs.forEach(j => { if (j.id) need(`picks.profiles.${id}`, j.id); }); });
+  picks.news?.forEach(x => x.about.forEach(id => need(`picks.news "${x.title}"`, id)));
+  const cov = picks.coverage;
+  Object.keys(cov?.checked ?? {}).forEach(id => need('picks.coverage.checked', id));
+  Object.entries(cov?.verdicts ?? {}).forEach(([name, v]) => { if (v.entity) need(`picks.coverage.verdicts "${name}"`, v.entity); else if (v.is !== 'out') out.push(`picks.coverage.verdicts "${name}" does not say which entry it is`); });
   const c = picks.checks, roles = new Set(ind.kb.entities.flatMap(e => e.roles));
   Object.entries(c?.registrants ?? {}).forEach(([id, cik]) => { need('checks.registrants', id); if (!/^\d{1,10}$/.test(cik)) out.push(`checks.registrants: "${cik}" is not an SEC number`); });
   [...(c?.notices?.phrases ?? []), ...(c?.awards ?? []), ...(c?.offerings ?? [])].forEach(x => x.entity && need('checks', x.entity));

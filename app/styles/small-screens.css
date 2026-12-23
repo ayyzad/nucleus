@@ -1,0 +1,39 @@
+/* How shared pieces change on narrow screens. Must stay after them; a page file keeps its own. */
+/* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .chain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .topics, .c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c3 { grid-template-columns: minmax(0, 1fr); }
+  .hero, .c-2-1, .c-3-2 { grid-template-columns: minmax(0, 1fr); }
+  .net-panel { position: absolute; right: 0; top: 0; bottom: 0; background: var(--surface); z-index: 8; width: min(330px, 88%); }
+}
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .topbar { display: flex; position: sticky; top: 0; z-index: var(--z-top); align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topbar .brand { padding: 0; border: 0; margin-right: auto; } .topbar .brand span { display: none; }
+  .rail.side { display: none; }
+  .rail-at { position: fixed; inset: 0; z-index: var(--z-menu); } .rail-at .rail { position: absolute; inset: 0 auto 0 0; width: 270px; height: auto; transform: translateX(var(--drawer-swipe-movement-x, 0)); transition: transform .2s; } .rail-at .rail:is([data-starting-style], [data-ending-style]) { transform: translateX(-100%); }
+  .page { padding: var(--sp-4) var(--sp-4) var(--sp-7); }
+  /* tables marked .cards become one block per row, so nothing sits off screen */
+  .cards table, .cards tbody { display: block; min-width: 0; } .cards thead { display: none; }
+  .cards thead:has(button) { display: block; overflow-x: auto; } .cards thead tr { display: flex; } .cards thead th { flex: none; } .cards thead th:not(:has(button)) { display: none; }
+  .cards tbody tr { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line); } .cards tbody tr.cont { border-top: 0; padding-top: 0; }
+  .cards tbody tr:is(.opens, .row-more):is(tr, :hover) td { background: none; } .cards tr.row-more { border-top: 0; padding-top: 0; } .cards tr.row-more td { flex: 1; padding: 0; }
+  .cards tr.row:not(.on) > td[data-l] { display: flex; align-items: baseline; gap: var(--sp-2); } .cards tr.row:not(.on) > td[data-l] > * { min-width: 0; } .cards tr.row:not(.on) > td[data-l]::before { flex: none; } .cards tr.row > td .ent { max-width: 100%; }
+  .cards tr.row { --cut: 100vw; } .cards tr.row > td, .cards tr.row > td.wide { width: auto; max-width: 100%; } .cards tr.row > .opener { width: 28px; min-width: 28px !important; margin-left: auto; } .cards tr.row > .opener:empty { display: none; }
+  .cards tbody th { flex: 1; padding: 0; border: 0; background: none; }
+  .cards td { padding: 0; border: 0; min-width: 0 !important; max-width: 100%; text-align: left; } .cards td.wide { flex-basis: 100%; }
+  .cards td:empty, .cards td:has(> .none:only-child:not(.keep)), .cards td:has(> .stack > .none:only-child) { display: none !important; }
+  .cards td[data-l]::before { content: attr(data-l) ' '; font: 400 var(--t-detail) var(--font-body); color: var(--muted); }
+  .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .c2, .topics { grid-template-columns: minmax(0, 1fr); } .chain, .c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero .lead { padding: var(--sp-5) var(--sp-4); } .duel { gap: var(--sp-1) var(--sp-5); } .duel p { grid-column: 1 / -1; margin-top: var(--sp-3); } 
+.particle text { font-size: 21px; } .particle .s { display: none; } .particle-key { display: grid; }
+  .net.full { height: calc(100dvh - 51px); } .net-side { position: absolute; inset: 0 auto 0 0; z-index: 9; background: var(--surface); width: min(290px, 90%); }
+  .evt { grid-template-columns: minmax(0, 1fr) auto; } .evt > .txt { grid-column: 1 / -1; }
+  .filters .inp { flex: 1 1 140px; } .icon-btn { width: 40px; height: 40px; }
+  .bar { grid-template-columns: minmax(90px, 120px) minmax(0, 1fr); }
+  .net-body { flex-direction: column; } .net-panel { position: static; width: auto; max-height: 42%; border-left: 0; border-top: 1px solid var(--line-strong); }
+  .react-flow__minimap { display: none; }
+}
+@media (max-width: 760px) { .filters .seg { max-width: 100%; overflow-x: auto; } .filters .seg button { flex: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

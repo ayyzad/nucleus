@@ -12,6 +12,7 @@ import { queries, type Found } from '@/lib/research/search';
 import { knownSite, skipped } from '@/lib/research/sites';
 import { parseChangeset } from '@/lib/updates/proposal';
 import { quoteInText } from '@/lib/updates/quotes';
+import { openRouter, READER } from '@/lib/research/openrouter';
 import { memoryStore } from '@/lib/updates/store';
 import { config, sample as made } from './data';
 
@@ -197,4 +198,41 @@ test('settings', () => {
   const env = (x: object) => x as NodeJS.ProcessEnv;
   assert.deepEqual(researchSettings(env({})), { cents: 200, review: false }); assert.equal(researchSettings(env({ RESEARCH_SAVE: 'review' })).review, true);
   assert.throws(() => researchSettings(env({ RESEARCH_BUDGET_CENTS: '2.5' })), /whole number/); assert.throws(() => researchSettings(env({ RESEARCH_SAVE: 'yes' })), /auto or review/);
+});
+
+test('research: a small model reads each page twice, and the strong one checks both', async () => {
+  const whole = deal(), first = deal({ entities: [whole.entities[0]], links: whole.links.slice(0, 2), sources: [said(ROUND)] }), second = deal({ entities: [whole.entities[1]], links: [whole.links[2]], dates: [], sources: [said(JOB, 's2')] });
+  const read: string[] = [], judged: string[] = [];
+  const { r, data } = await go(deps(claude({ seen: judged }), { readers: [claude({ drafts: [first, second], seen: read })] }));
+  assert.equal(read.length, 2); assert.match(read[1], /first reader/); assert.equal(r.pages.length, 1);
+  assert.equal(r.pages[0].saved.length, 6); assert.ok(data.kb.entities.some(e => e.id === 'larchmoor_series_a') && data.kb.entities.some(e => e.id === 'zed'));
+  assert.equal(data.inbox.pages[0].state, 'saved'); assert.equal(judged.length, 3, 'one choice of pages and two checks');
+});
+test('research: when the small model cannot read a page the strong one does, and a failed second reading keeps the first', async () => {
+  const broken: AskClaude = async () => { throw new Error('No answer.'); };
+  assert.equal((await go(deps(claude(), { readers: [broken, broken] }))).r.pages[0].saved.length, 6);
+  let n = 0; const once = claude(), reader: AskClaude = async b => { if (n++) throw new Error('No answer.'); return once(b); };
+  const { r } = await go(deps(claude(), { readers: [reader] }));
+  assert.equal(r.pages[0].saved.length, 6); assert.equal(r.pages[0].page.state, 'saved');
+});
+
+test('reader: OpenRouter gets a request it can read, its cost counts, and a refused key is not tried twice', async () => {
+  const sent: { url: string; auth: string | null; body: Record<string, unknown> }[] = []; let status = 200;
+  const get = (async (url: string | URL | Request, init?: RequestInit) => {
+    sent.push({ url: String(url), auth: new Headers(init?.headers).get('authorization'), body: JSON.parse(String(init?.body)) });
+    return new Response(JSON.stringify(status === 200 ? { id: 'm', type: 'message', role: 'assistant', model: READER, content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn', usage: { input_tokens: 1000, output_tokens: 10, cost: 0.004 } } : { error: { message: 'no' } }), { status, headers: { 'content-type': 'application/json' } });
+  }) as typeof fetch;
+  const spend = new Spend(), ask = openRouter('k', spend, undefined, get), body = { max_tokens: 10, messages: [{ role: 'user' as const, content: 'Hi' }], tools: [{ name: 't', input_schema: { type: 'object' as const }, eager_input_streaming: true }] };
+  assert.equal((await ask(body)).stop_reason, 'end_turn'); assert.equal(spend.usd, 0.004);
+  assert.match(sent[0].url, /^https:\/\/openrouter\.ai\/api\/v1\/messages/); assert.equal(sent[0].auth, 'Bearer k'); assert.equal(sent[0].body.model, READER); assert.doesNotMatch(JSON.stringify(sent[0].body), /eager/);
+  status = 401; await assert.rejects(ask(body), /refused the key/); const n = sent.length;
+  await assert.rejects(ask(body), /refused the key/); assert.equal(sent.length, n);
+  status = 403; await assert.rejects(openRouter('k', spend, undefined, get)(body), /refused the key/);
+  const spent = (async () => new Response(JSON.stringify({ error: { message: 'Key limit exceeded (total limit)' } }), { status: 403, headers: { 'content-type': 'application/json' } })) as typeof fetch;
+  await assert.rejects(openRouter('k', spend, undefined, spent)(body), /out of credit/);
+});
+test('reader: when OpenRouter is out the next one reads, and the run says so without failing', async () => {
+  const { r, data } = await go(deps(claude(), { readers: [async () => { throw new Error('The OpenRouter account is out of credits.'); }, claude({ drafts: [deal(), 'Nothing more.'] })] }));
+  assert.equal(r.pages[0].saved.length, 6); assert.deepEqual(r.errors, []);
+  assert.match(data.inbox.runs.find(x => x.check === 'research')!.note!, /A backup read some pages: The OpenRouter account is out of credits\./);
 });

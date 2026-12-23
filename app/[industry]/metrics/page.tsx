@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Head } from '@/components/blocks';
 import { MetricTable } from '@/components/tables';
 import { load, type PageProps } from '@/lib/page';
 import { metricRows } from '@/lib/rows';
+import { Head } from '@/components/layout';
 
 export const metadata: Metadata = { title: 'Metrics' };
 export default async function Metrics({ params }: PageProps) {

@@ -19,7 +19,7 @@ export function nuclearTopics(kb: KnowledgeBase): TopicDef[] {
 
   return [
     { id: 'usa_triso', group: 'Geography', name: 'USA TRISO', blurb: 'US fabricators, enrichers, HTGR developers and the DOE programs feeding them.',
-      core: () => ids(e => cc(e) === 'US' && (has(e, ...TRISO_TAGS) || role(e, 'fuel_fabricator', 'fuel_fabricator_planned'))).concat('stage_5') },
+      core: () => ids(e => cc(e) === 'US' && has(e, ...TRISO_TAGS)).concat('stage_5') },
     { id: 'china_triso', group: 'Geography', name: 'China TRISO', blurb: 'Fuel makers, labs and the pebble-bed program in China, plus their links abroad.', core: country(['CN']) },
     { id: 'canada', group: 'Geography', name: 'Canada', blurb: 'Canadian uranium, conversion, and SMR and HTGR projects.', core: country(['CA'], ['country_canada']) },
     { id: 'russia', group: 'Geography', name: 'Russia', blurb: 'Enrichment exposure to Russia and the US import ban.', core: country(['RU']) },
@@ -32,8 +32,17 @@ export function nuclearTopics(kb: KnowledgeBase): TopicDef[] {
     { id: 'conversion', group: 'Supply chain', name: 'Conversion', blurb: 'U3O8 to UF6 converters and their capacity.', core: stage('stage_2', ['converter']) },
     { id: 'enrichment', group: 'Supply chain', name: 'Enrichment', blurb: 'Centrifuge and laser enrichers producing LEU, LEU+ and HALEU.', core: stage('stage_3', ['enricher']) },
     { id: 'deconversion', group: 'Supply chain', name: 'Deconversion', blurb: 'UF6 back to oxide or metal before fuel fabrication.', core: () => [...stage('stage_4', [])(), ...ids(e => has(e, 'deconversion', 'metallization'))] },
-    { id: 'fabrication', group: 'Supply chain', name: 'TRISO fabrication', blurb: 'Kernel, coating and compact production lines, operating and planned.', core: stage('stage_5', ['fuel_fabricator', 'fuel_fabricator_planned']) },
+    { id: 'fabrication', group: 'Supply chain', name: 'TRISO fabrication', blurb: 'Kernel, coating and compact production lines, operating and planned.', core: stage('stage_5', []) },
+    { id: 'todays_fuel', group: 'Supply chain', name: 'Today’s fuel', blurb: 'Rods and assemblies for the water-cooled reactors running now.', core: stage('stage_fuel', ['conventional_fuel_fabricator']) },
     { id: 'reactors', group: 'Supply chain', name: 'Reactors', blurb: 'Reactor developers, designs and the sites they deploy to.', core: () => [...stage('stage_6', ['reactor_developer', 'reactor_design'])(), ...ids(e => e.entity_type === 'product_model')] },
+
+    { id: 'construction', group: 'Beside the chain', name: 'Construction', blurb: 'Who engineers, builds and manages the plants.', core: stage('stage_construction', ['builder']) },
+    { id: 'components', group: 'Beside the chain', name: 'Vessels & components', blurb: 'Forgings, vessels, pumps, valves, turbines and controls.', core: stage('stage_components', ['component_manufacturer']) },
+    { id: 'graphite', group: 'Beside the chain', name: 'Nuclear graphite', blurb: 'Blocks and pebbles that slow neutrons in high-temperature reactors.', core: stage('stage_graphite', []) },
+    { id: 'helium', group: 'Beside the chain', name: 'Helium', blurb: 'The coolant of high-temperature gas reactors, and who produces it.', core: stage('stage_helium', []) },
+    { id: 'transport', group: 'Beside the chain', name: 'Transport & casks', blurb: 'Who moves uranium and fuel, and who makes the approved packages.', core: stage('stage_transport', ['transporter']) },
+    { id: 'testing', group: 'Beside the chain', name: 'Fuel testing', blurb: 'Reactors and labs that irradiate new fuel and examine it.', core: stage('stage_testing', []) },
+    { id: 'used_fuel', group: 'Beside the chain', name: 'Used fuel & waste', blurb: 'Storage, recycling and disposal after the reactor.', core: stage('stage_used_fuel', ['waste_manager']) },
 
     { id: 'ai_datacenters', group: 'Demand', name: 'AI data centers', blurb: 'Hyperscalers and data-center operators buying or backing nuclear power.',
       core: () => [...ids(e => role(e, 'hyperscaler') || has(e, 'data_center_power')), ...linked(['OFFTAKES_POWER_FROM'], 'from')] },

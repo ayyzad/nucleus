@@ -2,7 +2,7 @@
  * Where the data lives. With DATABASE_URL set that is Postgres. Without it, it is one JSON file per industry in /data,
  * which Git ignores, and where there is none yet, the made-up sample in /sample.
  */
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Dataset, IndustryConfig } from '@/industries/types';
 import { pgStore } from './pg';
@@ -39,7 +39,10 @@ export function fileStore(root = process.cwd(), deployed = false): Store {
   // your own data hides the sample completely, so the two never mix
   const held = async () => { const own = await names('data'); return own.length ? { dir: 'data', list: own } : { dir: 'sample', list: await names('sample') }; };
   const version = async (dir: string, name: string) => { const s = await stat(at(dir, `${name}.json`)); return `${dir}:${s.mtimeMs}:${s.size}`; };
-  const put = async (industry: string, d: Dataset) => { await mkdir(at('data'), { recursive: true }); await writeFile(at('data', `${industry}.json`), asFile(industry, d)); };
+  const put = async (industry: string, d: Dataset) => { await mkdir(at('data'), { recursive: true }); const to = at('data', `${industry}.json`); await writeFile(`${to}.part`, asFile(industry, d)); await rename(`${to}.part`, to); };
+  // looking at the version and writing are two steps, so saves wait for each other: otherwise two pages of a run could both pass the look
+  let queue: Promise<unknown> = Promise.resolve();
+  const inTurn = <T>(fn: () => Promise<T>): Promise<T> => { const mine = queue.then(fn, fn); queue = mine.catch(() => {}); return mine; };
   const store: Store = {
     where: 'files',
     async blocked() {
@@ -54,9 +57,11 @@ export function fileStore(root = process.cwd(), deployed = false): Store {
     async write(ind, base, change) {
       const no = await store.blocked();
       if (no) throw new Error(no);
-      const { version: now, ...old } = await store.read(ind);
-      if (now !== base) throw new StaleError('The data changed while this was being saved.');
-      await put(ind.slug, { ...old, ...Object.fromEntries(Object.entries(change).filter(([, v]) => v)) } as Dataset);
+      await inTurn(async () => {
+        const { version: now, ...old } = await store.read(ind);
+        if (now !== base) throw new StaleError('The data changed while this was being saved.');
+        await put(ind.slug, { ...old, ...Object.fromEntries(Object.entries(change).filter(([, v]) => v)) } as Dataset);
+      });
     },
     async create(ind, data) {
       if ((await names('data')).includes(ind.slug)) throw new Error(`There is data for ${ind.slug} already.`);

@@ -1,0 +1,10 @@
+/* Search window, note box and code. */
+/* ---------- Command palette ---------- */
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: var(--z-scrim); }
+.cmd { position: fixed; top: 10vh; left: 50%; transform: translateX(-50%); z-index: var(--z-search); width: min(620px, calc(100% - 2 * var(--sp-4))); background: var(--surface); border: 1px solid var(--line-strong); }
+.cmd input { width: 100%; padding: var(--sp-4) var(--sp-4); background: none; border: 0; border-bottom: 1px solid var(--line); font-size: var(--t-card); outline: none; }
+.cmd-list { max-height: 52vh; overflow-y: auto; }
+.cmd-one { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-4); cursor: pointer; } .cmd-one[data-highlighted] { background: var(--surface-3); } .cmd-one .t { margin-left: auto; color: var(--faint); font-size: var(--t-detail); white-space: nowrap; }
+.note-box { width: 100%; min-height: 76px; background: var(--surface-2); border: 1px solid var(--line-strong); padding: var(--sp-2) var(--sp-3); font-size: var(--t-body); resize: vertical; }
+pre.code { overflow-x: auto; background: var(--surface-2); border: 1px solid var(--line); padding: var(--sp-3) var(--sp-3); font: var(--t-detail)/1.55 var(--font-mono); }
+code { font-family: var(--font-mono); }

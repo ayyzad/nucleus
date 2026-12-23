@@ -13,14 +13,14 @@ const HEAD = 46, PAD = 12, GUT = 26;
 
 const byWeight = (a: GNode, b: GNode) => +b.focus - +a.focus || b.deg - a.deg || a.name.localeCompare(b.name);
 
-/** Pack cards into a frame, filling columns top to bottom. */
+/** Pack cards into a frame, filling columns top to bottom. A frame is never narrower than its title. */
 function pack(id: string, title: string, list: GNode[], x: number, y: number, rows: number, cardW = CARD.w): { frame: Frame; placed: Placed[] } {
   const cols = Math.max(1, Math.ceil(list.length / rows));
   const used = Math.min(rows, Math.max(1, list.length));
   const placed = list.map((n, i): Placed => ({
     id: n.id, w: cardW, h: CARD.h, x: x + PAD + Math.floor(i / rows) * (cardW + CARD.gap), y: y + HEAD + (i % rows) * (CARD.h + CARD.gap),
   }));
-  return { placed, frame: { id: `f:${id}`, title, count: list.length, x, y, w: PAD * 2 + cols * cardW + (cols - 1) * CARD.gap, h: HEAD + used * (CARD.h + CARD.gap) - CARD.gap + PAD } };
+  return { placed, frame: { id: `f:${id}`, title, count: list.length, x, y, w: Math.max(PAD * 2 + cols * cardW + (cols - 1) * CARD.gap, title.length * 11 + 60), h: HEAD + used * (CARD.h + CARD.gap) - CARD.gap + PAD } };
 }
 
 export function bounds(l: Layout) {
@@ -42,13 +42,14 @@ function largest(options: number[], make: (n: number) => Layout, aspect: number)
 }
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-/** The supply chain left to right, with capital, government and people running underneath. */
+const under = (l: LaneLite) => l.kind === 'band' || l.kind === 'support';
+/** The supply chain left to right, with the supporting steps, capital, government and people running underneath. */
 export const chainLayout = (nodes: GNode[], lanes: LaneLite[], aspect = 1.6) => largest(range(6, 34), rows => chainAt(nodes, lanes, rows), aspect);
 
 function chainAt(nodes: GNode[], lanes: LaneLite[], rows: number): Layout {
   const frames: Frame[] = [], placed: Placed[] = [];
   const of = (id: string) => nodes.filter(n => n.lane === id && n.type !== 'stage').sort(byWeight);
-  const chain = lanes.filter(l => l.kind !== 'band' && of(l.id).length); // a filter can empty a step; its number still shows the gap
+  const chain = lanes.filter(l => !under(l) && of(l.id).length); // a filter can empty a step; its number still shows the gap
   let x = 0;
   for (const l of chain) {
     const p = pack(l.id, `${l.index}. ${l.name}`, of(l.id), x, 0, rows);
@@ -58,7 +59,7 @@ function chainAt(nodes: GNode[], lanes: LaneLite[], rows: number): Layout {
   const width = Math.max(x - GUT, 4 * (CARD.w + CARD.gap));
   const tall = Math.max(0, ...frames.map(f => f.h));
   frames.forEach(f => { f.h = tall; });
-  const bands = lanes.filter(l => l.kind === 'band').map(l => ({ l, list: of(l.id) })).filter(b => b.list.length);
+  const bands = lanes.filter(under).map(l => ({ l, list: of(l.id) })).filter(b => b.list.length);
   const cells = bands.reduce((s, b) => s + b.list.length, 0);
   const slots = Math.floor((width - bands.length * PAD * 2 - (bands.length - 1) * GUT) / (CARD.w + CARD.gap));
   const bandRows = Math.max(3, Math.ceil(cells / Math.max(1, slots - bands.length)));
@@ -99,7 +100,7 @@ type Sim = SimulationNodeDatum & { id: string; r: number; lane: number };
 export function forceLayout(nodes: GNode[], links: GEdge[], lanes: LaneLite[], center?: string, aspect = 1.6): Layout {
   const have = new Set(nodes.map(n => n.id));
   const edges = links.filter(e => have.has(e.from) && have.has(e.to));
-  const laneX = new Map(lanes.filter(l => l.kind !== 'band').map((l, i, a) => [l.id, (i / Math.max(1, a.length - 1) - .5)]));
+  const laneX = new Map(lanes.filter(l => !under(l)).map((l, i, a) => [l.id, (i / Math.max(1, a.length - 1) - .5)]));
   const deg = new Map<string, number>();
   edges.forEach(e => { deg.set(e.from, (deg.get(e.from) ?? 0) + 1); deg.set(e.to, (deg.get(e.to) ?? 0) + 1); });
   const spread = 140 * Math.sqrt(nodes.length);
@@ -209,6 +210,29 @@ export function hopSet(edges: GEdge[], from: string, hops: number): Set<string> 
   let edge = [from];
   for (let i = 0; i < hops; i++) edge = edge.flatMap(id => (adj.get(id) ?? []).filter(x => !seen.has(x) && seen.add(x)));
   return seen;
+}
+
+/**
+ * What lights up around one entity: its own links, and through a financing round to the other side of the deal.
+ * A round is only how the money moved, so a backer reaches the company, and the company its backers. Two backers of one round stay apart.
+ */
+export function around(edges: GEdge[], at: string, round: (id: string) => boolean): { ids: Set<string>; links: Set<string> } {
+  const own = edges.filter(e => e.from === at || e.to === at), links = new Set(own.map(e => e.id)), ids = new Set([at, ...own.flatMap(e => [e.from, e.to])]);
+  for (const e of own) {
+    const via = e.from === at ? e.to : e.from;
+    if (!round(via)) continue;
+    const raised = e.type === 'RAISED_FINANCING';
+    for (const x of edges) if ((x.from === via || x.to === via) && (x.type === 'RAISED_FINANCING') !== raised) { links.add(x.id); ids.add(x.from).add(x.to); }
+  }
+  return { ids, links };
+}
+
+/** The same, where the whole route of each deal is known: everything on a route through this entity lights up, from end to end. Null when no route passes it. */
+export function along(edges: GEdge[], at: string, trails: string[][]): { ids: Set<string>; links: Set<string> } | null {
+  const mine = trails.filter(t => t.includes(at));
+  if (!mine.length) return null;
+  const pairs = new Set(mine.flatMap(t => t.slice(1).flatMap((b, i) => [`${t[i]}>${b}`, `${b}>${t[i]}`])));
+  return { ids: new Set(mine.flat()), links: new Set(edges.filter(e => pairs.has(`${e.from}>${e.to}`)).map(e => e.id)) };
 }
 
 /** Up to `max` shortest routes between two entities. */

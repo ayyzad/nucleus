@@ -83,6 +83,8 @@ export function applyChangeset(input: KnowledgeBase, cs: Changeset, origin: Orig
       fields.push({ entity: e.id, field: f.field, from: e.listing!.ticker, to: null });
       e.listing = null;
     } else {
+      if (f.field === 'location.country_code' && f.to !== null && !/^[A-Z]{2}$/.test(String(f.to))) { bad.push(`${what} needs a two-letter country code, such as US.`); continue; }
+      if (a === 'location' && !e.location) e.location = { city: null, region_or_state: null, country_code: null, scope_note: null };
       const box = (b ? e[a] : e) as Record<string, string | number | null> | null;
       if (!box) { bad.push(`${what} does not apply to ${e.name}.`); continue; }
       const k = b ?? a, from = box[k];
@@ -180,6 +182,11 @@ export function applyChangeset(input: KnowledgeBase, cs: Changeset, origin: Orig
   }
   const orphan = [...touched.sources].filter(id => { const s = kb.sources[id]; return !s.referenced_entity_ids.length && !s.referenced_relationship_ids.length; });
   orphan.forEach(id => { delete kb.sources[id]; touched.sources.delete(id); notes.push(`${id} was dropped because nothing cites it.`); });
+
+  // the word list the research reads grows with the data
+  const v = kb.meta.domain_vocab;
+  v.roles = uniq([...v.roles, ...cs.entities.flatMap(e => e.roles)]).sort();
+  v.relationship_types = uniq([...v.relationship_types, ...cs.links.map(l => l.type)]).sort();
 
   kb.meta.counts = { entities: kb.entities.length, relationships: kb.relationships.length, sources: Object.keys(kb.sources).length, unverified_claims: kb.unverified_claims.length, open_gaps: kb.open_gaps.length };
   const day = now.slice(0, 10);

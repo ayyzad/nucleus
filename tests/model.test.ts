@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { Dataset } from '@/industries/types';
-import { chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Placed } from '@/components/graph/layout';
+import { join, type Dataset } from '@/industries/types';
+import { along, around, chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Placed } from '@/components/graph/layout';
 import { configCheck, integrity } from '@/lib/check';
-import { capacityBars, pairings } from '@/lib/focus';
+import { capacityBars, pairings, supplyFlow } from '@/lib/focus';
 import { fmtDate, human, metricValue, money, toCSV } from '@/lib/format';
-import { backers, backersOf, chainRead, deals, listedWaysIn, lookThrough, peopleRows, seats } from '@/lib/invest';
+import { backers, backersOf, chainRead, deals, isLoan, listedWaysIn, lookThrough, peopleRows, period, seats, trails } from '@/lib/invest';
 import { lensRings } from '@/lib/lens';
 import { BANDS, getModel } from '@/lib/model';
 import { problemsIn } from '@/lib/updates/gate';
@@ -77,6 +77,19 @@ test('who fuels whom', () => {
   assert.deepEqual([rows.get('larchmoor')!.inputs, rows.get('larchmoor')!.allocations], [[], []]);
 });
 
+test('who fuels whom is drawn through the maker, never around it', () => {
+  const flow = supplyFlow(m, ind.focus!), at = new Map(flow.columns.flatMap((c, i) => c.ids.map(id => [id, i] as const)));
+  assert.ok(flow.edges.every(e => !(at.get(e.from) === 0 && at.get(e.to)! > 1)), 'a line skips the maker');
+  assert.ok(flow.trails.every(t => t.every((id, i) => !i || at.get(id)! === at.get(t[i - 1])! + 1)), 'a route skips a column');
+  const leg = flow.edges.find(e => e.from === 'dogthorn')!;
+  assert.deepEqual([leg.to, leg.say, leg.fwd], ['elmhollow', `for ${m.nodeById.get('junipence')!.short}`, true]);
+  assert.ok(flow.trails.some(t => t.join() === 'dogthorn,elmhollow,junipence,sample_army'));
+  // nobody named yet: the gap is a card, not a line that jumps over the column
+  const bare = structuredClone(sample()); bare.kb.relationships = bare.kb.relationships.filter(r => r.from_id !== 'elmhollow');
+  const gap = supplyFlow(getModel(join(config, bare)), ind.focus!);
+  assert.ok(gap.edges.some(e => e.from === 'dogthorn' && e.to === 'none:junipence')); assert.ok(gap.columns[1].ids.includes('none:junipence'));
+});
+
 test('each deal is counted once', () => {
   const ds = deals(m);
   assert.equal(new Set(ds.map(d => d.id)).size, ds.length);
@@ -142,4 +155,27 @@ test('formatting', () => {
   assert.equal(human('series_b'), 'Series B'); assert.equal(human('leu_plus'), 'LEU plus'); assert.equal(human('ab1_annual_capacity'), 'AB-1 annual capacity'); assert.equal(human('phase_1_uf6'), 'Phase 1 UF6');
   assert.equal(metricValue({ value: null, min_value: 1, max_value: 5, qualifier: 'range', unit: 'MWe' }), '1–5');
   assert.equal(toCSV(['a'], [['x, "y"']]), 'a\n"x, ""y"""');
+});
+
+test('a round lights up the people behind each firm, and only those tied to it', () => {
+  const e = (from: string, to: string) => ({ ...m.edges[0], id: `${from}${to}`, from, to }), edges = [e('p1', 'f'), e('p2', 'f'), e('f', 'r1'), e('f', 'r2'), e('c', 'r1'), e('c', 'r2')];
+  const ways = [['p1', 'f', 'r1', 'c'], ['p2', 'f', 'r2', 'c']], got = along(edges, 'r1', ways)!;
+  assert.deepEqual([...got.ids].sort(), ['c', 'f', 'p1', 'r1']); assert.deepEqual([...got.links].sort(), ['cr1', 'fr1', 'p1f']);
+  assert.ok(!along(edges, 'p2', ways)!.ids.has('r1')); assert.equal(along(edges, 'x', ways), null);
+  const all = trails(m); assert.ok(all.some(t => t.length === 4));
+  for (const b of backers(m)) for (const p of b.positions) for (const h of p.people) if (h.rounds.length) assert.ok(all.filter(t => t[0] === h.id && t[1] === b.id && t[3] === p.company).every(t => h.rounds.includes(t[2])));
+});
+
+test('a backer lights up the company behind the round, and not the other backers', () => {
+  const round = m.R.find(r => r.type === 'RAISED_FINANCING' && m.R.filter(x => x.to_id === r.to_id && x.type === 'PARTICIPATES_IN_FINANCING').length > 1)!, backers = m.R.filter(x => x.to_id === round.to_id && x.type === 'PARTICIPATES_IN_FINANCING').map(x => x.from_id);
+  const edges = m.edges.filter(e => e.from === round.to_id || e.to === round.to_id), isRound = (id: string) => m.get(id).entity_type === 'financing_round';
+  assert.deepEqual([...around(edges, backers[0], isRound).ids].sort(), [backers[0], round.to_id, round.from_id].sort());
+  assert.ok(backers.every(b => around(edges, round.from_id, isRound).ids.has(b)));
+});
+
+test('money totals say which years they cover, what is recent and what has no date, and keep loans apart from grants', () => {
+  const d = (date: string | null, amount: number, note = '', entity: string | null = null) => ({ date, amount, note, entity }) as ReturnType<typeof deals>[number];
+  assert.deepEqual(period([d('2021-01-01', 5), d('2026-03-01', 7), d(null, 9), d('2025-06-30', 2)], '2026-06-30'), { first: '2021', last: '2026', undated: 1, year: 7 });
+  assert.deepEqual(period([d(null, 1)], '2026-06-30'), { first: null, last: null, undated: 1, year: 0 });
+  assert.ok(isLoan(d(null, 1, 'Loan guarantee for a restart')) && !isLoan(d(null, 1, 'Matching grant')) && !isLoan(d(null, 1, 'A loan', 'round')));
 });

@@ -5,9 +5,11 @@ import { useCallback, useState, useSyncExternalStore } from 'react';
 import { fmtDate } from '@/lib/format';
 import type { Signal } from '@/lib/updates/types';
 import { useInd } from './ctx';
+import { Button, Choose, Pick, Press } from './controls';
 import { call, Gate, useSetup } from './Gate';
 import { useFilters } from './store';
 import { Ent, type EntLite } from './ui';
+import { Bar, Cell, Grid } from './layout';
 
 export interface SignalRow extends Signal { ent: EntLite | null; checkName: string }
 const EMPTY: string[] = [];
@@ -25,19 +27,19 @@ export function SignalList({ rows, checks }: { rows: SignalRow[]; checks: { id: 
   const { base, slug } = useInd(), { read, mark } = useRead(slug), { f, set } = useFilters({ check: '', show: 'new' }), [max, setMax] = useState(40);
   const list = rows.filter(r => (!f.check || r.check === f.check) && (f.show === 'all' || !read.includes(r.id)));
   return (<>
-    <div className="filters">
-      <select className="inp" aria-label="Check" value={f.check} onChange={e => set({ check: e.target.value })}><option value="">Every check</option>{checks.map(c => <option key={c.id} value={c.id}>{c.name} ({rows.filter(r => r.check === c.id).length})</option>)}</select>
-      <div className="seg">{[['new', 'Unread'], ['all', 'All']].map(([v, l]) => <button key={v} aria-pressed={f.show === v} onClick={() => set({ show: v })}>{l}</button>)}</div>
+    <Bar>
+      <Pick label="Every check" value={f.check} onChange={check => set({ check })} options={checks.map(c => [c.id, `${c.name} (${rows.filter(r => r.check === c.id).length})`])} />
+      <Choose label="Show" value={f.show} onChange={show => set({ show })} options={[['new', 'Unread'], ['all', 'All']]} />
       <span className="count" aria-live="polite">{list.length} of {rows.length}</span>
-    </div>
-    <div className="cells" style={{ marginTop: 10 }}><div className="cell flush">
+    </Bar>
+    <Grid><Cell flush>
       {list.length ? <ul className="rows signals">{list.slice(0, max).map(r => (
         <li key={r.id}><span className="d num muted xs">{fmtDate(r.date)}</span>
           <div>{r.ent && <Ent {...r.ent} />}<p>{r.url ? <a className="link" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</p>{r.detail && <p className="muted">{r.detail}</p>}</div>
-          <div className="acts"><Link className="btn" href={`${base}/ask?q=${encodeURIComponent(`${r.title}.${r.url ? ` ${r.url}` : ''} What does this change for an investor, and should the data be updated?`)}`}>Ask about it</Link><button className="btn ghost" onClick={() => mark(r.id, !read.includes(r.id))}>{read.includes(r.id) ? 'Mark unread' : 'Mark read'}</button></div></li>))}</ul>
+          <div className="acts"><Link className="btn" href={`${base}/ask?q=${encodeURIComponent(r.search ? `${r.ent?.name ?? ''}: find out what is missing here, with sources. ${r.title}.` : `${r.title}.${r.url ? ` ${r.url}` : ''} What does this change for an investor, and should the data be updated?`)}`}>Ask about it</Link><Button kind="ghost" onClick={() => mark(r.id, !read.includes(r.id))}>{read.includes(r.id) ? 'Mark unread' : 'Mark read'}</Button></div></li>))}</ul>
         : <p className="empty">{rows.length ? 'Nothing unread here.' : 'Nothing noticed yet. The first run fills this in.'}</p>}
-      {list.length > max && <button className="more" onClick={() => setMax(max + 40)}>Show {Math.min(40, list.length - max)} more</button>}
-    </div></div>
+      {list.length > max && <Press className="more" onClick={() => setMax(max + 40)}>Show {Math.min(40, list.length - max)} more</Press>}
+    </Cell></Grid>
   </>);
 }
 
@@ -53,6 +55,6 @@ export function RunChecks({ checks }: { checks: { id: string; name: string }[] }
     }
     setMsg(`Done. ${found} new.${failed.length ? ` Failed: ${failed.join('; ')}` : ''}`); setBusy(false); router.refresh();
   };
-  if (!open) return <button className="btn" onClick={() => setOpen(true)}>Run the checks now</button>;
-  return <Gate state={gate} what="Running checks" only={['A password', 'A place to save']}><div className="filters"><button className="btn primary" disabled={busy} onClick={run}>{busy ? 'Running…' : 'Run all of them'}</button>{msg && <span className="small" role="status">{msg}</span>}</div></Gate>;
+  if (!open) return <Button onClick={() => setOpen(true)}>Run the checks now</Button>;
+  return <Gate state={gate} what="Running checks" only={['A password', 'A place to save']}><Bar><Button kind="primary" disabled={busy} onClick={run}>{busy ? 'Running…' : 'Run all of them'}</Button>{msg && <span className="small" role="status">{msg}</span>}</Bar></Gate>;
 }
