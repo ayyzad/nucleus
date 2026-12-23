@@ -201,7 +201,7 @@ A fact the stronger model rejects is left out, and the page's row on the Updates
 
 - A day stops at about $2 of AI models: three quarters for the news, a quarter for looking up what is missing. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
 - Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
-- `RESEARCH_SAVE=review` holds everything for you.
+- `RESEARCH_SAVE=review` holds every fact for you. Headlines still appear by themselves, but only from sites the data already relies on, and without a summary.
 - `npm run research -- --url https://…` reads one page you choose. `-- --about its_id` searches for one company, by its id in the data.
 - Your own searches and sites to skip go in your data, under `picks.research`.
 

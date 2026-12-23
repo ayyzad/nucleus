@@ -18,7 +18,7 @@ import { openRouter, readerKey } from './openrouter';
 import { liveOpen, type Open } from './page';
 import { faults, sort } from './rules';
 import { asked, day, liveSearch, queries, researchKeys, wanted, type Found, type Search } from './search';
-import { host, skipped } from './sites';
+import { host, knownSite, skipped } from './sites';
 
 export const RESEARCH = 'research', LOOKUP = 'lookup';
 /** How the day's budget is split between the news and the questions of the gap check. */
@@ -98,8 +98,9 @@ async function find(store: Store, cfg: IndustryConfig, ind: Industry, d: Deps, o
   if (o.gaps) qs.forEach((_, i) => got[i]?.forEach(f => { const k = urlKey(f.url); if (!asker.has(k)) asker.set(k, i); }));
   const turn = (f: Found) => { const q = asker.get(urlKey(f.url)) ?? -1, n = (turns.get(q) ?? 0) + 1; turns.set(q, n); return n; };
   const add = [...stories.map(s => page(batch[s.best], 'waiting', o.gaps ? turn(batch[s.best]) : RANK[s.value], s.what, s.others.map(i => batch[i].url))), ...batch.flatMap((f, i) => (chosen.has(i) ? [] : [page(f, 'skipped', 9, 'Passed over from its title and excerpt.')]))];
-  // a recent story about somebody on file is news, whether or not a fact comes out of it
-  const news = stories.flatMap((s): NewsItem[] => { const f = batch[s.best], about = subjects(ind, `${f.title}\n${s.what}`).slice(0, 6); return f.date && f.date >= day(today, -45) && f.date <= today && about.length ? [{ date: f.date, title: f.title.slice(0, 300), url: f.url, publisher: host(f.url), about, ...(s.what ? { point: s.what } : {}), ...(s.value === 'high' ? { top: true } : {}) }] : []; });
+  // a recent story about somebody on file is news, whether or not a fact comes out of it. It shows without anyone looking at it first, so only
+  // from sites already relied on, never in place of a story on file, and in review mode in the publisher's own words alone
+  const shown = new Set((ind.picks.news ?? []).map(x => x.url)), news = stories.flatMap((s): NewsItem[] => { const f = batch[s.best], about = subjects(ind, `${f.title}\n${s.what}`).slice(0, 6); return knownSite(ind.kb, f.url) && !shown.has(f.url) && f.date && f.date >= day(today, -45) && f.date <= today && about.length ? [{ date: f.date, title: f.title.slice(0, 300), url: f.url, publisher: host(f.url), about, ...(s.what && !o.review ? { point: s.what } : {}), ...(s.value === 'high' ? { top: true } : {}) }] : []; });
   d.say?.(`${n(stories.length, 'story', 'stories')} worth reading`);
   await save(store, cfg, { ...(news.length ? { picks: (old: Picks) => ({ ...old, news: addNews(old.news ?? [], news) }) } : {}), origin: 'auto', message: `Research: ${n(add.length, 'page')} found`, inbox: old => { const have = new Set(old.pages.map(p => p.id)); return tidy(asked({ ...old, pages: [...add.filter(p => !have.has(p.id)), ...old.pages] }, done, today), today); } }, now);
   return { searches: done.length, found: batch.length, errors: [...new Set(errors)], questions, chosen: add.filter(p => p.state === 'waiting').map(p => p.id) };
