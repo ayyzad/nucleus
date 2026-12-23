@@ -1,7 +1,9 @@
 /** Who holds the top of a company: chief executive, finance chief, chair or president. */
 const TOP = /\b(chief executive|ceo|chief financial|cfo|chair(?:man|woman|person)?|president)\b/gi;
+/** A vice president or a former chief is not the top. Only that post is set aside: "CEO and Vice Chairman" still runs the company. */
+const LESSER = /\b(?:vice|deputy|assistant(?: to the)?|former|interim)[\s-]+(?:chief executive(?: officer)?|ceo|chief financial(?: officer)?|cfo|chair(?:man|woman|person)?|president)\b/g;
 /** Every top post a title names: "Chairman, President and CEO" is three. */
-export const posts = (t: string): string[] => (/\b(vice|deputy|assistant|former|interim)\b/i.test(t) ? [] : [...new Set([...t.toLowerCase().matchAll(TOP)].map(([, m]) => (/exec|ceo/.test(m) ? 'chief executive' : /fin|cfo/.test(m) ? 'chief financial officer' : /^chair/.test(m) ? 'chair' : 'president')))]);
+export const posts = (t: string): string[] => [...new Set([...t.toLowerCase().replace(LESSER, ' ').matchAll(TOP)].map(([, m]) => (/exec|ceo/.test(m) ? 'chief executive' : /fin|cfo/.test(m) ? 'chief financial officer' : /^chair/.test(m) ? 'chair' : 'president')))];
 const FILLER = /^(co|founder|president|and|of|the|chief|executive|operating|financial|technology|officer|ceo|cfo|coo|cto|chair|chairman|chairwoman|chairperson|managing|director|board|member|group|company|corporation|corp|inc|ltd|llc|plc)$/;
 const UNIT = /^(division|operations|business|unit|segment|subsidiary|region|americas?|usa|us|uk|canada|europe|asia|africa|france|germany|japan|korea|china|india|australia)$/;
 /**

@@ -7,6 +7,7 @@ import { foundNobody, missing } from '@/lib/research/chain';
 import { Spend, type AskClaude } from '@/lib/research/claude';
 import { firstHand, needsBacking, origins, site, type Backing } from '@/lib/research/confirm';
 import { factsOf } from '@/lib/research/facts';
+import { posts } from '@/lib/research/posts';
 import { sort } from '@/lib/research/rules';
 import { research } from '@/lib/research/run';
 import { lookups, type Found } from '@/lib/research/search';
@@ -40,13 +41,19 @@ test('what waits, and what one page is enough for', () => {
   for (const [k, c] of yes) assert.ok(need(c), k); for (const [k, c] of no) assert.ok(!need(c), k);
 });
 
+test('a lesser post beside a top one hides nothing', () => {
+  assert.deepEqual(posts('CEO and Vice Chairman'), ['chief executive']); assert.deepEqual(posts('Chief Executive Officer, former CFO'), ['chief executive']); assert.deepEqual(posts('Vice President and Chief Financial Officer'), ['chief financial officer']);
+  for (const t of ['Executive Vice President', 'Vice-Chair', 'Former CEO', 'Assistant to the President', 'Interim CEO']) assert.deepEqual(posts(t), [], t);
+});
+
 test('the company, a government and a press release are enough by themselves', () => {
   const c = change({ dates: [{ entity: 'larchmoor', event_key: 'x', label: 'Acquired', event_type: 'corporate', is_target: false, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }] }), f = factsOf(kb, c)[0], is = (url: string, known = true, text = '') => firstHand(kb, c, f, url, known, text);
   assert.ok(is('https://ir.larchmoornuclear.com/a')); assert.ok(is('https://www.larchmoor-nuclear.com/a')); assert.ok(is('https://nrc.gov/a')); assert.ok(is('https://www.cnsc-ccsn.gc.ca/a'));
   assert.ok(!is('https://larchmoornuclear.com/a', false), 'a site nobody has cited could be anyone’s'); assert.ok(!is('https://larchmoornuclear-news.com/a')); assert.ok(!is('https://larchmoornuclear.com.evil.test/a')); assert.ok(!is('https://nrc.gov.evil.test/a'));
   const wire = (text: string) => is('https://www.prnewswire.com/a', false, text);
   assert.ok(wire('Larchmoor Nuclear today announced.\nSOURCE Larchmoor Nuclear, Inc.')); assert.ok(!wire('Larchmoor Nuclear was bought today.\nSOURCE Some Buyer LLC'), 'named in it, but not the issuer'); assert.ok(!wire('Larchmoor Nuclear today announced.'), 'no issuer given');
-  assert.ok(!wire('SOURCE Larchmoor Nuclear\nMore words.\nSOURCE Some Buyer LLC'), 'the wire has the last word');
+  assert.ok(!wire('SOURCE Larchmoor Nuclear\nMore words.\nSOURCE Some Buyer LLC'), 'the wire has the last word'); assert.ok(!wire(`SOURCE Larchmoor Nuclear\n${'More words. '.repeat(400)}`), 'far from the end');
+  assert.ok(!is('https://www.globenewswire.com/a', false, 'News.\nSOURCE Larchmoor Nuclear'), 'a wire that leaves it to the text');
   assert.equal(site('https://news.bbc.co.uk/x'), 'bbc.co.uk'); assert.equal(site('https://a.b.powermag.com/x'), 'powermag.com');
 });
 
@@ -79,6 +86,28 @@ test('a new chief executive and the one who leaves wait together', () => {
   // the arrival alone is not enough to push out whoever is on file
   const only = change({ entities: swap(A).entities, links: swap(A).links }), half = run(swap(B), B, wait(only, A, undefined, { ...open, relationships: open.relationships.filter(r => r.id !== boss.id) }), undefined, open);
   assert.ok(!half.save?.links.length);
+});
+
+test('every figure and every name has to be in both, or it is not confirmed', () => {
+  const vol = (max_volume: number | null, volume_unit: string | null, url: string) => deal({ properties: { max_volume, volume_unit } }, url, max_volume ? `Up to ${max_volume} in all, says ${url}` : undefined), b = (x: Changeset, w: Changeset) => run(x, B, wait(w, A, undefined, trusted), undefined, trusted);
+  assert.equal(b(vol(500, 'tonnes', B), vol(200, 'tonnes', A)).save, null); assert.equal(b(vol(500, 'tonnes', B), vol(500, 'tonnes', A)).save!.links[0].properties!.max_volume, 500);
+  for (const other of [vol(null, null, A), vol(500, 'pounds', A)]) assert.equal(b(vol(500, 'tonnes', B), other).save!.links[0].properties!.max_volume, null);
+  const event = (label: string, url: string, quote: string) => change({ dates: [{ entity: two[0].id, event_key: 'x', label, event_type: 'corporate', is_target: false, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }] }, url, quote);
+  const first = event('Acquired by Northgate Metals', A, 'Northgate Metals has bought it');
+  assert.equal(b(event('Acquired by Redwick Capital', B, 'Redwick Capital has bought it'), first).save, null, 'another buyer'); assert.ok(b(event('Bought by Northgate Metals', B, 'It now belongs to Northgate Metals'), first).save);
+});
+
+test('beside a site relied on, an unknown one adds nothing of its own', () => {
+  const one = { ...kb, sources: Object.fromEntries(Object.entries(trusted.sources).filter(([k]) => !k.startsWith(B))) }, note = (scope_note: string, url: string) => deal({ properties: { scope_note } }, url);
+  const r = run(note('And everything else', B), B, wait(note('Pumps', A), A, undefined, one), undefined, one); assert.equal(r.save!.links[0].properties!.scope_note, 'Pumps');
+});
+
+test('a page does not make itself the owner of what someone else is on file as owning', () => {
+  const other = kb.entities.find(e => e.entity_type === 'company' && e.id !== 'larchmoor')!, like = kb.relationships[0];
+  const bare = { ...kb, relationships: kb.relationships.filter(r => r.to_id !== facility.id) }, owned = { ...bare, relationships: [...bare.relationships, { ...like, id: 'owned', from_id: other.id, type: 'OWNS', to_id: facility.id, modality: 'confirmed', properties: { is_current: true } } as typeof like] };
+  const claim = change({ links: [{ from: 'larchmoor', type: 'OWNS', to: facility.id, confidence: 'medium', sources: ['s1'] }], dates: [{ entity: facility.id, event_key: 'x', label: 'Shut down', event_type: 'construction', is_target: false, date_precision: 'day', start_date: '2026-12-01', end_date: '2026-12-01', sources: ['s1'] }] });
+  const own = (on: typeof kb, part: string) => firstHand(on, claim, factsOf(on, claim).find(f => f.part === part)!, 'https://larchmoornuclear.com/a', true, '');
+  assert.ok(own(bare, 'links'), 'nobody else is on file'); assert.ok(!own(owned, 'links'), 'someone else is'); assert.ok(!own(owned, 'dates'), 'nor does it speak for the plant');
 });
 
 /* ---------- The whole run ---------- */

@@ -69,7 +69,8 @@ const bigStatus = (field: string, to: unknown) => (NEUTRAL.has(String(to ?? ''))
 /* ---------- First-hand ---------- */
 /** Domains only a government can have. */
 const OFFICIAL = /\.(gov|mil)(\.[a-z]{2})?$|(^|\.)(gc\.ca|canada\.ca|gouv\.fr|go\.jp|go\.kr|europa\.eu)$/;
-const WIRES = new Set(['prnewswire.com', 'prnewswire.co.uk', 'businesswire.com', 'globenewswire.com', 'accessnewswire.com', 'accesswire.com', 'newsfilecorp.com']);
+/** Newswires that end every release with a line of their own saying who paid for it. The others leave that to the text, which anyone can write. */
+const WIRES = new Set(['prnewswire.com', 'prnewswire.co.uk', 'accessnewswire.com', 'accesswire.com']), TAIL = 3000, CUT = 60_000;
 /** The name a site is registered under: "ir.centrusenergy.com" is centrusenergy.com, "news.bbc.co.uk" is bbc.co.uk. */
 export const site = (url: string) => { const p = host(url).split('.'); return p.slice(p.length > 2 && p.at(-1)!.length === 2 && /^(co|com|org|net|ac|or|gov|go|gc|gouv)$/.test(p.at(-2)!) ? -3 : -2).join('.'); };
 const flat = (s: string) => ` ${s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
@@ -78,8 +79,10 @@ const HOLDS = new Set(['OPERATES', 'OWNS', 'DEVELOPS_REACTOR_MODEL', 'BACKS_PROJ
 function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const r = f.part === 'link_edits' ? kb.relationships.find(x => x.id === cs.link_edits[f.at].link) : null;
   const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
-  const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type)).map(x => x.from_id), cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
-  return [...new Set([...ids, ...holders])].filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
+  const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
+  // whoever says they now own something does not settle it while someone else is on file as its owner
+  const l = f.part === 'links' ? cs.links[f.at] : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical');
+  return [...new Set([...ids, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
 }
 /** A company's name, and the short one in brackets. */
 const names = (s: string) => [s, ...[...s.matchAll(/\(([^)]{2,})\)/g)].map(x => x[1])].map(nameKey).filter(k => k.replace(/ /g, '').length > 2);
@@ -94,7 +97,11 @@ export function firstHand(kb: KnowledgeBase, cs: Changeset, f: Fact, url: string
   // only a company already on file speaks for itself: a page cannot bring its own witness
   const who = parties(kb, cs, f).flatMap(id => kb.entities.find(e => e.id === id)?.name ?? []);
   // anyone can pay for a release and name anyone in it, so it counts only for the issuer the wire gives at its end
-  if (WIRES.has(site(url))) { const by = nameKey([...text.matchAll(/^\s*source:?\s+(\S.{0,120})$/gim)].at(-1)?.[1] ?? ''); return !!by && who.some(n => names(n).includes(by)); }
+  if (WIRES.has(site(url))) {
+    const lines = [...text.matchAll(/^[ \t]*source:?[ \t]+(\S.{0,120})$/gim)], last = lines.at(-1), all = new Set(lines.map(l => nameKey(l[1])));
+    // two issuers, or a page cut off before its end, settle nothing
+    const by = last && all.size === 1 && text.length < CUT && last.index > text.length - TAIL ? nameKey(last[1]) : ''; return !!by && who.some(n => names(n).includes(by));
+  }
   return known && who.some(n => own(n, url));
 }
 
@@ -112,10 +119,17 @@ function apart(h: HeldChange, g: Fact, url: string, text: string): boolean {
 
 /* ---------- Whether they say the same ---------- */
 const equal = (a: number, b: number) => Math.abs(a - b) <= 0.02 * Math.max(Math.abs(a), Math.abs(b));
-const NUMBERS = ['amount_usd', 'ownership_pct'] as const, ASIDE = new Set(['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'is_current']);
+const NUMBERS = ['amount_usd', 'ownership_pct', 'min_volume', 'max_volume', 'unit_count', 'term_years'] as const, WORTH = ['amount_usd', 'post_money_valuation_usd'] as const, ASIDE = new Set(['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'is_current']);
 const over = (p: Changeset['links'][number]['properties']) => p?.is_current === false || !!p?.end_date;
 /** Two figures that differ mean two stories. One that is missing on either side does not. */
 const clash = (a: object, b: object, keys: readonly string[]) => keys.some(k => { const x = (a as Record<string, unknown>)[k], y = (b as Record<string, unknown>)[k]; return typeof x === 'number' && typeof y === 'number' && !equal(x, y); });
+
+/** Whether one page's words bear out what the other says happened: every name and number in it, and most of the rest. */
+function told(label: string, words: string): boolean {
+  const have = flat(words).trim().split(' '), stem = (w: string) => w.slice(0, 5), stems = new Set(have.map(stem)), all = label.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const exact = all.filter((w, i) => /\d/.test(w) || (i > 0 && /^\p{Lu}/u.test(w))).map(w => flat(w).trim()), rest = all.map(w => flat(w).trim()).filter(w => w.length > 3);
+  return exact.every(w => have.includes(w)) && rest.filter(w => stems.has(stem(w))).length * 2 >= rest.length;
+}
 
 function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): boolean {
   if (f.part !== g.part) return false;
@@ -135,7 +149,7 @@ function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): 
   }
   if (f.part === 'entities') {
     const x = a.entities[f.at], y = b.entities[g.at];
-    if (x.financing_details && y.financing_details) return both(x.id, y.id) && !clash(x.financing_details, y.financing_details, ['amount_usd']);
+    if (x.financing_details && y.financing_details) return both(x.id, y.id) && !clash(x.financing_details, y.financing_details, WORTH);
     return x.entity_type === y.entity_type && both(x.id, y.id) && (['regulatory_status', 'operational_status'] as const).every(k => (x.status?.[k] ?? '') === (y.status?.[k] ?? ''));
   }
   if (f.part === 'fields') { const x = a.fields[f.at], y = b.fields[g.at]; return x.field === y.field && both(x.entity, y.entity) && (typeof x.to === 'number' && typeof y.to === 'number' ? equal(x.to, y.to) : x.to === y.to); }
@@ -144,17 +158,28 @@ function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): 
   if (!both(x.entity, y.entity) || x.is_target !== y.is_target) return false;
   if (x.is_target) return x.event_key === y.event_key && x.start_date === y.start_date && x.end_date === y.end_date;
   const topic = (cs: Changeset, k: Fact) => big(kb, cs, k, () => false), negative = (s: string) => /\b(refus\w*|reject\w*|den(?:y|ied|ies)|revok\w*|withdr[ae]w\w*|shut\w*|clos\w*|cancel\w*|halt\w*|abandon\w*|suspend\w*|stop\w*|ceas\w*|decommission\w*)\b/i.test(s);
-  return x.event_type === y.event_type && topic(a, f) === topic(b, g) && negative(x.label) === negative(y.label) && x.start_date <= y.end_date && y.start_date <= x.end_date;
+  return x.event_type === y.event_type && topic(a, f) === topic(b, g) && negative(x.label) === negative(y.label) && x.start_date <= y.end_date && y.start_date <= x.end_date && told(x.label, [y.label, nameIn(kb, b, y.entity), ...g.sources.map(s => s.quote)].join(' '));
 }
 /** The facts of a waiting change that say what this one says. */
 export const matching = (kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange): Fact[] => (h.confirm ? factsOf(kb, h.change).filter(g => same(kb, cs, f, h.change, g)) : []);
 
 /** A figure only one of the two pages gives is not confirmed, so it is left off. Then both pages are cited. */
-function join(kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange, g: Fact) {
+function join(kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange, g: Fact, known: boolean) {
   const x = (cs[f.part] as { sources?: string[] }[])[f.at], y = (h.change[g.part] as unknown[])[g.at];
   const bare = (mine: object | undefined, theirs: object | undefined, keys: readonly string[]) => { for (const k of keys) if (mine && typeof (mine as Record<string, unknown>)[k] === 'number' && typeof (theirs as Record<string, unknown> | undefined)?.[k] !== 'number') (mine as Record<string, unknown>)[k] = null; };
+  // of two pages the one on a site relied on before has the last word on everything they were not compared on
+  const take = (mine: object | null | undefined, theirs: object | null | undefined, keys: string[]) => { if (mine) for (const k of keys) { const v = (theirs as Record<string, unknown> | null | undefined)?.[k]; if (v !== undefined || k in mine) (mine as Record<string, unknown>)[k] = v ?? null; } };
+  if (f.part === 'links') {
+    const p = cs.links[f.at].properties, q = h.change.links[g.at].properties;
+    // so many tonnes and so many pounds cannot be compared
+    if (p && (p.volume_unit ?? null) !== (q?.volume_unit ?? null)) Object.assign(p, { min_volume: null, max_volume: null, volume_unit: null });
+    if (!known) take(p, q, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'market_segment', 'role_title', 'program_round', 'round_stage']);
+  }
+  if (!known && f.part === 'link_edits') take(cs.link_edits[f.at].properties, h.change.link_edits[g.at].properties, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision']);
+  if (!known && f.part === 'dates') take(cs.dates[f.at], h.change.dates[g.at], ['label', 'start_date', 'end_date', 'date_precision']);
+  if (!known && f.part === 'entities') { const x = cs.entities[f.at], y = h.change.entities[g.at]; for (const k of ['description', 'location', 'status', 'listing', 'tags'] as const) if (y[k] === undefined) delete x[k]; else Object.assign(x, { [k]: structuredClone(y[k]) }); }
   if (f.part === 'links' || f.part === 'link_edits') bare((x as { properties?: object }).properties, (y as { properties?: object }).properties, NUMBERS);
-  if (f.part === 'entities') bare(cs.entities[f.at].financing_details ?? undefined, h.change.entities[g.at].financing_details ?? undefined, ['amount_usd', 'post_money_valuation_usd']);
+  if (f.part === 'entities') bare(cs.entities[f.at].financing_details ?? undefined, h.change.entities[g.at].financing_details ?? undefined, WORTH);
   for (const s of g.sources) {
     const had = cs.sources.find(z => z.url === s.url && z.quote === s.quote), ref = had?.ref ?? `second${cs.sources.length + 1}`;
     if (!had) cs.sources.push({ ...s, ref });
@@ -174,7 +199,7 @@ export function needsBacking(kb: KnowledgeBase, cs: Changeset, f: Fact, url: str
   // two sites nobody has relied on before are not enough between them
   const other = alike.find(({ h, g }) => apart(h, g, url, b.text) && (known || relies(h.confirm!.url)));
   if (!other) return { topic, repeats: alike.length > 0 };
-  join(kb, cs, f, other.h, other.g);
+  join(kb, cs, f, other.h, other.g, known);
   return null;
 }
 
