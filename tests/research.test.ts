@@ -236,14 +236,14 @@ test('reader: when OpenRouter is out the next one reads, and the run says so wit
   assert.equal(r.pages[0].saved.length, 6); assert.deepEqual(r.errors, []);
   assert.match(data.inbox.runs.find(x => x.check === 'research')!.note!, /A backup read some pages: The OpenRouter account is out of credits\./);
 });
-test('research: headlines show by themselves only from known sites, never over one on file, and plain in review mode', async () => {
+test('research: headlines show by themselves only from known sites, never over one on file, and in the publisher’s words', async () => {
   const TITLE = 'Larchmoor Nuclear raises a Series A', news = async (url: string, o: Partial<Options> = {}, had: object[] = []) => {
     const s = sample(), d = deps(claude({ drafts: Array(4).fill('Nothing new here.') }), { search: async q => (q.key.startsWith('find:topic:') ? [{ ...RESULT, title: TITLE, url }] : []) });
     return (await go(d, o, memoryStore({ ...s, picks: { ...s.picks, news: had as never } }))).data.picks.news ?? [];
   };
-  const [open] = await news(URL_); assert.equal(open.url, URL_); assert.equal(open.point, 'A new round');
+  const [open] = await news(URL_); assert.equal(open.url, URL_); assert.equal(open.title, TITLE); assert.equal(open.point, undefined);
   assert.deepEqual(await news('https://unknown-site.test/larchmoor'), []);
-  const [plain] = await news(URL_, { review: true }); assert.equal(plain.title, TITLE); assert.equal(plain.point, undefined);
+  assert.equal((await news(URL_, { review: true })).length, 1);
   const mine = { date: TODAY, title: 'Mine', url: URL_, publisher: 'Example', about: ['larchmoor'] };
   assert.deepEqual((await news(URL_, {}, [mine])).map(x => x.title), ['Mine']);
 });
