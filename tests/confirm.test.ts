@@ -125,6 +125,9 @@ test('a page does not make itself the owner of what someone else is on file as o
   assert.ok(says({ ...bare, relationships: [...bare.relationships, link('larchmoor', facility.id, { is_current: true })] }), 'the owner on file');
   // an entry already on file is no way round it
   const mine = { ...link('larchmoor', facility.id, { is_current: false }), id: 'r99999' }, edit = (properties: object, on = { ...owned, relationships: [...owned.relationships, mine] }) => { const c = change({ link_edits: [{ link: mine.id, properties, sources: ['s1'] }] }); return firstHand(on, c, factsOf(on, c).find(f => f.part === 'link_edits')!, 'https://larchmoornuclear.com/a', true, ''); };
+  for (const p of [{ is_current: true, end_date: '2040-01-01' }, { ownership_pct: 100, end_date: '2040-01-01' }, { is_current: false, ownership_pct: 100 }]) assert.ok(!edit(p), `an end that is none: ${JSON.stringify(p)}`);
+  const runs = { ...bare, relationships: [...bare.relationships, { ...link(other.id, facility.id, { is_current: true }), id: 'r99999' }, { ...link('larchmoor', facility.id, { is_current: true }), type: 'OPERATES' } as typeof like] };
+  assert.ok(!edit({ is_current: false }, runs), 'the operator does not end the ownership of another'); assert.ok(!edit({ end_date: '2026-12-01' }, runs));
   assert.ok(!edit({ is_current: true, ownership_pct: 100 }), 'claims it by an edit'); assert.ok(edit({ is_current: false }), 'says it sold'); assert.ok(edit({ ownership_pct: 100 }, { ...bare, relationships: [...bare.relationships, mine] }), 'nobody else is on file');
 });
 

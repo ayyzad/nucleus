@@ -82,9 +82,13 @@ function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
   const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
   // whoever says they now own something does not settle it while someone else is on file as its owner, and neither does whoever stands behind them
-  // an entry that is edited is held to the same, unless the edit ends it: an owner may say that it sold
-  const l = f.part === 'links' ? cs.links[f.at] : r && !over(cs.link_edits[f.at].properties) ? { from: r.from_id, to: r.to_id, type: r.type } : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
-  const about = taken ? [l!.to] : ids, holders = about.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
+  // an entry that is edited is held to the same, unless the edit ends it and says nothing else: an owner may say that it sold
+  const edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null, props = (edit?.properties ?? {}) as Record<string, unknown>;
+  const sold = props.is_current === false && (!edit?.modality || edit.modality === 'historical') && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined);
+  const l = f.part === 'links' ? cs.links[f.at] : r && !sold ? { from: r.from_id, to: r.to_id, type: r.type } : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
+  // that someone's ownership is over is for that owner to say, not for whoever runs the plant
+  const ends = !!r && OWNER.has(r.type) && r.type !== 'INVESTS_IN' && (over(edit?.properties) || edit?.modality === 'historical');
+  const about = ends ? [r.from_id] : taken ? [l!.to] : ids, holders = ends ? [] : about.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
   return [...new Set([...about, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
 }
 /** A company's name, and the short one in brackets. */
