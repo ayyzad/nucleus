@@ -79,10 +79,11 @@ const HOLDS = new Set(['OPERATES', 'OWNS', 'DEVELOPS_REACTOR_MODEL', 'BACKS_PROJ
 function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const r = f.part === 'link_edits' ? kb.relationships.find(x => x.id === cs.link_edits[f.at].link) : null;
   const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
-  const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
-  // whoever says they now own something does not settle it while someone else is on file as its owner
-  const l = f.part === 'links' ? cs.links[f.at] : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical');
-  return [...new Set([...ids, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
+  const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
+  // whoever says they now own something does not settle it while someone else is on file as its owner, and neither does whoever stands behind them
+  const l = f.part === 'links' ? cs.links[f.at] : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
+  const about = taken ? [l!.to] : ids, holders = about.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
+  return [...new Set([...about, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
 }
 /** A company's name, and the short one in brackets. */
 const names = (s: string) => [s, ...[...s.matchAll(/\(([^)]{2,})\)/g)].map(x => x[1])].map(nameKey).filter(k => k.replace(/ /g, '').length > 2);
@@ -98,9 +99,9 @@ export function firstHand(kb: KnowledgeBase, cs: Changeset, f: Fact, url: string
   const who = parties(kb, cs, f).flatMap(id => kb.entities.find(e => e.id === id)?.name ?? []);
   // anyone can pay for a release and name anyone in it, so it counts only for the issuer the wire gives at its end
   if (WIRES.has(site(url))) {
-    const lines = [...text.matchAll(/^[ \t]*source:?[ \t]+(\S.{0,120})$/gim)], last = lines.at(-1), all = new Set(lines.map(l => nameKey(l[1])));
-    // two issuers, or a page cut off before its end, settle nothing
-    const by = last && all.size === 1 && text.length < CUT && last.index > text.length - TAIL ? nameKey(last[1]) : ''; return !!by && who.some(n => names(n).includes(by));
+    const lines = [...text.matchAll(/^[^\p{L}\p{N}\n\r\u2028\u2029]*source\b.*$/gimu)], last = lines.at(-1), said = lines.map(l => nameKey(/^[ \t]*source:?[ \t]+(\S.{0,120})$/i.exec(l[0])?.[1] ?? ''));
+    // two issuers, a line that cannot be read, or a page cut off before its end settle nothing
+    const by = last && new Set(said).size === 1 && text.length < CUT && last.index > text.length - TAIL ? said[0] : ''; return !!by && who.some(n => names(n).includes(by));
   }
   return known && who.some(n => own(n, url));
 }
@@ -124,11 +125,15 @@ const over = (p: Changeset['links'][number]['properties']) => p?.is_current === 
 /** Two figures that differ mean two stories. One that is missing on either side does not. */
 const clash = (a: object, b: object, keys: readonly string[]) => keys.some(k => { const x = (a as Record<string, unknown>)[k], y = (b as Record<string, unknown>)[k]; return typeof x === 'number' && typeof y === 'number' && !equal(x, y); });
 
+/** Words an event may open with. Any other first word may be a name. */
+const OPENS = /^(?:a|an|the|its|first|new|acquired|acquires|acquisition|bought|buys|purchased|sold|sells|merged|merger|takeover|taken|signed|signs|contract|agreement|closed|closes|closing|completed|completes|completion|raised|raises|appointed|appoints|named|names|hired|hires|resigned|resigns|retired|retires|left|leaves|granted|grants|approved|approves|approval|issued|issues|awarded|awards|refused|rejected|denied|revoked|started|starts|start|began|begins|opened|opens|reopened|restarted|restarts|restart|shut|shutdown|cancelled|canceled|halted|suspended|stopped|ended|construction|production|operations?|license|licen[cs]ed|permit)$/i;
 /** Whether one page's words bear out what the other says happened: every name and number in it, and most of the rest. */
-function told(label: string, words: string): boolean {
+function told(kb: KnowledgeBase, label: string, words: string): boolean {
   const have = flat(words).trim().split(' '), stem = (w: string) => w.slice(0, 5), stems = new Set(have.map(stem)), all = label.match(/[\p{L}\p{N}]+/gu) ?? [];
-  const exact = all.filter((w, i) => /\d/.test(w) || (i > 0 && /^\p{Lu}/u.test(w))).map(w => flat(w).trim()), rest = all.map(w => flat(w).trim()).filter(w => w.length > 3);
-  return exact.every(w => have.includes(w)) && rest.filter(w => stems.has(stem(w))).length * 2 >= rest.length;
+  const exact = all.filter((w, i) => /\d/.test(w) || (/^\p{Lu}/u.test(w) && !(i === 0 && OPENS.test(w)))).map(w => flat(w).trim()), rest = all.map(w => flat(w).trim()).filter(w => w.length > 3);
+  // a name on file counts however it is written: newcleo has no capital
+  const l = flat(label), h = flat(words), named = kb.entities.flatMap(e => names(e.name)).filter(n => l.includes(` ${n} `));
+  return named.every(n => h.includes(` ${n} `)) && exact.every(w => have.includes(w)) && rest.filter(w => stems.has(stem(w))).length * 2 >= rest.length;
 }
 
 function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): boolean {
@@ -158,7 +163,9 @@ function same(kb: KnowledgeBase, a: Changeset, f: Fact, b: Changeset, g: Fact): 
   if (!both(x.entity, y.entity) || x.is_target !== y.is_target) return false;
   if (x.is_target) return x.event_key === y.event_key && x.start_date === y.start_date && x.end_date === y.end_date;
   const topic = (cs: Changeset, k: Fact) => big(kb, cs, k, () => false), negative = (s: string) => /\b(refus\w*|reject\w*|den(?:y|ied|ies)|revok\w*|withdr[ae]w\w*|shut\w*|clos\w*|cancel\w*|halt\w*|abandon\w*|suspend\w*|stop\w*|ceas\w*|decommission\w*)\b/i.test(s);
-  return x.event_type === y.event_type && topic(a, f) === topic(b, g) && negative(x.label) === negative(y.label) && x.start_date <= y.end_date && y.start_date <= x.end_date && told(x.label, [y.label, nameIn(kb, b, y.entity), ...g.sources.map(s => s.quote)].join(' '));
+  return x.event_type === y.event_type && topic(a, f) === topic(b, g) && negative(x.label) === negative(y.label) && x.start_date <= y.end_date && y.start_date <= x.end_date && told(kb, x.label, [y.label, nameIn(kb, b, y.entity), ...g.sources.map(s => s.quote)].join(' '))
+    // and the other way round, as either label may be the one that is saved
+    && told(kb, y.label, [x.label, nameIn(kb, a, x.entity), ...f.sources.map(s => s.quote)].join(' '));
 }
 /** The facts of a waiting change that say what this one says. */
 export const matching = (kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange): Fact[] => (h.confirm ? factsOf(kb, h.change).filter(g => same(kb, cs, f, h.change, g)) : []);
@@ -173,7 +180,10 @@ function join(kb: KnowledgeBase, cs: Changeset, f: Fact, h: HeldChange, g: Fact,
     const p = cs.links[f.at].properties, q = h.change.links[g.at].properties;
     // so many tonnes and so many pounds cannot be compared
     if (p && (p.volume_unit ?? null) !== (q?.volume_unit ?? null)) Object.assign(p, { min_volume: null, max_volume: null, volume_unit: null });
-    if (!known) take(p, q, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'market_segment', 'role_title', 'program_round', 'round_stage']);
+    if (!known) take(p, q, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision', 'market_segment', 'program_round', 'round_stage']);
+    // its title may add a post this page does not give
+    const at = nameIn(kb, cs, cs.links[f.at].to), mine = seats(p?.role_title, at);
+    if (!known && seats(q?.role_title, at).every(j => mine.includes(j))) take(p, q, ['role_title']);
   }
   if (!known && f.part === 'link_edits') take(cs.link_edits[f.at].properties, h.change.link_edits[g.at].properties, ['scope_note', 'status_note', 'start_date', 'end_date', 'date_precision']);
   if (!known && f.part === 'dates') take(cs.dates[f.at], h.change.dates[g.at], ['label', 'start_date', 'end_date', 'date_precision']);
