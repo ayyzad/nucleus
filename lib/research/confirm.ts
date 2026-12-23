@@ -81,15 +81,22 @@ function parties(kb: KnowledgeBase, cs: Changeset, f: Fact): string[] {
   const r = f.part === 'link_edits' ? kb.relationships.find(x => x.id === cs.link_edits[f.at].link) : null;
   const ids = f.part === 'links' ? [cs.links[f.at].from, cs.links[f.at].to] : r ? [r.from_id, r.to_id] : f.part === 'dates' ? [cs.dates[f.at].entity] : f.part === 'fields' ? [cs.fields[f.at].entity] : f.part === 'entities' ? [cs.entities[f.at].id] : [];
   const now = (x: KnowledgeBase['relationships'][number]) => x.properties.is_current !== false && !x.properties.end_date && x.modality !== 'historical';
-  // whoever says they now own something does not settle it while someone else is on file as its owner, and neither does whoever stands behind them
-  // an entry that is edited is held to the same, unless the edit ends it and says nothing else: an owner may say that it sold
-  const edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null, props = (edit?.properties ?? {}) as Record<string, unknown>;
-  const sold = props.is_current === false && (!edit?.modality || edit.modality === 'historical') && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined);
-  const l = f.part === 'links' ? cs.links[f.at] : r && !sold ? { from: r.from_id, to: r.to_id, type: r.type } : null, taken = !!l && OWNER.has(l.type) && l.type !== 'INVESTS_IN' && kb.relationships.some(x => x.to_id === l.to && x.from_id !== l.from && OWNER.has(x.type) && x.type !== 'INVESTS_IN' && now(x));
-  // that someone's ownership is over is for that owner to say, not for whoever runs the plant
-  const ends = !!r && OWNER.has(r.type) && r.type !== 'INVESTS_IN' && (over(edit?.properties) || edit?.modality === 'historical');
-  const about = ends ? [r.from_id] : taken ? [l!.to] : ids, holders = ends ? [] : about.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
-  return [...new Set([...about, ...holders])].filter(id => !taken || id !== l!.from).filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
+  const firms = (list: string[]) => [...new Set(list)].filter(id => { const t = entityIn(kb, cs, id)?.entity_type; return t && !['person', 'financing_round', 'stage', 'country'].includes(t); });
+  const owns = (type: string) => OWNER.has(type) && type !== 'INVESTS_IN', edit = f.part === 'link_edits' ? cs.link_edits[f.at] : null;
+  const o = f.part === 'links' ? { from: cs.links[f.at].from, to: cs.links[f.at].to, type: cs.links[f.at].type } : r ? { from: r.from_id, to: r.to_id, type: r.type } : null;
+  if (o && owns(o.type)) {
+    // Who owns what is for the owners to say, never for whoever runs or backs the plant.
+    const others = kb.relationships.filter(x => x.to_id === o.to && x.from_id !== o.from && owns(x.type) && now(x)).map(x => x.from_id), props = (edit?.properties ?? {}) as Record<string, unknown>;
+    // an owner may say that it sold, if the edit says nothing else
+    const sold = props.is_current === false && (!edit?.modality || edit.modality === 'historical') && Object.keys(props).every(k => ASIDE.has(k) || props[k] === null || props[k] === undefined);
+    // a claim to what someone else is on file as owning is not settled by whoever makes it
+    if (edit) return firms(sold || !others.length ? [o.from] : []);
+    // what is bought may say so itself, but a tie that is over is for the former owner to say
+    const past = over(cs.links[f.at].properties) || cs.links[f.at].modality === 'historical';
+    return firms(others.length ? (past ? others : [o.to, ...others]) : past ? [o.from] : [o.from, o.to]);
+  }
+  const holders = ids.flatMap(id => [entityIn(kb, cs, id)?.financing_details?.issuer_entity_id ?? [], kb.relationships.filter(x => x.to_id === id && HOLDS.has(x.type) && now(x)).map(x => x.from_id), kb.entities.some(e => e.id === id) ? [] : cs.links.filter(x => x.to === id && HOLDS.has(x.type)).map(x => x.from)].flat());
+  return firms([...ids, ...holders]);
 }
 /** A company's name, and the short one in brackets. */
 const names = (s: string) => [s, ...[...s.matchAll(/\(([^)]{2,})\)/g)].map(x => x[1])].map(nameKey).filter(k => k.replace(/ /g, '').length > 2);

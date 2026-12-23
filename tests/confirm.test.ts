@@ -128,6 +128,12 @@ test('a page does not make itself the owner of what someone else is on file as o
   for (const p of [{ is_current: true, end_date: '2040-01-01' }, { ownership_pct: 100, end_date: '2040-01-01' }, { is_current: false, ownership_pct: 100 }]) assert.ok(!edit(p), `an end that is none: ${JSON.stringify(p)}`);
   const runs = { ...bare, relationships: [...bare.relationships, { ...link(other.id, facility.id, { is_current: true }), id: 'r99999' }, { ...link('larchmoor', facility.id, { is_current: true }), type: 'OPERATES' } as typeof like] };
   assert.ok(!edit({ is_current: false }, runs), 'the operator does not end the ownership of another'); assert.ok(!edit({ end_date: '2026-12-01' }, runs));
+  for (const p of [{ ownership_pct: 1 }, { is_current: null }, { scope_note: 'Only a small part' }]) assert.ok(!edit(p, runs), `nor cuts it down: ${JSON.stringify(p)}`);
+  const softer = change({ link_edits: [{ link: 'r99999', modality: 'potential', sources: ['s1'] }] }); assert.ok(!firstHand(runs, softer, factsOf(runs, softer)[0], 'https://larchmoornuclear.com/a', true, ''), 'nor turns it into a plan');
+  // the same said as a new entry
+  const anew = (over: object, on: typeof kb) => { const c = change({ links: [{ from: other.id, type: 'OWNS', to: facility.id, confidence: 'medium', sources: ['s1'], ...over }] }); return firstHand(on, c, factsOf(on, c).find(f => f.part === 'links')!, 'https://larchmoornuclear.com/a', true, ''); };
+  const operated = { ...bare, relationships: runs.relationships.filter(r => r.id !== 'r99999') };
+  for (const on of [runs, operated]) for (const over of [{ properties: { is_current: false } }, { properties: { end_date: '2026-12-01' } }, { modality: 'historical' }, {}]) assert.ok(!anew(over, on), `an operator speaks for an owner: ${JSON.stringify(over)}`);
   assert.ok(!edit({ is_current: true, ownership_pct: 100 }), 'claims it by an edit'); assert.ok(edit({ is_current: false }), 'says it sold'); assert.ok(edit({ ownership_pct: 100 }, { ...bare, relationships: [...bare.relationships, mine] }), 'nobody else is on file');
 });
 
