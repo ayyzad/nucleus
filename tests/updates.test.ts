@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import { getIndustry } from '@/industries';
 import { join, type Industry } from '@/industries/types';
 import { applyChangeset, ChangesetError, urlKey } from '@/lib/updates/apply';
-import { authMode, cronOk, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, tokenOk } from '@/lib/updates/auth';
+import { NextRequest } from 'next/server';
+import { proxy } from '@/proxy';
+import { authMode, COOKIE, cronOk, isAdmin, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, tokenOk, tries } from '@/lib/updates/auth';
 import { openCalls, readState, review } from '@/lib/updates/ask';
 import { fold, runChecks, sameName, type Get } from '@/lib/updates/checks';
 import { parseDataset } from '@/lib/updates/gate';
@@ -106,6 +108,26 @@ test('sign-in', () => {
   assert.ok(cronOk('Bearer a secret of enough length', cron)); assert.ok(!cronOk('Bearer other', cron)); assert.ok(!cronOk(null, cron)); assert.ok(!cronOk('Bearer ', env({ CRON_SECRET: '' }))); assert.ok(!cronOk('Bearer undefined', env({})));
   assert.deepEqual(['/nuclear/ask', '//evil.com', '/\\evil.com', 'https://evil.com', undefined].map(localPath), ['/nuclear/ask', '/', '/', '/', '/']);
   assert.ok(sameOrigin(new Headers({ origin: 'https://a.com', host: 'a.com' }))); assert.ok(!sameOrigin(new Headers({ origin: 'https://b.com', host: 'a.com' }))); assert.ok(!sameOrigin(new Headers({ host: 'a.com' })));
+});
+
+test('admin: its addresses are recognised, and wrong passwords close sign-in for a while', () => {
+  assert.deepEqual(['/admin', '/admin/', '/nuclear/admin', '/nuclear/admin/ask', '/', '/nuclear', '/nuclear/updates', '/nuclear/entities/admin', '/nuclear/administration', '/login'].map(isAdmin), [true, true, true, true, false, false, false, false, false, false]);
+  const t0 = Date.parse(NOW);
+  for (let i = 0; i < 10; i++) { assert.ok(tries('a', t0).left() > 0); tries('a', t0).failed(); }
+  assert.equal(tries('a', t0 + 60_000).left(), 0); assert.equal(tries('b', t0).left(), 10); assert.equal(tries('a', t0 + 16 * 60_000).left(), 10);
+  tries('b', t0).failed(); tries('b', t0).clear(); assert.equal(tries('b', t0).left(), 10);
+});
+
+test('addresses: the overview is the home page, and admin asks for the password even on a public site', () => {
+  const was = { ...process.env }; Object.assign(process.env, { NODE_ENV: 'production', APP_PASSWORD: 'correct horse battery', DATABASE_URL: 'x', PUBLIC_SITE: '1' });
+  try {
+    const at = (path: string, cookie?: string) => { const r = proxy(new NextRequest(`https://site.test${path}`, cookie ? { headers: { cookie } } : {})); return r.headers.get('location') ?? r.headers.get('x-middleware-rewrite') ?? r.status; };
+    assert.equal(at('/?topic=haleu'), 'https://site.test/nuclear?topic=haleu'); assert.equal(at('/nuclear?topic=haleu'), 'https://site.test/?topic=haleu'); assert.equal(at('/nuclear/map'), 200);
+    assert.equal(at('/nuclear/admin'), 'https://site.test/login?next=%2Fnuclear%2Fadmin'); assert.equal(at('/admin'), 'https://site.test/login?next=%2Fadmin');
+    assert.equal(at('/nuclear/admin', 'nucleus_owner=1'), 'https://site.test/login?next=%2Fnuclear%2Fadmin', 'the plain cookie opens nothing');
+    assert.equal(at('/nuclear/admin', `${COOKIE}=${newToken()}`), 200);
+    delete process.env.PUBLIC_SITE; assert.equal(at('/'), 'https://site.test/login');
+  } finally { for (const k of Object.keys(process.env)) if (!(k in was)) delete process.env[k]; Object.assign(process.env, was); }
 });
 
 /** A folder with data of its own, the way a copy of this project looks once data is loaded. */

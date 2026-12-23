@@ -22,7 +22,7 @@
 .btn[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
 .group { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); } .group-h { font-weight: 600; }
 .reveal-h { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: baseline; width: 100%; background: none; border: 0; padding: 0; text-align: left; } .reveal-h > .ic { width: 12px; height: 12px; align-self: center; color: var(--muted); } .reveal-h[data-panel-open] > .ic { transform: rotate(90deg); } .reveal-h:hover > :is(.ic, b) { color: var(--accent); } .reveal-h b { font-size: var(--t-row); font-weight: 500; }
-.reveal-b { padding-top: var(--sp-3); } .reveal-b > * + * { margin-top: var(--sp-3); }
+.reveal-b { padding-top: var(--sp-3); } .reveal > .reveal-b[hidden] { padding: 0; margin: 0; } .reveal-b > * + * { margin-top: var(--sp-3); }
 .tip-at { z-index: var(--z-tip); } .tip { max-width: min(340px, var(--available-width)); background: var(--text); color: var(--bg); font-size: var(--t-detail); padding: var(--sp-1) var(--sp-2); text-wrap: pretty; }
 
 .pick-in { position: relative; width: 340px; max-width: 100%; } .pick-in .inp { width: 100%; padding-inline: var(--sp-6); } .pick-in > .ic { position: absolute; left: 9px; top: calc(50% - 8px); color: var(--muted); pointer-events: none; }

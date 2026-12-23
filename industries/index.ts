@@ -7,3 +7,6 @@ export const industries: IndustryConfig[] = [
 ];
 
 export const getIndustry = (slug: string) => industries.find(i => i.slug === slug);
+
+/** With one industry the site is about that, so its overview is the home page. With several, each has its own at /[slug]. */
+export const homeOf = (slug: string) => (industries.length === 1 ? '/' : `/${slug}`);

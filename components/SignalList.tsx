@@ -36,7 +36,7 @@ export function SignalList({ rows, checks }: { rows: SignalRow[]; checks: { id: 
       {list.length ? <ul className="rows signals">{list.slice(0, max).map(r => (
         <li key={r.id}><span className="d num muted xs">{fmtDate(r.date)}</span>
           <div>{r.ent && <Ent {...r.ent} />}<p>{r.url ? <a className="link" href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a> : r.title}</p>{r.detail && <p className="muted">{r.detail}</p>}</div>
-          <div className="acts"><Link className="btn" href={`${base}/ask?q=${encodeURIComponent(r.search ? `${r.ent?.name ?? ''}: find out what is missing here, with sources. ${r.title}.` : `${r.title}.${r.url ? ` ${r.url}` : ''} What does this change for an investor, and should the data be updated?`)}`}>Ask about it</Link><Button kind="ghost" onClick={() => mark(r.id, !read.includes(r.id))}>{read.includes(r.id) ? 'Mark unread' : 'Mark read'}</Button></div></li>))}</ul>
+          <div className="acts"><Link className="btn" href={`${base}/admin/ask?q=${encodeURIComponent(r.search ? `${r.ent?.name ?? ''}: find out what is missing here, with sources. ${r.title}.` : `${r.title}.${r.url ? ` ${r.url}` : ''} What does this change for an investor, and should the data be updated?`)}`}>Ask about it</Link><Button kind="ghost" onClick={() => mark(r.id, !read.includes(r.id))}>{read.includes(r.id) ? 'Mark unread' : 'Mark read'}</Button></div></li>))}</ul>
         : <p className="empty">{rows.length ? 'Nothing unread here.' : 'Nothing noticed yet. The first run fills this in.'}</p>}
       {list.length > max && <Press className="more" onClick={() => setMax(max + 40)}>Show {Math.min(40, list.length - max)} more</Press>}
     </Cell></Grid>

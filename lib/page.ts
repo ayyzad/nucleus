@@ -24,7 +24,7 @@ export async function load<P extends { industry: string }>(params: Promise<P>) {
   const p = await params, config = getIndustry(p.industry);
   if (!config) notFound();
   const h = (await held()).find(x => x.industry === config.slug);
-  if (!h) redirect('/');
+  if (!h) redirect('/start');
   const m = await modelOf(config, h);
   return { m, ind: m.ind, p, base: `/${config.slug}` };
 }

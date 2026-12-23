@@ -1,6 +1,7 @@
 /** One shared password in front of everything that spends money or changes data, and in front of your own data altogether. */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
+export { HINT } from './session';
 export const COOKIE = 'nucleus_session';
 export const MAX_AGE = 30 * 86_400;
 const MIN = 12;
@@ -25,6 +26,19 @@ export function tokenOk(token: string | undefined, now = Date.now(), env: NodeJS
 }
 /** With a database behind it the site holds your own data, so reading it needs the password too. PUBLIC_SITE=1 opens the pages to everyone. */
 export const readNeedsPassword = (env: NodeJS.ProcessEnv = process.env) => !!env.DATABASE_URL && env.PUBLIC_SITE !== '1' && authMode(env) !== 'open';
+/** The pages only the owner may see, whatever PUBLIC_SITE says. */
+export const isAdmin = (pathname: string) => /^(\/[^/]+)?\/admin(\/|$)/.test(pathname);
+
+/** Ten wrong passwords from one address close sign-in to it for a while. Kept in memory, so each running copy of the server counts for itself. */
+const MOST = 10, WHILE = 15 * 60_000, wrong = new Map<string, number[]>();
+export function tries(who: string, now = Date.now()) {
+  const recent = () => (wrong.get(who) ?? []).filter(t => now - t < WHILE);
+  return {
+    left: () => MOST - recent().length,
+    failed: () => { if (wrong.size > 5000) for (const [k, ts] of wrong) if (ts.every(t => now - t >= WHILE)) wrong.delete(k); wrong.set(who, [...recent(), now]); },
+    clear: () => { wrong.delete(who); },
+  };
+}
 /** The scheduler proves itself with CRON_SECRET, which the host sends along. */
 export const cronOk = (header: string | null, env: NodeJS.ProcessEnv = process.env) => (env.CRON_SECRET ?? '').length >= 16 && !!header && same(header, `Bearer ${env.CRON_SECRET}`);
 /** Where to go after signing in: a page of this site, never another address. */

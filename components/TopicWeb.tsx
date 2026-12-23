@@ -14,7 +14,7 @@ const ROW = 29, HEAD = 40, MAX = 9;
 
 /** Everyone tied to a topic: government and the early steps on the left, fuel makers to buyers on the right. */
 export function TopicWeb({ d }: { d: FlowData }) {
-  const { base } = useInd(), card = useCard();
+  const { base, home } = useInd(), card = useCard();
   const { f, set } = useFilters({ topic: d.topics[0]?.id ?? '', at: '' });
   const topic = d.topics.find(t => t.id === f.topic) ?? d.topics[0];
   const who = useMemo(() => new Map(d.actors.map(a => [a.id, a])), [d]);
@@ -71,7 +71,7 @@ export function TopicWeb({ d }: { d: FlowData }) {
           <Link className="btn" href={`${base}/entities/${sel}`}>Open {me.name}</Link>
         </aside>}
       </div>
-      <p className="muted small">Select a name to light up its links. <Link className="link" href={`${base}?topic=${topic.id}`}>See {topic.name} step by step</Link> or <Link className="link" href={`${base}/topics/${topic.id}`}>read about it</Link>.</p>
+      <p className="muted small">Select a name to light up its links. <Link className="link" href={`${home}?topic=${topic.id}`}>See {topic.name} step by step</Link> or <Link className="link" href={`${base}/topics/${topic.id}`}>read about it</Link>.</p>
     </Stack>
   );
 }

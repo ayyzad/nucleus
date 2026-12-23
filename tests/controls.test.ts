@@ -36,3 +36,9 @@ test('every table is components/Table.tsx, so every row is one line that opens',
   // a heading over a group of rows is the one plain row allowed, and the note that a table is empty
   assert.deepEqual(own.flatMap(([f, t]) => [...t.matchAll(/<tr(?=[\s>])[^>]*>(?!<th colSpan|<td colSpan)/g)].map(m => `${f}: ${m[0]}`)), []);
 });
+
+test('every admin page checks the password itself and is never kept for the next visitor', () => {
+  const pages = ['app/admin/page.tsx', 'app/[industry]/admin/page.tsx', 'app/[industry]/admin/ask/page.tsx'].map(f => readFileSync(f, 'utf8'));
+  for (const p of pages) { assert.match(p, /await ownerOnly\(/); assert.match(p, /dynamic = 'force-dynamic'/); }
+  assert.doesNotMatch(readFileSync('app/[industry]/updates/page.tsx', 'utf8'), /inbox|analyses|<Research\b/);
+});

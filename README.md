@@ -61,8 +61,8 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | Investors & deals | Look up a company, fund, person or lender and see every company they are in, the rounds, who invests alongside them and the news. Then every round and backer, and who did the deal for each firm |
 | Events | What is due, what happened, what has passed without a recorded outcome |
 | Watchlist | Your stars, saved in your browser only |
-| Ask | Questions to an analyst that knows this data and searches the web. You approve what it saves |
-| Updates | What the automatic research found and what waits for your decision, what the daily checks noticed, and the log of every change with its sources |
+| Updates | The log of every change to the data, with its sources |
+| Admin, at `/admin` | Behind the password, and in the menu only once you are signed in. **Review:** what waits for your decision, what the research and the daily checks noticed, and what each run cost. **Ask:** questions to an analyst that knows this data and searches the web. You approve what it saves |
 | All entities, Links, Metrics, Sources | The reference tables, with filters and CSV export |
 | Coverage | What each company should have on file, what was searched for and not found, every supply line followed from the mine to the reactor and why it stops where it does, names on outside lists that are missing, and whether world totals add up |
 | People, Open questions, Data model | Who works where and did which deal, what the sources do not settle, and the schemas |
@@ -138,9 +138,9 @@ They never mix. As soon as you have data of your own, the sample is gone.
    npm run agent
    ```
 
-   The Ask and Updates pages list any setting they still need.
+   The pages under `/admin` list any setting they still need.
 
-**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. Saving, checks and Ask still ask for the password then.
+**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. The pages under `/admin`, and everything that saves or spends money, still ask for the password then. Ten wrong passwords from one address close sign-in to it for 15 minutes.
 
 **Previews.** In the Neon integration, turn on a database branch for each preview deployment. Otherwise a preview reads and writes your live data.
 
@@ -176,7 +176,7 @@ Four things can change the data, and all of them go through the same steps in `l
 | Companies at the right step | the data | Lists companies that seem to be at the wrong step of the chain. A stronger model confirms each one |
 | What is still missing | the data, right after the research | Names the most important thing not on file about each company. The lookup that follows searches for the first eight, once each |
 
-What they find appears on the Updates page as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
+What they find appears on the Review page under `/admin` as leads to look at. Only the exchange of a ticker is written into the data without you. What they look for is in your data, under `picks.checks`. To follow a private company's Form D notices, add its SEC number (CIK) to `registrants` there. To watch for vehicles that resell its shares, add its name to `offerings`.
 
 **2. Automatic research.** Once a day, or with `npm run research`, it looks for news and adds what it can prove.
 
@@ -188,7 +188,7 @@ What they find appears on the Updates page as leads to look at. Only the exchang
 | Take facts | Mistral 5 Flash through OpenRouter, twice | Compares the page with what is on file about the names in it, and proposes what is new, with the exact words for each fact. The second time it looks only for what it missed. If it cannot do a page, a small Claude model does, and then the stronger one |
 | Check | Code | The words must be on the page and give each amount. Ids, units and dates must fit the data |
 | Check again | A stronger Claude model | Judges each finished fact against the page, without knowing how it was arrived at |
-| Add or hold | Code | Adds what passed. Holds the rest on the Updates page for you, with the reason |
+| Add or hold | Code | Adds what passed. Holds the rest on the Review page for you, with the reason |
 
 It holds a fact when:
 
@@ -197,7 +197,7 @@ It holds a fact when:
 - it is the first page used from that site
 - the page itself is not sure
 
-A fact the stronger model rejects is left out, and the page's row on the Updates page says why. A page it has read is remembered and not read again.
+A fact the stronger model rejects is left out, and the page's row on the Review page says why. A page it has read is remembered and not read again.
 
 - A day stops at about $2 of AI models: three quarters for the news, a quarter for looking up what is missing. Change that with `RESEARCH_BUDGET_CENTS`. Exa and Firecrawl bill separately, and a run needs about 25 searches.
 - Pages it did not get to are first in line next time, for two weeks. To catch up in one go, run it on your own machine with a higher limit, such as `npm run research -- --budget 1000`.
@@ -207,7 +207,7 @@ A fact the stronger model rejects is left out, and the page's row on the Updates
 
 Twenty minutes after it starts, a second job looks up what the check "What is still missing" asked for, and nothing else. Its answers go through the same steps. To run both yourself: `npm run check -- gaps`, then `npm run research -- --gaps`.
 
-**3. Ask.** Type a question. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
+**3. Ask.** Type a question under `/admin`. An analyst reads this data, searches the web and answers with links. If it finds facts the data lacks, it proposes them. You see each fact, its source and the quoted words, and choose what to save. A saved answer appears on the page of every company and person it is about.
 
 **4. A file you write.** `npm run apply -- change.json`, in the format described in `lib/updates/proposal.ts`. To edit the data or the picks directly, export the file, change it and load it again:
 

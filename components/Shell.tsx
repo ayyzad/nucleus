@@ -6,7 +6,8 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { fmtDate } from '@/lib/format';
-import type { NavItem } from '@/lib/nav';
+import { adminNav, type NavItem } from '@/lib/nav';
+import { HINT } from '@/lib/updates/session';
 import { Pick, Press, Tip, TipPopup } from './controls';
 import { useInd, type SearchItem } from './ctx';
 import { FocusMark, Icon, KindMark } from './ui';
@@ -18,8 +19,9 @@ const Logo = () => (
 );
 
 export function Shell({ nav, industries, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; children: ReactNode }) {
-  const { name, sector, slug, base, asOf, focus, sample } = useInd();
-  const path = usePathname();
+  const { name, sector, slug, base, home, asOf, focus, sample } = useInd();
+  // the server knows the home page by its longer address
+  const at = usePathname(), path = at === '/' ? base : at;
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [find, setFind] = useState(false);
@@ -48,15 +50,18 @@ export function Shell({ nav, industries, children }: { nav: { group: string; ite
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('nucleus.theme', t); } catch { /* storage blocked */ }
   };
-  const on = (href: string) => (href === base ? path === base : path === href || path.startsWith(`${href}/`));
-  const brand = <Link className="brand" href={base}><Logo /><div><b>{name}</b><span>{sector} industry map</span></div></Link>;
+  // pages are the same for everyone, so the browser adds the admin links itself. A plain cookie says to; it opens nothing
+  const [owner, setOwner] = useState(false), inside = path === `${base}/admin` || path.startsWith(`${base}/admin/`), groups = owner || inside ? [...nav.slice(0, -1), adminNav(slug), ...nav.slice(-1)] : nav;
+  useEffect(() => { setOwner(document.cookie.split('; ').includes(`${HINT}=1`)); }, [path]);
+  const on = (href: string) => (href === home ? path === base : href === `${base}/admin` ? path === href : path === href || path.startsWith(`${href}/`));
+  const brand = <Link className="brand" href={home}><Logo /><div><b>{name}</b><span>{sector} industry map</span></div></Link>;
 
   const menu = <>
     {brand}
     {industries.length > 1 && <Pick className="switch" label="Industry" value={slug} onChange={to => to && router.push(`/${to}`)} options={industries.map(i => [i.slug, i.sector])} />}
     <div className="rail-row"><Press className="find" aria-label="Search" onClick={() => { setOpen(false); setFind(true); }}><Icon name="search" /><span>Search</span><kbd>/</kbd></Press><Tip as={Press} className="icon-btn rail-flip" aria-label={slim ? 'Show the menu' : 'Minimize the menu'} text={slim ? 'Show the menu' : 'Minimize the menu'} aria-expanded={!slim} onClick={flipRail}><Icon name="panel" /></Tip></div>
     <nav aria-label="Main">
-      {nav.map(g => (
+      {groups.map(g => (
         <div key={g.group}><div className="grp">{g.group}</div>
           {g.items.map(i => <Link key={i.href} href={i.href} aria-current={on(i.href) ? 'page' : undefined}>{i.label}{focus && i.href === `${base}/${focus.slug}` && <FocusMark />}</Link>)}
         </div>

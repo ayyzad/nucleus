@@ -33,7 +33,7 @@ export default async function Research({ params }: PageProps) {
       <Section title={`Claims to verify (${claims.length})`} note="Seen in a source but not confirmed. They are not counted anywhere else on the site.">
         <Table><thead><HeadRow><th>Priority</th><th>Claim</th><th>How to check it</th><th>About</th></HeadRow></thead><tbody>{claims.map(c => <Row key={c.id}><td>{human(c.priority)}</td><td className="wide">{c.claim}</td><td className="wide muted">{c.verification_action}</td><td className="wide">{subj(c.subject_ids)}</td></Row>)}</tbody></Table>
       </Section>
-      <Section title="Gaps in the data itself" note="Found by checking the file, not written by hand. The Ask page can look for the answers and add them with sources.">
+      <Section title="Gaps in the data itself" note="Found by checking the file, not written by hand.">
         <Grid cols={2}>
           {job(`Targets whose date has passed (${late.length})`, 'Find out whether these happened.', <ul className="rows">{late.map(e => <li key={e.id} className="ev"><span className="d num">{fmtDate(e.start, e.precision)}</span><div><Ent {...ent(m, e.entity)} /><p>{e.label}</p></div></li>)}</ul>)}
           {job(`Investors with nobody named (${nobody.length})`, 'No source found so far says who at the firm is behind the investment.', nobody.length ? <div className="tags ents">{nobody.map(id => <Ent key={id} {...ent(m, id, true)} />)}</div> : <p className="empty">None.</p>)}

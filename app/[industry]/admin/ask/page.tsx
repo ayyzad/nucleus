@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import { AskView } from '@/components/AskView';
 import { SavedAnswers } from '@/components/Saved';
 import { relHuman } from '@/lib/format';
+import { ownerOnly } from '@/lib/owner';
 import { load, type PageProps } from '@/lib/page';
 import { Head, Section } from '@/components/layout';
 
-export const metadata: Metadata = { title: 'Ask' };
+export const metadata: Metadata = { title: 'Ask', robots: { index: false } };
+export const dynamic = 'force-dynamic';
 
 export default async function Ask({ params }: PageProps) {
+  await ownerOnly(`/${(await params).industry}/admin/ask`);
   const { m, ind } = await load(params);
   // enough to show ids as names, for proposals that point at things already in the data
   const names = Object.fromEntries([...m.E.map(e => [e.id, e.name]), ...m.R.map(r => [r.id, `${m.get(r.from_id).name} ${relHuman(r.type)} ${m.get(r.to_id).name}`]), ...m.kb.open_gaps.map(g => [g.id, g.topic])]);
