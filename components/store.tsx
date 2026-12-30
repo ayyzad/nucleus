@@ -40,8 +40,9 @@ export function useWatch() {
 }
 
 export function Star({ id, name }: { id: string; name: string }) {
-  const { watch, toggle } = useWatch();
+  const { watch: can } = useInd(), { watch, toggle } = useWatch();
   const on = watch.ids.includes(id);
+  if (!can) return null;
   return <Tip as={Toggle} className="star" pressed={on} aria-label={`${name} on your watchlist`} text={on ? 'On your watchlist' : 'Add to watchlist'} onPressedChange={() => toggle(id)}><Icon name="star" /></Tip>;
 }
 

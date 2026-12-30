@@ -140,8 +140,8 @@ export interface KnowledgeBase {
 
 /* ---------- Shapes sent to client components ---------- */
 
-/** Six visual families. Hue is shared with the edge category of the same domain. */
-export type Kind = 'listed' | 'private' | 'capital' | 'asset' | 'public' | 'person' | 'stage';
+/** Eight visual families: the last two are only in the research that is not about one industry. Hue is shared with the edge category of the same domain. */
+export type Kind = 'listed' | 'private' | 'capital' | 'asset' | 'public' | 'person' | 'topic' | 'idea' | 'stage';
 
 export interface GNode {
   id: string;

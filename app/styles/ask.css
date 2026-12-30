@@ -7,6 +7,7 @@
 .steps { margin-top: var(--sp-3); font-size: var(--t-body); display: grid; gap: var(--sp-1); overflow-wrap: anywhere; }
 .steps .note { padding: var(--sp-1) 0; }
 .md { max-width: 78ch; overflow-wrap: anywhere; }
+.md.report { max-width: none; } .md.report > :not(.tw) { max-width: 78ch; } .md.report tr > td { min-width: 76px; max-width: none; white-space: normal; overflow-wrap: normal; } .md.report tr > td:first-child { min-width: 124px; }
 .md > * + * { margin-top: var(--sp-3); }
 .md > * + h3 { margin-top: var(--sp-5); }
 .md ul { list-style: square; padding-left: var(--sp-4); } .md ol { list-style: decimal; padding-left: var(--sp-5); }

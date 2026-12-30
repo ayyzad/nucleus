@@ -6,9 +6,9 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { fmtDate } from '@/lib/format';
-import { adminNav, type NavItem } from '@/lib/nav';
+import { adminNav, DESK, type NavItem } from '@/lib/nav';
 import { HINT } from '@/lib/updates/session';
-import { Pick, Press, Tip, TipPopup } from './controls';
+import { Choose, Press, Tip, TipPopup } from './controls';
 import { useInd, type SearchItem } from './ctx';
 import { FocusMark, Icon, KindMark } from './ui';
 
@@ -18,10 +18,9 @@ const Logo = () => (
   </svg>
 );
 
-export function Shell({ nav, industries, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; children: ReactNode }) {
-  const { name, sector, slug, base, home, asOf, focus, sample } = useInd();
-  // the server knows the home page by its longer address
-  const at = usePathname(), path = at === '/' ? base : at;
+export function Shell({ nav, industries, research, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; /** Who sees the way to all research: everyone, or whoever is signed in. */ research: 'open' | 'owner'; children: ReactNode }) {
+  const { name, slug, base, line, asOf, focus, sample } = useInd();
+  const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [find, setFind] = useState(false);
@@ -51,14 +50,15 @@ export function Shell({ nav, industries, children }: { nav: { group: string; ite
     try { localStorage.setItem('nucleus.theme', t); } catch { /* storage blocked */ }
   };
   // pages are the same for everyone, so the browser adds the admin links itself. A plain cookie says to; it opens nothing
-  const [owner, setOwner] = useState(false), inside = path === `${base}/admin` || path.startsWith(`${base}/admin/`), groups = owner || inside ? [...nav.slice(0, -1), adminNav(slug), ...nav.slice(-1)] : nav;
+  const [owner, setOwner] = useState(false), inside = path === `${base}/admin` || path.startsWith(`${base}/admin/`), at = base === DESK ? nav.length : nav.length - 1, groups = owner || inside ? [...nav.slice(0, at), adminNav(slug), ...nav.slice(at)] : nav;
   useEffect(() => { setOwner(document.cookie.split('; ').includes(`${HINT}=1`)); }, [path]);
-  const on = (href: string) => (href === home ? path === base : href === `${base}/admin` ? path === href : path === href || path.startsWith(`${href}/`));
-  const brand = <Link className="brand" href={home}><Logo /><div><b>{name}</b><span>{sector} industry map</span></div></Link>;
+  const on = (href: string) => (href === base || href === `${base}/admin` ? path === href : path === href || path.startsWith(`${href}/`));
+  const brand = <Link className="brand" href="/"><Logo /><div><b>{name}</b><span>{line}</span></div></Link>;
+  const areas = [...(research === 'open' || owner || base === DESK ? [[DESK.slice(1), 'All research'] as [string, string]] : []), ...industries.map(i => [i.slug, i.sector] as [string, string])];
 
   const menu = <>
     {brand}
-    {industries.length > 1 && <Pick className="switch" label="Industry" value={slug} onChange={to => to && router.push(`/${to}`)} options={industries.map(i => [i.slug, i.sector])} />}
+    {areas.length > 1 && <Choose className="seg switch" label="Part of the site" value={slug} onChange={to => router.push(`/${to}`)} options={areas} />}
     <div className="rail-row"><Press className="find" aria-label="Search" onClick={() => { setOpen(false); setFind(true); }}><Icon name="search" /><span>Search</span><kbd>/</kbd></Press><Tip as={Press} className="icon-btn rail-flip" aria-label={slim ? 'Show the menu' : 'Minimize the menu'} text={slim ? 'Show the menu' : 'Minimize the menu'} aria-expanded={!slim} onClick={flipRail}><Icon name="panel" /></Tip></div>
     <nav aria-label="Main">
       {groups.map(g => (
@@ -82,7 +82,7 @@ export function Shell({ nav, industries, children }: { nav: { group: string; ite
       </Drawer.Root>
       <aside className="rail side">{menu}</aside>
       <main className="main">{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}{children}</main>
-      <Dialog.Root open={find} onOpenChange={setFind}><Dialog.Portal><Dialog.Backdrop className="scrim" /><Dialog.Popup className="cmd" aria-label="Search"><Command close={() => setFind(false)} /></Dialog.Popup></Dialog.Portal></Dialog.Root>
+      <Dialog.Root open={find} onOpenChange={setFind}><Dialog.Portal><Dialog.Backdrop className="scrim" /><Dialog.Popup className="cmd" aria-label="Search"><Command areas={areas} close={() => setFind(false)} /></Dialog.Popup></Dialog.Portal></Dialog.Root>
       <TipPopup />
     </div>
   );
@@ -98,15 +98,22 @@ function score(i: SearchItem, q: string): number {
   return q.split(/\s+/).every(w => n.includes(w) || i.hint.toLowerCase().includes(w)) ? 20 : 0;
 }
 
-function Command({ close }: { close: () => void }) {
-  const { base } = useInd();
+/** Finds things in every part of the site this reader can open, the current one first. */
+function Command({ areas, close }: { areas: [string, string][]; close: () => void }) {
+  const { slug, find } = useInd(), others = areas.filter(a => a[0] !== slug).map(a => a.join('|')).join('\n');
   const router = useRouter();
   const [items, setItems] = useState<SearchItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   useEffect(() => {
-    fetch(`${base}/search-index`).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(setItems).catch(() => setFailed(true));
-  }, [base]);
+    const get = (s: string) => fetch(`/${s}/search-index`).then(r => (r.ok ? r.json() as Promise<SearchItem[]> : Promise.reject(new Error(String(r.status)))));
+    let live = true;
+    const add = (more: SearchItem[]) => { if (live) setItems(had => [...had ?? [], ...more]); };
+    get(slug).then(add).catch(() => setFailed(true));
+    // the other parts only add to it, so one that does not answer is left out
+    others.split('\n').filter(Boolean).forEach(o => { const [s, name] = o.split('|'); get(s).then(list => add(list.map(i => ({ ...i, id: `${s}:${i.id}`, hint: `${name}: ${i.hint.toLowerCase()}`, focus: false })))).catch(() => {}); });
+    return () => { live = false; };
+  }, [slug, others]);
   const hits = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
@@ -115,7 +122,7 @@ function Command({ close }: { close: () => void }) {
   }, [items, q]);
   return (
     <Autocomplete.Root inline open items={hits} filteredItems={hits} mode="none" value={q} onValueChange={(v, e) => { if (e.reason === 'input-change') setQ(v); }} itemToStringValue={(i: SearchItem) => i.name} autoHighlight="always" keepHighlight>
-      <Autocomplete.Input autoFocus aria-label="Search" placeholder="Company, ticker, person, plant or topic" />
+      <Autocomplete.Input autoFocus aria-label="Search" placeholder={find} />
       <Autocomplete.Empty><p className="empty">{failed ? 'Search could not load. Check your connection and reopen it.' : items ? 'No match. Try a ticker or a shorter word.' : 'Loading…'}</p></Autocomplete.Empty>
       <Autocomplete.List className="cmd-list">{(i: SearchItem) => <Autocomplete.Item key={i.id} value={i} className="cmd-one" onClick={() => { router.push(i.href); close(); }}>{i.kind ? <KindMark kind={i.kind} /> : <span className="k" />}<span className="nm">{i.name}</span>{i.ticker && <span className="tick">{i.ticker}</span>}{i.focus && <FocusMark />}<span className="t">{i.hint}</span></Autocomplete.Item>}</Autocomplete.List>
     </Autocomplete.Root>

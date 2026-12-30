@@ -7,11 +7,15 @@
  * npm run db -- history nuclear              the saves that can be taken back
  * npm run db -- undo nuclear [version]       take back the last save, or every save after that version
  * npm run db -- setup                        create the tables (load does this too)
+ * npm run db -- load-research file.json      put in the research that is not about one industry, or some of its parts
+ * npm run db -- undo-research                take back the last of those
  */
 import './env';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getIndustry, industries } from '@/industries';
+import { parseDesk } from '@/lib/desk/check';
+import { deskTable } from '@/lib/desk/store';
 import { ChangesetError } from '@/lib/updates/apply';
 import { parseDataset, problemsIn } from '@/lib/updates/gate';
 import { closePools, pgStore } from '@/lib/updates/pg';
@@ -20,7 +24,7 @@ import { asFile } from '@/lib/updates/store';
 const args = process.argv.slice(2).filter(a => !a.startsWith('--')), force = process.argv.includes('--force'), [cmd, what, extra] = args;
 const stop = (msg: string): never => { console.error(msg); process.exit(2); };
 if (!process.env.DATABASE_URL) stop('DATABASE_URL is not set. Put it in .env.local: the connection string from your database’s page.');
-const db = pgStore(process.env.DATABASE_URL!), size = (d: { kb: { meta: { counts: Record<string, number> } } }) => { const c = d.kb.meta.counts; return `${c.entities} entities, ${c.relationships} links, ${c.sources} sources`; };
+const db = pgStore(process.env.DATABASE_URL!), desk = deskTable(process.env.DATABASE_URL!), size = (d: { kb: { meta: { counts: Record<string, number> } } }) => { const c = d.kb.meta.counts; return `${c.entities} entities, ${c.relationships} links, ${c.sources} sources`; };
 const named = () => getIndustry(what ?? industries[0].slug) ?? stop(`No industry called ${what}.`);
 const SEEN = 'The site shows it within five minutes.';
 
@@ -31,6 +35,8 @@ try {
       const list = await db.list();
       if (!list.length) console.log('Connected. No data yet.');
       for (const h of list) { const ind = getIndustry(h.industry); console.log(ind ? `${h.industry}: ${size(await db.read(ind))}, version ${h.version}` : `${h.industry}: version ${h.version}, but no config for it in /industries`); }
+      const last = (await desk.past())[0];
+      if (last) console.log(`research: version ${last.version}, loaded ${last.at.toISOString().slice(0, 16).replace('T', ' ')}`);
       break;
     }
     case 'load': {
@@ -59,7 +65,13 @@ try {
       problems.forEach(p => console.log(`  check: ${p}`));
       break;
     }
-    default: stop('Use one of: status, load, export, history, undo, setup. For example: npm run db -- status');
+    case 'load-research': {
+      const parts = await desk.load(parseDesk(JSON.parse(readFileSync(what ?? stop('Which file? For example: npm run db -- load-research research.json'), 'utf8'))), `Loaded from ${what!.split(/[\\/]/).at(-1)}`);
+      console.log(parts.length ? `Loaded. Changed: ${parts.join(', ')}. The site shows it at once.` : 'Nothing in it was different.');
+      break;
+    }
+    case 'undo-research': { const gone = await desk.undo(); console.log(gone ? `Taken back: ${gone.parts.join(', ')}. The site shows it at once.` : 'There is nothing to take back.'); break; }
+    default: stop('Use one of: status, load, export, history, undo, setup, load-research, undo-research. For example: npm run db -- status');
   }
 } catch (e) {
   if (!(e instanceof ChangesetError)) throw e;

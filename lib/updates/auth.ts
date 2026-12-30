@@ -26,6 +26,9 @@ export function tokenOk(token: string | undefined, now = Date.now(), env: NodeJS
 }
 /** With a database behind it the site holds your own data, so reading it needs the password too. PUBLIC_SITE=1 opens the pages to everyone. */
 export const readNeedsPassword = (env: NodeJS.ProcessEnv = process.env) => !!env.DATABASE_URL && env.PUBLIC_SITE !== '1' && authMode(env) !== 'open';
+/** The research that is not about one industry, and the route that loads it. PUBLIC_SITE does not open it: it holds investment ideas and other people's words. */
+export const isDesk = (pathname: string) => /^\/(api\/desk|research)(\/|$)/.test(pathname);
+export const deskNeedsPassword = (env: NodeJS.ProcessEnv = process.env) => !!env.DATABASE_URL && authMode(env) !== 'open';
 /** The pages only the owner may see, whatever PUBLIC_SITE says. */
 export const isAdmin = (pathname: string) => /^(\/[^/]+)?\/admin(\/|$)/.test(pathname);
 

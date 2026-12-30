@@ -67,15 +67,30 @@ export interface PgStore extends Store {
   restore: (industry: string, version: string) => Promise<number>;
 }
 
-export function pgStore(url: string): PgStore {
-  const pool = poolFor(url);
-  const tx = async <T>(fn: (c: PoolClient) => Promise<T>): Promise<T> => {
-    const c = await pool.connect();
-    let broken: Error | undefined;
-    try { await c.query('begin'); const out = await fn(c); await c.query('commit'); return out; }
-    catch (e) { await c.query('rollback').catch(x => { broken = x; }); throw e; }
-    finally { c.release(broken); }
+/** Everything in it lands or nothing does. */
+const txOn = (pool: Pool) => async <T>(fn: (c: PoolClient) => Promise<T>): Promise<T> => {
+  const c = await pool.connect();
+  let broken: Error | undefined;
+  try { await c.query('begin'); const out = await fn(c); await c.query('commit'); return out; }
+  catch (e) { await c.query('rollback').catch(x => { broken = x; }); throw e; }
+  finally { c.release(broken); }
+};
+// one transaction, and one at a time: two servers starting together would otherwise trip over each other
+const makeTables = async (pool: Pool) => { await pool.query(`select pg_advisory_xact_lock(7271); ${await readFile(join(process.cwd(), 'db', 'schema.sql'), 'utf8')}`); };
+
+type Ask = <R>(text: string, values?: unknown[]) => Promise<R[]>;
+/** Plain questions to the same database, for what is not an industry's data. `quiet` answers null while its table is not there. */
+export function sql(url: string): { query: Ask; quiet: <R>(text: string) => Promise<R[] | null>; tx: <T>(fn: (q: Ask) => Promise<T>) => Promise<T>; setup: () => Promise<void> } {
+  const pool = poolFor(url), query: Ask = async (text, values) => (await pool.query(text, values)).rows;
+  return {
+    query, setup: () => makeTables(pool),
+    quiet: <R>(text: string) => query<R>(text).catch(e => { if (noTables(e)) return null; throw e; }),
+    tx: fn => txOn(pool)(c => fn(async (text, values) => (await c.query(text, values)).rows)),
   };
+}
+
+export function pgStore(url: string): PgStore {
+  const pool = poolFor(url), tx = txOn(pool);
   const have = async (c: PoolClient, table: string, industry: string): Promise<Row[]> =>
     (await c.query(`select id, pos, data::text as text from ${table} where industry = $1`, [industry])).rows;
 
@@ -101,8 +116,7 @@ export function pgStore(url: string): PgStore {
   const store: PgStore = {
     where: 'database',
     blocked: async () => null,
-    // one transaction, and one at a time: two servers starting together would otherwise trip over each other
-    async setup() { await pool.query(`select pg_advisory_xact_lock(7271); ${await readFile(join(process.cwd(), 'db', 'schema.sql'), 'utf8')}`); },
+    setup: () => makeTables(pool),
     async list() {
       try { return (await pool.query('select industry, version from datasets order by industry')).rows.map(r => ({ ...r, sample: false })); }
       catch (e) { if (noTables(e)) return []; throw e; }

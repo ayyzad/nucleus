@@ -5,8 +5,11 @@ import type { Kind } from '@/lib/types';
 
 export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'support' | 'band' }
 export interface IndustryCtx {
-  /** `home` is the overview: the same as `base`, or `/` when there is one industry. */
-  slug: string; base: string; home: string; name: string; sector: string; asOf: string;
+  slug: string; base: string; name: string; sector: string; asOf: string;
+  /** The line under the name, and what the search box asks for. */
+  line: string; find: string;
+  /** Whether names can be starred. */
+  watch: boolean;
   lanes: LaneLite[];
   categories: EdgeCategory[];
   lens: Record<string, { out: LensGroup; in: LensGroup }>;

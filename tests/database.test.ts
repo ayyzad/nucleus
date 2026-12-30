@@ -3,8 +3,12 @@
  * Everything happens in a schema of its own that is dropped at the end, so nothing else in that database is touched.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { Client } from 'pg';
+import { deskTable, type DeskStore } from '@/lib/desk/store';
+import type { Desk } from '@/lib/desk/types';
+import { ChangesetError } from '@/lib/updates/apply';
 import { parseChangeset } from '@/lib/updates/proposal';
 import { closePools, pgStore, type PgStore } from '@/lib/updates/pg';
 import { save } from '@/lib/updates/save';
@@ -12,14 +16,14 @@ import { asFile, StaleError } from '@/lib/updates/store';
 import { config, sample } from './data';
 
 const url = process.env.TEST_DATABASE_URL, skip = !url, space = `nucleus_test_${process.pid}`;
-let admin: Client, db: PgStore;
+let admin: Client, db: PgStore, desk: DeskStore;
 const file = async () => { const { version, ...d } = await db.read(config); return { version, text: asFile('nuclear', d) }; };
 const note = (to: string, id = 'elmhollow') => parseChangeset({ title: `Note: ${to}`, note: '', sources: [{ ref: 's1', url: `https://example.com/${encodeURIComponent(to)}`, title: 'Page', publisher: 'Example', published_date: '2027-01-04', source_type: 'press_release', quote: 'words that are on the page' }], fields: [{ entity: id, field: 'status.status_note', to, sources: ['s1'] }] });
 
 before(async () => {
   if (skip) return;
   admin = new Client({ connectionString: url!.replace('sslmode=require', 'sslmode=verify-full') }); await admin.connect(); await admin.query(`create schema ${space}`);
-  const at = new URL(url!); at.searchParams.set('options', `-c search_path=${space}`); db = pgStore(at.href);
+  const at = new URL(url!); at.searchParams.set('options', `-c search_path=${space}`); db = pgStore(at.href); desk = deskTable(at.href);
 });
 after(async () => { if (skip) return; await closePools(); await admin.query(`drop schema ${space} cascade`); await admin.end(); });
 
@@ -61,4 +65,24 @@ test('undo takes back one save or several, and can itself be undone', { skip }, 
   await db.restore('nuclear', a.version); assert.equal((await file()).text, a.text);
   await db.restore('nuclear', b.version); assert.equal((await file()).text, b.text);
   await db.restore('nuclear', e.version); assert.equal((await file()).text, e.text);
+});
+
+test('research: loaded whole or in parts, never half, and the last load can be taken back', { skip }, async () => {
+  const all: Desk = JSON.parse(readFileSync('sample/desk/research.json', 'utf8')), lead = (text: string) => ({ about: { ...all.about, lead: text } });
+  assert.equal(await desk.held(), null); assert.deepEqual(await desk.past(), []); assert.equal(await desk.undo(), null);
+  await assert.rejects(desk.load({ facts: all.facts }, 'too early'), ChangesetError); assert.equal(await desk.held(), null);
+  assert.equal((await desk.load(all, 'First')).length, Object.keys(all).length); assert.deepEqual(await desk.held(), { version: '1', sample: false }); assert.deepEqual(await desk.read(), all);
+  assert.deepEqual(await desk.load(all, 'The same'), []); assert.equal((await desk.held())!.version, '1', 'the same again is not a new version');
+  assert.deepEqual(await desk.load({ ...lead('Second'), facts: all.facts }, 'Only what differs'), ['about']); assert.deepEqual(await desk.read(), { ...all, ...lead('Second') });
+  await assert.rejects(desk.load({ facts: [] }, 'broken'), ChangesetError); assert.equal((await desk.held())!.version, '2');
+  assert.deepEqual((await desk.past()).map(l => [l.version, l.note, l.parts.length]), [['2', 'Only what differs', 1], ['1', 'First', Object.keys(all).length]]);
+  assert.equal((await desk.undo())!.note, 'Only what differs'); assert.deepEqual(await desk.read(), all);
+  await Promise.all(['a', 'b', 'c'].map(x => desk.load(lead(x), x))); assert.equal((await desk.held())!.version, '4'); assert.equal((await desk.past()).length, 4);
+});
+
+test('research: old loads go, but never the only copy of a part', { skip }, async () => {
+  const all = await desk.read();
+  for (let i = 0; i < 32; i++) await desk.load({ about: { ...all.about, lead: `Load ${i}` } }, `Load ${i}`);
+  const { rows } = await admin.query<{ part: string; n: number }>(`select part, count(*)::int as n from ${space}.desk group by part`);
+  assert.equal(rows.find(r => r.part === 'about')!.n, 30); assert.ok(rows.filter(r => r.part !== 'about').every(r => r.n === 1)); assert.deepEqual(await desk.read(), { ...all, about: { ...all.about, lead: 'Load 31' } });
 });

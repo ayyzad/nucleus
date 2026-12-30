@@ -10,7 +10,7 @@ export const held = cache(() => getStore().list());
 
 /** The model takes a moment to build, so it is kept until the data moves on. */
 const kept = new Map<string, { version: string; model: Promise<Model> }>();
-function modelOf(ind: IndustryConfig, h: Held): Promise<Model> {
+export function modelOf(ind: IndustryConfig, h: Held): Promise<Model> {
   const had = kept.get(ind.slug);
   if (had?.version === h.version) return had.model;
   const model = getStore().read(ind).then(d => getModel(join(ind, d, h.sample)));

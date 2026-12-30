@@ -118,15 +118,17 @@ test('admin: its addresses are recognised, and wrong passwords close sign-in for
   tries('b', t0).failed(); tries('b', t0).clear(); assert.equal(tries('b', t0).left(), 10);
 });
 
-test('addresses: the overview is the home page, and admin asks for the password even on a public site', () => {
+test('addresses: admin and your own research ask for the password even on a public site', () => {
   const was = { ...process.env }; Object.assign(process.env, { NODE_ENV: 'production', APP_PASSWORD: 'correct horse battery', DATABASE_URL: 'x', PUBLIC_SITE: '1' });
   try {
     const at = (path: string, cookie?: string) => { const r = proxy(new NextRequest(`https://site.test${path}`, cookie ? { headers: { cookie } } : {})); return r.headers.get('location') ?? r.headers.get('x-middleware-rewrite') ?? r.status; };
-    assert.equal(at('/?topic=haleu'), 'https://site.test/nuclear?topic=haleu'); assert.equal(at('/nuclear?topic=haleu'), 'https://site.test/?topic=haleu'); assert.equal(at('/nuclear/map'), 200);
+    assert.deepEqual(['/', '/?topic=haleu', '/nuclear', '/nuclear?topic=haleu', '/nuclear/map', '/researchers'].map(p => at(p)), [200, 200, 200, 200, 200, 200]);
     assert.equal(at('/nuclear/admin'), 'https://site.test/login?next=%2Fnuclear%2Fadmin'); assert.equal(at('/admin'), 'https://site.test/login?next=%2Fadmin');
     assert.equal(at('/nuclear/admin', 'nucleus_owner=1'), 'https://site.test/login?next=%2Fnuclear%2Fadmin', 'the plain cookie opens nothing');
-    assert.equal(at('/nuclear/admin', `${COOKIE}=${newToken()}`), 200);
+    assert.equal(at('/research'), 'https://site.test/login?next=%2Fresearch'); assert.equal(at('/research/ideas?view=all'), 'https://site.test/login?next=%2Fresearch%2Fideas%3Fview%3Dall'); assert.equal(at('/research/admin'), 'https://site.test/login?next=%2Fresearch%2Fadmin'); assert.equal(at('/api/desk'), 401);
+    assert.deepEqual(['/nuclear/admin', '/research', '/research/search-index', '/api/desk'].map(p => at(p, `${COOKIE}=${newToken()}`)), [200, 200, 200, 200]);
     delete process.env.PUBLIC_SITE; assert.equal(at('/'), 'https://site.test/login');
+    delete process.env.DATABASE_URL; assert.equal(at('/research'), 200, 'without a database there is only the sample');
   } finally { for (const k of Object.keys(process.env)) if (!(k in was)) delete process.env[k]; Object.assign(process.env, was); }
 });
 

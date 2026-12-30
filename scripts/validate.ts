@@ -2,8 +2,9 @@
 import './env';
 import { getIndustry } from '@/industries';
 import { join, type Dataset } from '@/industries/types';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { lines } from '@/lib/coverage';
+import { merged, parseDesk } from '@/lib/desk/check';
 import { getModel } from '@/lib/model';
 import { ChangesetError } from '@/lib/updates/apply';
 import { dbDown } from '@/lib/updates/api-errors';
@@ -22,6 +23,11 @@ const report = (name: string, d: Dataset | null, problems: string[]) => {
 for (const f of ['sample', 'examples'].flatMap(dir => readdirSync(dir).filter(x => x.endsWith('.json')).map(x => `${dir}/${x}`))) {
   try { report(f, parseDataset(JSON.parse(readFileSync(f, 'utf8')), getIndustry).data, []); }
   catch (e) { if (!(e instanceof ChangesetError)) throw e; report(f, null, e.problems); }
+}
+for (const f of ['sample/desk/research.json', 'data/desk/research.json'].filter(f => existsSync(f))) {
+  let wrong: string[] = [];
+  try { merged(null, parseDesk(JSON.parse(readFileSync(f, 'utf8')))); } catch (e) { if (!(e instanceof ChangesetError)) throw e; wrong = e.problems; }
+  report(f, null, wrong);
 }
 const store = getStore();
 try {
