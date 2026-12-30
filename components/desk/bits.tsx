@@ -11,7 +11,7 @@ import { Ent } from '../ui';
 
 const Mark = ({ tone, children }: { tone?: 'pos' | 'warn' | 'neg' | 'acc'; children: ReactNode }) => <span className={`badge${tone ? ` b-${tone}` : ''}`}>{children}</span>;
 export const VERDICTS: Record<Said, { name: string; means: string; tone?: 'acc' | 'warn' }> = {
-  candidate: { name: 'Candidate', means: 'Passed every check.', tone: 'acc' }, watch: { name: 'On watch', means: 'Good enough to follow, but at least one check failed.', tone: 'warn' }, rejected: { name: 'Rejected', means: 'Looked at and turned down. Kept, so the score stays honest.' },
+  candidate: { name: 'Candidate', means: 'Passed the checks we had on the day we found it.', tone: 'acc' }, watch: { name: 'On watch', means: 'Good enough to follow, but at least one check failed.', tone: 'warn' }, rejected: { name: 'Rejected', means: 'Looked at and turned down. Kept, so the score stays honest.' },
 };
 export const Verdict = ({ v }: { v: Said }) => <Mark tone={VERDICTS[v].tone}>{VERDICTS[v].name}</Mark>;
 const RESULTS: Record<Outcome, [string, 'pos' | 'warn' | 'neg' | 'acc']> = { holds: ['Holds', 'pos'], partly: ['Partly', 'warn'], fails: ['Fails', 'neg'], open: ['Open', 'acc'] };
