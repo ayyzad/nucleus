@@ -85,9 +85,9 @@ Under `/research`: ideas from any industry, what they rest on, and how they have
 
 | Page | Answers |
 | --- | --- |
-| Overview | The ideas that passed every check, which needs are getting tighter, the next dates, what the tests say so far |
+| Overview | The ideas that passed every check, which topics are getting tighter, the next dates, what the tests say so far |
 | Ideas | Every idea that passed, is on watch or was turned down. Each has the evidence for and against, what the market expects, what it is worth, what would break it, and when to check |
-| Needs | What the world is short of, by the events that made it tighter or looser, and who supplies it |
+| Topics | What people want more of or have less of, by the events behind it, and who supplies it. Its address is still `/needs` |
 | Dates ahead, News, Numbers | What is due, what was reported, and series to follow, as charts and tables |
 | Us and the market | Where your view differs from the forecasts in the price |
 | Others’ forecasts | What other people predict, apart from your own views: when it would be true or false, the facts on both sides, and which of the claims in it held up |

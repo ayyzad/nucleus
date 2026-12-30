@@ -26,7 +26,7 @@ export function deskNav({ programs, reports }: { programs: { id: string; name: s
   const b = DESK;
   return [
     { group: 'Now', items: [
-      { href: b, label: 'Overview' }, { href: `${b}/ideas`, label: 'Ideas' }, { href: `${b}/needs`, label: 'Needs' }, { href: `${b}/dates`, label: 'Dates ahead' }, { href: `${b}/news`, label: 'News' }, { href: `${b}/numbers`, label: 'Numbers' },
+      { href: b, label: 'Overview' }, { href: `${b}/ideas`, label: 'Ideas' }, { href: `${b}/needs`, label: 'Topics' }, { href: `${b}/dates`, label: 'Dates ahead' }, { href: `${b}/news`, label: 'News' }, { href: `${b}/numbers`, label: 'Numbers' },
     ] },
     { group: 'Check', items: [
       { href: `${b}/market`, label: 'Us and the market' }, { href: `${b}/forecasts`, label: 'Others’ forecasts' }, { href: `${b}/track-record`, label: 'Track record' }, { href: `${b}/studies`, label: 'Tests' }, { href: `${b}/methods`, label: 'Methods' }, { href: `${b}/videos`, label: 'Videos' },

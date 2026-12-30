@@ -89,7 +89,7 @@ const Link = memo(function Link({ source, target, data }: EdgeProps<FlowEdge>) {
   return (
     <>
       <BaseEdge path={d} className={`e${e.fwd ? ' fwd' : ''}`} style={{ stroke: `var(--c-${e.cat})` }} markerEnd={`url(#ar-${e.cat})`} interactionWidth={14} />
-      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{e.say ?? relHuman(e.type)}</div></EdgeLabelRenderer>}
+      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{e.say ?? e.verb ?? relHuman(e.type)}</div></EdgeLabelRenderer>}
     </>
   );
 });

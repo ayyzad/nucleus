@@ -77,7 +77,7 @@ export const StudyTable = ({ rows }: { rows: Study[] }) => (
   ))}</tbody></Table>
 );
 
-/** Needs by how hard events push on them: tighter to the right, easing to the left. */
+/** Topics by how hard events push on them: tighter to the right, easing to the left. */
 export function Pushes({ m, needs }: { m: DeskModel; needs: Need[] }) {
   const most = Math.max(1, ...needs.map(n => Math.abs(n.score)));
   return (

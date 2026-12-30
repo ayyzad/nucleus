@@ -155,7 +155,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
       {under && createPortal(
         <div className="flow-read" role="status">
           {h ? <><b>{h.name}</b>{h.ticker && <span className="tick"> {h.ticker}</span>} {h.type !== 'stage' && <span className="muted">{human(h.type)}, {h.deg} {h.deg === 1 ? 'link' : 'links'}{h.desc ? `. ${h.desc.length > 150 ? `${h.desc.slice(0, 150)}…` : h.desc}` : ''}</span>}</>
-            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {overEdge.say ? 'to' : relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b>{overEdge.say && ` ${overEdge.say}`} <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span></>}
+            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {overEdge.say ? 'to' : overEdge.verb ?? relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b>{overEdge.say && ` ${overEdge.say}`} <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span></>}
         </div>, under)}
       {children}
       <span className="sr">Data as of {fmtDate(asOf)}</span>

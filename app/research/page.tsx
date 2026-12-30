@@ -24,12 +24,12 @@ export default async function Overview() {
       <Head title="All research">{d.about.lead ?? 'Ideas, the evidence behind them, and what our tests say.'} This is research, not investment advice.</Head>
       <Grid cols="stats">
         <Stat v={open.length} l={open.length === 1 ? 'idea passed every check' : 'ideas passed every check'} /><Stat v={watch.length} l={watch.length === 1 ? 'idea on watch' : 'ideas on watch'} />
-        <Stat v={needs.filter(n => n.way === 'pressed').length} l={`of ${needs.length} needs getting tighter`} /><Stat v={d.world.things.filter(t => t.type === 'company').length} l="companies followed" />
+        <Stat v={needs.filter(n => n.way === 'pressed').length} l={`of ${needs.length} topics getting tighter`} /><Stat v={d.world.things.filter(t => t.type === 'company').length} l="companies followed" />
         <Stat v={d.facts.length} l="facts with a source" /><Stat v={tested} l="ideas and methods tested" />
       </Grid>
       {shown.length > 0 && <Section title={open.length ? 'Passed every check' : 'On watch'} action={<All to="ideas">All ideas</All>}><IdeaCards ideas={shown.slice(0, 6)} /></Section>}
       <Grid cols={2} className="even">
-        <Cell flush title="Needs under most pressure" action={<All to="needs">All needs</All>} note="Counted from news and events, not from prices. Tighter to the right, easing to the left.">{needs.length ? <Pushes m={m} needs={needs.slice(0, 8)} /> : <p className="empty">Nothing on file yet.</p>}</Cell>
+        <Cell flush title="Topics under most pressure" action={<All to="needs">All topics</All>} note="Counted from news and events, not from prices. Tighter to the right, easing to the left.">{needs.length ? <Pushes m={m} needs={needs.slice(0, 8)} /> : <p className="empty">Nothing on file yet.</p>}</Cell>
         <Cell flush title="Next dates" action={<All to="dates">All dates</All>} note={`After ${fmtDate(m.asOf)}. A ~ marks a date we estimated.`}><Dates m={m} rows={next.slice(0, 7)} empty="Nothing ahead on file." /></Cell>
       </Grid>
       {(chart || day) && <Grid cols="3-2">

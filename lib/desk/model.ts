@@ -6,7 +6,7 @@ import type { Desk, Fact, Idea, Lead, Need, Outlook, Src, Thing, ThingType, Tie,
 
 const KIND: Record<ThingType, Kind> = { company: 'private', topic: 'topic', person: 'person', agency: 'public', program: 'public', law: 'public', country: 'public', facility: 'asset' };
 export const kindOf = (t: Pick<Thing, 'type' | 'ticker'>): Kind => (t.type === 'company' && t.ticker ? 'listed' : KIND[t.type]);
-export const TYPE_LABEL: Record<ThingType, string> = { company: 'Companies', topic: 'Topics and needs', person: 'People', agency: 'Agencies', program: 'Programs', law: 'Laws and rules', country: 'Countries', facility: 'Plants and sites' };
+export const TYPE_LABEL: Record<ThingType, string> = { company: 'Companies', topic: 'Topics', person: 'People', agency: 'Agencies', program: 'Programs', law: 'Laws and rules', country: 'Countries', facility: 'Plants and sites' };
 
 /** Links the site draws itself: from an idea to its company and to the needs it rests on. */
 const IDEA: Desk['world']['verbs'] = {
@@ -14,7 +14,7 @@ const IDEA: Desk['world']['verbs'] = {
   RESTS_ON_NEED: { say: 'rests on', back: 'carries the idea', cat: 'other', out: 'about', in: 'ideas' },
 };
 const CATS: Omit<EdgeCategory, 'types'>[] = [
-  { id: 'supply', label: 'Supplies and works on', color: '--c-supply' }, { id: 'demand', label: 'Needs and depends on', color: '--c-demand' }, { id: 'ownership', label: 'Owns and runs', color: '--c-ownership' },
+  { id: 'supply', label: 'Supplies and works on', color: '--c-supply' }, { id: 'demand', label: 'Uses and relies on', color: '--c-demand' }, { id: 'ownership', label: 'Owns and runs', color: '--c-ownership' },
   { id: 'funding', label: 'Funds', color: '--c-funding' }, { id: 'regulatory', label: 'Rules and controls', color: '--c-regulatory' }, { id: 'other', label: 'Ideas, partners and rivals', color: '--c-other' },
 ];
 
@@ -38,8 +38,8 @@ const newest = <T extends { on: string }>(rows: T[]) => [...rows].sort((a, b) =>
 export function deskModel(d: Desk, sample = false): DeskModel {
   const { things, ties } = d.world, verbs = { ...d.world.verbs, ...IDEA }, ideas = [...d.ideas.ideas].sort((a, b) => b.since.localeCompare(a.since));
   const drawn: GEdge[] = [
-    ...ties.map((t, i) => ({ id: `t${i}`, from: t.from, to: t.to, type: t.type, cat: verbs[t.type].cat, conf: t.conf, mod: t.state, fwd: t.state !== 'confirmed' && t.state !== 'historical', hub: false, note: t.note ?? null })),
-    ...ideas.flatMap(i => [...(i.company ? [[i.company, 'IDEA_ABOUT'] as const] : []), ...i.needs.map(n => [n, 'RESTS_ON_NEED'] as const)].map(([to, type]) => ({ id: `i:${i.id}:${to}`, from: i.id, to, type, cat: 'other', conf: 'high' as const, mod: 'confirmed' as const, fwd: false, hub: false, note: null }))),
+    ...ties.map((t, i) => ({ id: `t${i}`, from: t.from, to: t.to, type: t.type, verb: verbs[t.type].say, cat: verbs[t.type].cat, conf: t.conf, mod: t.state, fwd: t.state !== 'confirmed' && t.state !== 'historical', hub: false, note: t.note ?? null })),
+    ...ideas.flatMap(i => [...(i.company ? [[i.company, 'IDEA_ABOUT'] as const] : []), ...i.needs.map(n => [n, 'RESTS_ON_NEED'] as const)].map(([to, type]) => ({ id: `i:${i.id}:${to}`, from: i.id, to, type, verb: IDEA[type].say, cat: 'other', conf: 'high' as const, mod: 'confirmed' as const, fwd: false, hub: false, note: null }))),
   ];
   const deg = new Map<string, number>();
   drawn.forEach(e => [e.from, e.to].forEach(id => deg.set(id, (deg.get(id) ?? 0) + 1)));

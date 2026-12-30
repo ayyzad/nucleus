@@ -9,14 +9,14 @@ import { desk } from '@/lib/desk/page';
 import { fmtDate } from '@/lib/format';
 import { DESK } from '@/lib/nav';
 
-export const metadata: Metadata = { title: 'Needs' };
+export const metadata: Metadata = { title: 'Topics' };
 
 export default async function Needs() {
   const m = await desk('/needs'), needs = [...m.d.needs].sort((a, b) => b.score - a.score), most = Math.max(1, ...needs.map(n => Math.abs(n.score)));
   return (
     <div className="page">
-      <Head title="Needs">Things the world needs, and what events are doing to each: wanted more or supplied less pushes to the right, relief pushes to the left. The score counts separate events and causes. {m.d.about.needs ?? 'It is not a price forecast.'}</Head>
-      <Table><thead><HeadRow><th>Need</th><th>Now</th><th>Push</th><th className="r">Events</th><th>Causes</th><th>Fields it was seen in</th><th>Ideas</th></HeadRow></thead>
+      <Head title="Topics">What the news is doing to each topic we follow. When demand rises or supply shrinks, its bar goes to the right. When it gets easier to come by, its bar goes to the left. The score counts separate events and causes. {m.d.about.needs ?? 'It is not a price forecast.'}</Head>
+      <Table><thead><HeadRow><th>Topic</th><th>Now</th><th>Push</th><th className="r">Events</th><th>Causes</th><th>Fields it was seen in</th><th>Ideas</th></HeadRow></thead>
         <tbody>{needs.map(n => {
           const events = n.events.map(e => ({ ...e, f: m.fact.get(e.fact)! })).sort((a, b) => b.f.on.localeCompare(a.f.on)), ideas = m.ideas.get(n.thing) ?? [];
           return (
