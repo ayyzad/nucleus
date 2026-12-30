@@ -7,22 +7,22 @@
   "world": {
     "verbs": {"SUPPLIES_THE_NEED": {"say": "supplies", "back": "is supplied by", "cat": "supply", "out": "downstream", "in": "upstream"}, "NEEDS_MORE_OF": {"say": "needs more of", "back": "is needed by", "cat": "demand", "out": "upstream", "in": "downstream"}, "SELLS_TO": {"say": "sells to", "back": "buys from", "cat": "supply", "out": "downstream", "in": "upstream"}, "COMPETES_WITH": {"say": "competes with", "back": "competes with", "cat": "other", "out": "rivals", "in": "rivals"}, "FUNDS": {"say": "funds", "back": "is funded by", "cat": "funding", "out": "holdings", "in": "backers"}, "RULES_ON": {"say": "sets rules for", "back": "follows the rules of", "cat": "regulatory", "out": "holdings", "in": "oversight"}, "LEADS": {"say": "leads", "back": "is led by", "cat": "other", "out": "holdings", "in": "people"}},
     "things": [
-      {"id": "frostmere", "name": "Frostmere Storage", "type": "company", "ticker": "FRMX", "about": "Runs refrigerated warehouses near ports."},
-      {"id": "kestrelbay", "name": "Kestrel Bay Refrigeration", "type": "company", "ticker": "KBRX", "about": "Makes large cooling units."},
-      {"id": "thistledown", "name": "Thistledown Insulation", "type": "company", "about": "Makes insulated panels for cold rooms."},
-      {"id": "marrowstone", "name": "Marrowstone Marine", "type": "company", "ticker": "MRSX", "about": "Builds and repairs small ferries."},
-      {"id": "pinelark", "name": "Pinelark Electric", "type": "company", "about": "Sells power to factories and warehouses."},
-      {"id": "saltgrass", "name": "Saltgrass Cork", "type": "company", "ticker": "SGCX", "about": "Grows and presses cork."},
-      {"id": "ospreyline", "name": "Osprey Line", "type": "company", "about": "Runs ferries between islands."},
-      {"id": "cold_space", "name": "Refrigerated warehouse space", "type": "topic", "about": "Room to keep food and medicine cold between the port and the shop."},
-      {"id": "ferry_berths", "name": "Ferry berths", "type": "topic", "about": "Places where a ferry can load and unload."},
-      {"id": "cork", "name": "Cork", "type": "topic", "about": "Bark used for stoppers, floors and insulation."},
-      {"id": "cooling_units", "name": "Large cooling units", "type": "topic", "about": "The machines that keep a cold store cold."},
-      {"id": "sample_ports_agency", "name": "Sample Ports Agency", "type": "agency", "about": "Gives out berths and sets port fees."},
-      {"id": "sample_food_act", "name": "Sample Food Safety Act", "type": "law", "about": "Asks for a temperature record from farm to shop."},
-      {"id": "sample_coast_fund", "name": "Sample Coast Fund", "type": "program", "about": "Pays for part of new piers."},
-      {"id": "wren_alder", "name": "Wren Alder", "type": "person", "about": "Chief executive of Frostmere Storage."},
-      {"id": "odette_marsh", "name": "Odette Marsh", "type": "person", "about": "Writes a newsletter about ports."}
+      {"id": "frostmere", "name": "Frostmere Storage", "type": "company", "ticker": "FRMX", "about": "Runs refrigerated warehouses near ports.", "site": "https://example.com/frostmere", "themes": {"cold": "main"}},
+      {"id": "kestrelbay", "name": "Kestrel Bay Refrigeration", "type": "company", "ticker": "KBRX", "about": "Makes large cooling units.", "themes": {"cold": "main"}},
+      {"id": "thistledown", "name": "Thistledown Insulation", "type": "company", "about": "Makes insulated panels for cold rooms.", "themes": {"cold": "main", "building": "in"}},
+      {"id": "marrowstone", "name": "Marrowstone Marine", "type": "company", "ticker": "MRSX", "about": "Builds and repairs small ferries.", "themes": {"sea": "main"}},
+      {"id": "pinelark", "name": "Pinelark Electric", "type": "company", "about": "Sells power to factories and warehouses.", "themes": {"cold": "also"}},
+      {"id": "saltgrass", "name": "Saltgrass Cork", "type": "company", "ticker": "SGCX", "about": "Grows and presses cork.", "themes": {"building": "main"}},
+      {"id": "ospreyline", "name": "Osprey Line", "type": "company", "about": "Runs ferries between islands.", "themes": {"sea": "main"}},
+      {"id": "cold_space", "name": "Refrigerated warehouse space", "type": "topic", "about": "Room to keep food and medicine cold between the port and the shop.", "themes": {"cold": "main", "sea": "also"}},
+      {"id": "ferry_berths", "name": "Ferry berths", "type": "topic", "about": "Places where a ferry can load and unload.", "themes": {"sea": "main"}},
+      {"id": "cork", "name": "Cork", "type": "topic", "about": "Bark used for stoppers, floors and insulation.", "themes": {"building": "main"}},
+      {"id": "cooling_units", "name": "Large cooling units", "type": "topic", "about": "The machines that keep a cold store cold.", "themes": {"cold": "main"}},
+      {"id": "sample_ports_agency", "name": "Sample Ports Agency", "type": "agency", "about": "Gives out berths and sets port fees.", "themes": {"sea": "main"}},
+      {"id": "sample_food_act", "name": "Sample Food Safety Act", "type": "law", "about": "Asks for a temperature record from farm to shop.", "themes": {"cold": "main"}},
+      {"id": "sample_coast_fund", "name": "Sample Coast Fund", "type": "program", "about": "Pays for part of new piers.", "themes": {"sea": "main"}},
+      {"id": "wren_alder", "name": "Wren Alder", "type": "person", "about": "Chief executive of Frostmere Storage.", "themes": {"cold": "main"}},
+      {"id": "odette_marsh", "name": "Odette Marsh", "type": "person", "about": "Writes a newsletter about ports.", "themes": {"sea": "main", "cold": "in"}}
     ],
     "ties": [
       {"from": "frostmere", "type": "SUPPLIES_THE_NEED", "to": "cold_space", "state": "confirmed", "conf": "high", "note": "Eleven sites, all within 20 km of a port.", "src": [{"url": "https://example.com/frostmere-sites"}]},
@@ -42,18 +42,18 @@
     ]
   },
   "facts": [
-    {"id": "f1", "text": "Frostmere had 97% of its floor space rented out in September, up from 88% a year before.", "kind": "fact", "on": "2026-10-14", "field": "Trade", "about": ["frostmere", "cold_space"], "src": [{"url": "https://example.com/frostmere-q3", "quote": "At quarter end 97 percent of our space was let."}]},
-    {"id": "f2", "text": "A new cold store takes 26 months to build, 9 months longer than in 2022.", "kind": "fact", "on": "2026-11-03", "field": "Engineering", "about": ["cold_space"], "src": [{"url": "https://example.com/cold-store-times", "quote": "The average project now runs to 26 months."}]},
-    {"id": "f3", "text": "The Food Safety Act asks for a full temperature record from March 2027.", "kind": "event", "on": "2026-11-12", "field": "Law", "about": ["cold_space", "sample_food_act"], "src": [{"url": "https://example.com/food-act", "quote": "Operators shall keep an unbroken temperature record."}]},
-    {"id": "f4", "text": "Kestrel Bay has orders worth 1.9 years of sales for its largest units.", "kind": "fact", "on": "2026-10-28", "field": "Engineering", "about": ["kestrelbay", "cooling_units"], "src": [{"url": "https://example.com/kestrel-q3", "quote": "Backlog now stands at 23 months."}]},
-    {"id": "f5", "text": "A storm closed two of the five ferry berths on the north shore for the winter.", "kind": "event", "on": "2026-11-20", "field": "Weather", "about": ["ferry_berths"], "src": [{"url": "https://example.com/berths-storm", "quote": "Berths 2 and 4 will stay closed until spring."}]},
-    {"id": "f6", "text": "The Ports Agency will open three new berths in June 2027.", "kind": "event", "on": "2026-11-25", "field": "Trade", "about": ["ferry_berths", "sample_ports_agency"], "src": [{"url": "https://example.com/new-berths", "quote": "Three berths will enter service in June."}]},
-    {"id": "f7", "text": "Dry weather cut the cork harvest by about a fifth.", "kind": "event", "on": "2026-09-18", "field": "Weather", "about": ["cork", "saltgrass"], "src": [{"url": "https://example.com/cork-harvest", "quote": "The harvest came in roughly 20 percent lower."}]},
-    {"id": "f8", "text": "Two large bottlers moved from cork to screw caps this year.", "kind": "event", "on": "2026-10-02", "field": "Trade", "about": ["cork"], "src": [{"url": "https://example.com/screw-caps", "quote": "We have completed the switch to screw caps."}]},
+    {"id": "f1", "text": "Frostmere had 97% of its floor space rented out in September, up from 88% a year before.", "kind": "fact", "on": "2026-10-14", "field": "Trade", "about": ["frostmere", "cold_space"], "src": [{"url": "https://example.com/frostmere-q3", "quote": "At quarter end 97 percent of our space was let."}], "title": "Frostmere is 97% full", "themes": {"cold": "main"}},
+    {"id": "f2", "text": "A new cold store takes 26 months to build, 9 months longer than in 2022.", "kind": "fact", "on": "2026-11-03", "field": "Engineering", "about": ["cold_space"], "src": [{"url": "https://example.com/cold-store-times", "quote": "The average project now runs to 26 months."}], "title": "A cold store takes 26 months to build", "themes": {"cold": "main"}},
+    {"id": "f3", "text": "The Food Safety Act asks for a full temperature record from March 2027.", "kind": "event", "on": "2026-11-12", "field": "Law", "about": ["cold_space", "sample_food_act"], "src": [{"url": "https://example.com/food-act", "quote": "Operators shall keep an unbroken temperature record."}], "title": "Food law asks for a temperature record", "themes": {"cold": "main"}},
+    {"id": "f4", "text": "Kestrel Bay has orders worth 1.9 years of sales for its largest units.", "kind": "fact", "on": "2026-10-28", "field": "Engineering", "about": ["kestrelbay", "cooling_units"], "src": [{"url": "https://example.com/kestrel-q3", "quote": "Backlog now stands at 23 months."}], "title": "Kestrel Bay has 1.9 years of orders", "themes": {"cold": "main"}},
+    {"id": "f5", "text": "A storm closed two of the five ferry berths on the north shore for the winter.", "kind": "event", "on": "2026-11-20", "field": "Weather", "about": ["ferry_berths"], "src": [{"url": "https://example.com/berths-storm", "quote": "Berths 2 and 4 will stay closed until spring."}], "title": "Storm closed two ferry berths", "cause": "Heavy weather", "themes": {"sea": "main"}},
+    {"id": "f6", "text": "The Ports Agency will open three new berths in June 2027.", "kind": "event", "on": "2026-11-25", "field": "Trade", "about": ["ferry_berths", "sample_ports_agency"], "src": [{"url": "https://example.com/new-berths", "quote": "Three berths will enter service in June."}], "title": "Three new ferry berths open in June 2027", "themes": {"sea": "main"}},
+    {"id": "f7", "text": "Dry weather cut the cork harvest by about a fifth.", "kind": "event", "on": "2026-09-18", "field": "Weather", "about": ["cork", "saltgrass"], "src": [{"url": "https://example.com/cork-harvest", "quote": "The harvest came in roughly 20 percent lower."}], "title": "Dry weather cut the cork harvest", "cause": "Heavy weather", "themes": {"building": "main"}},
+    {"id": "f8", "text": "Two large bottlers moved from cork to screw caps this year.", "kind": "event", "on": "2026-10-02", "field": "Trade", "about": ["cork"], "src": [{"url": "https://example.com/screw-caps", "quote": "We have completed the switch to screw caps."}], "title": "Two bottlers left cork for screw caps", "themes": {"building": "main"}},
     {"id": "f9", "text": "Frostmere has debt worth 6.1 years of its yearly cash profit.", "kind": "fact", "on": "2026-10-14", "field": "Finance", "about": ["frostmere"], "src": [{"url": "https://example.com/frostmere-debt"}], "sum": true},
-    {"id": "f10", "text": "Eight of ten analysts already say buy Frostmere.", "kind": "market", "on": "2026-11-15", "field": "Finance", "about": ["frostmere"], "src": [{"url": "https://example.com/frostmere-analysts"}]},
+    {"id": "f10", "text": "Eight of ten analysts already say buy Frostmere.", "kind": "market", "on": "2026-11-15", "field": "Finance", "about": ["frostmere"], "src": [{"url": "https://example.com/frostmere-analysts"}], "title": "Most analysts say buy Frostmere", "themes": {"cold": "main"}},
     {"id": "f11", "text": "Frostmere trades at 31 times next year’s profit. Its five-year average is 24.", "kind": "market", "on": "2026-11-15", "field": "Finance", "about": ["frostmere"], "src": [{"url": "https://example.com/frostmere-price"}]},
-    {"id": "f12", "text": "Marrowstone’s two ferries for Osprey Line are not paid for yet.", "kind": "fact", "on": "2026-11-08", "field": "Trade", "about": ["marrowstone", "ospreyline"], "src": [{"url": "https://example.com/marrowstone-order", "quote": "The contract remains subject to financing."}]},
+    {"id": "f12", "text": "Marrowstone’s two ferries for Osprey Line are not paid for yet.", "kind": "fact", "on": "2026-11-08", "field": "Trade", "about": ["marrowstone", "ospreyline"], "src": [{"url": "https://example.com/marrowstone-order", "quote": "The contract remains subject to financing."}], "title": "Two ferries are not paid for yet", "themes": {"sea": "main"}},
     {"id": "f13", "text": "Marrowstone has only one slipway, so it can build two ferries a year at most.", "kind": "fact", "on": "2026-08-30", "field": "Engineering", "about": ["marrowstone"], "src": [{"url": "https://example.com/marrowstone-yard"}]},
     {"id": "f14", "text": "Kestrel Bay opens a second factory in April 2027.", "kind": "event", "on": "2026-11-18", "field": "Engineering", "about": ["kestrelbay", "cooling_units"], "src": [{"url": "https://example.com/kestrel-plant", "quote": "Production starts in April."}]},
     {"id": "f15", "text": "Three rivals of Kestrel Bay have shorter waiting times.", "kind": "fact", "on": "2026-10-30", "field": "Trade", "about": ["kestrelbay"], "src": [{"url": "https://example.com/cooling-rivals"}]}
@@ -187,5 +187,26 @@
   "reports": [
     {"title": "Cold stores by the sea", "what": "The long version of the first idea.", "url": "https://example.com/report-cold", "group": "Ideas"},
     {"title": "Forty storms", "what": "How the storm test was done.", "url": "https://example.com/report-storms", "group": "Tests"}
-  ]
+  ],
+  "themes": [
+    {"id": "cold", "name": "Cold storage", "about": "Keeping food and medicine cold", "order": 1},
+    {"id": "sea", "name": "Ports and ferries", "about": "Moving people and goods by water", "order": 2},
+    {"id": "building", "name": "Building materials", "about": "What walls and floors are made of", "order": 3}
+  ],
+  "grades": [
+    {"id": "b1", "says": "Space near ports gets scarcer", "grade": "building", "answer": "Space is short today, and new space is on its way.", "wrong_if": "Two new port sites open before 2028.", "unlikely": "Someone who sells space and someone who writes about ports say the same.", "first": "odette_marsh", "parts": [{"asks": "Is the space nearly full?", "bar": "More than 95% rented out at the largest owner", "got": "yes", "why": "97% in September.", "facts": ["f1"]}, {"asks": "Does it take long to add more?", "bar": "Longer than two years", "got": "yes", "facts": ["f2"]}, {"asks": "Is it short everywhere?", "bar": "In at least three port regions", "got": "unknown", "why": "Only one region has figures.", "facts": []}], "for": ["f1", "f2"], "against": ["f6"], "from": [], "themes": {"cold": "main", "sea": "in"}},
+    {"id": "b2", "says": "Cork keeps its place in building", "grade": "thin", "parts": [{"asks": "Do buyers stay with it?", "got": "no", "facts": ["f8"]}], "for": [], "against": ["f8"], "from": [], "themes": {"building": "main"}},
+    {"id": "slow-boats", "says": "Slow ferries will win over fast ones", "opinion": true, "answer": "Two people said it. Nobody has looked up numbers.", "first": "odette_marsh", "parts": [], "for": [], "against": [], "from": ["b1"], "themes": {"sea": "main"}}
+  ],
+  "voices": {
+    "people": [
+      {"id": "wren_alder", "role": "Chief executive of Frostmere Storage", "stake": "Sells the space, so gains when it is short", "background": ["Has run Frostmere since 2019", "Ran a port before that"], "src": [{"url": "https://example.com/frostmere-board"}]},
+      {"id": "odette_marsh", "role": "Writes a newsletter about ports", "background": ["Worked at the Sample Ports Agency until 2020"], "at": [{"name": "Sample School of Ports", "about": "Teaches port managers", "past": true}], "src": [{"url": "https://example.com/marsh-letter"}]}
+    ],
+    "quotes": [
+      {"id": "marsh-1", "who": "odette_marsh", "words": "There will be no room left by the water", "on": "2024-03", "where": "In her newsletter", "gains": "no", "outlets": 1, "turned": "open", "checked": {"fact": "f1", "how": "The largest owner is 97% full."}, "about": ["cold_space"], "sides": [{"belief": "b1", "side": "agree", "why": "Says that space runs out"}], "src": [{"url": "https://example.com/marsh-letter", "quote": "There will be no room left by the water"}], "themes": {"cold": "main"}},
+      {"id": "marsh-2", "who": "odette_marsh", "words": "The slow boat always gets there cheaper", "on": "2026-06-10", "seen": true, "gains": "no", "about": ["ferry_berths"], "sides": [{"belief": "slow-boats", "side": "agree"}], "src": [{"url": "https://example.com/marsh-letter"}], "themes": {"sea": "main"}},
+      {"id": "alder-1", "who": "wren_alder", "words": "We turn customers away every week", "on": "2026-10-14", "where": "On a call with investors", "gains": "yes", "outlets": 2, "changed": {"fact": "f2", "how": "A year earlier the plan was to build faster."}, "about": ["cold_space"], "sides": [{"belief": "b1", "side": "agree", "why": "Says that space is short"}, {"belief": "slow-boats", "side": "disagree"}], "src": [{"url": "https://example.com/frostmere-q3"}], "themes": {"cold": "main"}}
+    ]
+  }
 }

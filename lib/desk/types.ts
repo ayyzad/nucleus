@@ -9,20 +9,25 @@ import type { Confidence, Modality } from '@/lib/types';
 /** Where something was read, and the words on that page. */
 export interface Src { url: string; quote?: string }
 
+/** How near an item is to each theme. main: what it is about. in: it belongs there too. also: it only touches it. */
+export type Near = Record<string, 'main' | 'in' | 'also'>;
+/** A broad field that groups many topics. The ones with the lowest `order` come first. */
+export interface Theme { id: string; name: string; about?: string; order: number }
+
 export type ThingType = 'company' | 'topic' | 'person' | 'agency' | 'program' | 'law' | 'country' | 'facility';
 /** Anything the research links: a company, something the world needs, a law. */
-export interface Thing { id: string; name: string; type: ThingType; ticker?: string; about?: string; src?: Src[] }
+export interface Thing { id: string; name: string; type: ThingType; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near }
 export interface Tie { from: string; type: string; to: string; state: Modality; conf: Confidence; note?: string; usd?: number; start?: string; end?: string; src?: Src[] }
 /** How a link reads from each end, its colour, and where it goes in a picture of either end. */
 export interface Verb { say: string; back: string; cat: string; out: LensGroup; in: LensGroup }
 export interface World { verbs: Record<string, Verb>; things: Thing[]; ties: Tie[] }
 
 /** One checked statement. `event`: something that happened. `market`: what investors or analysts think. */
-export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean }
+export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean; /** A few words that make sense alone. */ title?: string; /** What is behind it, where several events share it. */ cause?: string; themes?: Near }
 
 export type Verdict = 'candidate' | 'watch' | 'rejected';
 export interface Idea {
-  id: string; title: string; verdict: Verdict; since: string; claim: string;
+  id: string; title: string; /** A few words, for a badge. Leads, dates and beliefs have one too. */ short?: string; verdict: Verdict; since: string; claim: string;
   company?: string; name?: string; ticker?: string; price?: { at: number; on: string; currency: string };
   /** Facts, by id. */
   for: string[]; against: string[]; market: string[];
@@ -39,9 +44,10 @@ export interface Idea {
   needs: string[]; beliefs: string[]; lead?: string;
   /** What later news did to it. */
   since_then?: { on: string; how: 'helps' | 'hurts'; why: string }[];
+  themes?: Near;
 }
 /** A thread worth pulling: where an idea came from, or may still come from. */
-export interface Lead { id: string; title: string; on: string; claim: string; fresh?: string; stand?: string; next?: string; need?: string; companies: string[]; for: string[]; against: string[]; market: string[] }
+export interface Lead { id: string; title: string; short?: string; on: string; claim: string; fresh?: string; stand?: string; next?: string; need?: string; companies: string[]; for: string[]; against: string[]; market: string[]; themes?: Near }
 export interface Ideas { ideas: Idea[]; leads: Lead[] }
 
 /** What events are doing to something the world needs. `pressed`: wanted more or supplied less. */
@@ -57,7 +63,7 @@ export type Against = 'more' | 'less' | 'same' | 'cannot_tell';
 export interface View { id: string; title: string; on: string; about: string[]; ours: string; analysts: Against; price: Against; strength: string; missing?: string; would_change?: string; facts: string[] }
 export interface Market { outlooks: Outlook[]; views: View[] }
 
-export interface Due { on: string; what: string; guess?: boolean; about: string[]; src?: Src[] }
+export interface Due { on: string; what: string; short?: string; guess?: boolean; about: string[]; src?: Src[]; themes?: Near }
 
 export interface Bet { idea?: string; group: string; name: string; ticker?: string; said: string; theme: string; on: string; from: number; now: number; currency: string; change?: number; similar?: number; index?: number; state: string }
 export interface Score {
@@ -96,6 +102,7 @@ export interface Call {
   checks: { fact: string; found: Found; how: string }[];
   /** What it would do to an idea or a belief of ours if it comes true. */
   would: { idea?: string; belief?: string; how: 'helps' | 'hurts'; why?: string }[];
+  themes?: Near;
 }
 
 /** A longer line of work with claims of its own, such as a paper. */
@@ -104,6 +111,29 @@ export interface Program { id: string; name: string; title: string; on: string; 
 export interface Belief { id: string; says: string; from?: string; standing: string; note?: string; wrong_if?: string; needs: string[] }
 export interface Compass { picture?: string; principles: { id: string; says: string; how?: string }[]; beliefs: Belief[]; /** What we could not answer yet. */ questions: { id: string; ask: string; about: string[] }[] }
 
+/** What the numbers say about a belief. The words of the belief are in `compass`, except for an opinion that only people share. */
+export interface Grade {
+  id: string; says: string; short?: string; /** People share it, and no numbers were looked up. */ opinion?: boolean;
+  /** Missing while it is not tested. */
+  grade?: 'strong' | 'building' | 'thin'; answer?: string; wrong_if?: string;
+  /** People who agree although one would not expect it. */
+  unlikely?: string; /** The first person we found saying it. */ first?: string;
+  /** Each question with the bar that was set before the numbers were looked up. */
+  parts: { asks: string; bar?: string; got: 'yes' | 'no' | 'unknown'; why?: string; facts: string[] }[];
+  for: string[]; against: string[]; /** Beliefs it is built from. */ from: string[]; themes?: Near;
+}
+/** A person's work, never their private life. */
+export interface Profile { id: string; role?: string; /** What they gain if they are right. */ stake?: string; background?: string[]; /** Places of work that are not in `world`. */ at?: { name: string; about?: string; past?: boolean }[]; src?: Src[] }
+export type Turned = 'right' | 'wrong' | 'mixed' | 'late' | 'open';
+/** Someone's exact words. */
+export interface Quote {
+  id: string; who: string; words: string; on: string; /** The day it was seen in the news, because the day it was said is not known. */ seen?: boolean; where?: string;
+  gains: 'yes' | 'no' | 'unclear'; outlets?: number; /** How it turned out, if it said what would happen. */ turned?: Turned;
+  changed?: { fact: string; how: string }; checked?: { fact: string; how: string };
+  about: string[]; sides: { belief: string; side: 'agree' | 'disagree'; why?: string }[]; src: Src[]; themes?: Near;
+}
+export interface Voices { people: Profile[]; quotes: Quote[] }
+
 export interface Report { title: string; what: string; url: string; group: string }
 
 /** Each key is a part. */
@@ -111,11 +141,12 @@ export interface Desk {
   about: { as_of: string; lead?: string; /** What the score of the needs is good for, as far as we tested it. */ needs?: string };
   world: World; facts: Fact[]; ideas: Ideas; needs: Need[]; market: Market; dates: Due[]; score: Score | null;
   studies: Study[]; methods: Method[]; videos: Video[]; numbers: Numbers; news: News; calls: Call[]; programs: Program[]; compass: Compass; reports: Report[];
+  themes: Theme[]; grades: Grade[]; voices: Voices;
 }
 export type Part = keyof Desk;
-export const PARTS: Part[] = ['about', 'world', 'facts', 'ideas', 'needs', 'market', 'dates', 'score', 'studies', 'methods', 'videos', 'numbers', 'news', 'calls', 'programs', 'compass', 'reports'];
+export const PARTS: Part[] = ['about', 'world', 'facts', 'ideas', 'needs', 'market', 'dates', 'score', 'studies', 'methods', 'videos', 'numbers', 'news', 'calls', 'programs', 'compass', 'reports', 'themes', 'grades', 'voices'];
 /** What a part holds before anything is loaded into it. */
 export const EMPTY: Desk = {
   about: { as_of: '' }, world: { verbs: {}, things: [], ties: [] }, facts: [], ideas: { ideas: [], leads: [] }, needs: [], market: { outlooks: [], views: [] }, dates: [], score: null,
-  studies: [], methods: [], videos: [], numbers: { on: '', charts: [], tables: [] }, news: { topic: '', days: [], papers: [] }, calls: [], programs: [], compass: { principles: [], beliefs: [], questions: [] }, reports: [],
+  studies: [], methods: [], videos: [], numbers: { on: '', charts: [], tables: [] }, news: { topic: '', days: [], papers: [] }, calls: [], programs: [], compass: { principles: [], beliefs: [], questions: [] }, reports: [], themes: [], grades: [], voices: { people: [], quotes: [] },
 };
