@@ -2,8 +2,9 @@
 import './env';
 import { getIndustry } from '@/industries';
 import { join, type Dataset } from '@/industries/types';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { lines } from '@/lib/coverage';
+import { merged, parseDesk } from '@/lib/desk/check';
 import { getModel } from '@/lib/model';
 import { ChangesetError } from '@/lib/updates/apply';
 import { dbDown } from '@/lib/updates/api-errors';
@@ -23,8 +24,15 @@ for (const f of ['sample', 'examples'].flatMap(dir => readdirSync(dir).filter(x 
   try { report(f, parseDataset(JSON.parse(readFileSync(f, 'utf8')), getIndustry).data, []); }
   catch (e) { if (!(e instanceof ChangesetError)) throw e; report(f, null, e.problems); }
 }
+for (const f of ['sample/desk/research.json', 'data/desk/research.json'].filter(f => existsSync(f))) {
+  let wrong: string[] = [];
+  try { merged(null, parseDesk(JSON.parse(readFileSync(f, 'utf8')))); } catch (e) { if (!(e instanceof ChangesetError)) throw e; wrong = e.problems; }
+  report(f, null, wrong);
+}
 const store = getStore();
-try {
+// every deployment would otherwise take the whole database out once more, and saves are checked when they are made
+if (process.env.VERCEL) console.log('note  the database was not read, because this is a deployment');
+else try {
   const held = (await store.list()).filter(h => !h.sample);
   for (const h of held) {
     const ind = getIndustry(h.industry);

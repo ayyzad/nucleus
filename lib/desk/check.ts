@@ -1,0 +1,45 @@
+/** The gate a research file must pass before it is kept: its format, then every id it mentions. */
+import { deskSchema } from '@/lib/schemas';
+import { ChangesetError } from '@/lib/updates/apply';
+import { EMPTY, PARTS, type Desk } from './types';
+
+const twice = (what: string, ids: string[]) => { const seen = new Set<string>(); return ids.filter(id => seen.has(id) || !seen.add(id)).map(id => `${what}: ${id} is there twice`); };
+
+/** Every id that leads nowhere. Works on the whole, so a part loaded alone is checked against what is already there. */
+export function loose(d: Desk): string[] {
+  const things = new Set(d.world.things.map(t => t.id)), facts = new Set(d.facts.map(f => f.id)), ideas = new Set(d.ideas.ideas.map(i => i.id)), leads = new Set(d.ideas.leads.map(l => l.id)), beliefs = new Set(d.compass.beliefs.map(b => b.id)), methods = new Set(d.methods.map(m => m.id)), videos = new Set(d.videos.map(v => v.id)), studies = new Set(d.studies.map(s => s.id));
+  const bad: string[] = [];
+  const need = (from: string, kind: string, have: Set<string>, ids: (string | undefined)[]) => ids.forEach(id => { if (id !== undefined && !have.has(id)) bad.push(`${from}: no ${kind} called ${id}`); });
+  const both = new Set([...things, ...ideas]);
+  for (const t of d.world.ties) { need(`tie ${t.from} ${t.type} ${t.to}`, 'thing', things, [t.from, t.to]); if (!d.world.verbs[t.type]) bad.push(`tie ${t.from} ${t.type} ${t.to}: no words for ${t.type}`); }
+  for (const f of d.facts) need(`fact ${f.id}`, 'thing or idea', both, f.about);
+  for (const i of d.ideas.ideas) { const at = `idea ${i.id}`; need(at, 'fact', facts, [...i.for, ...i.against, ...i.market]); need(at, 'thing', things, [i.company, ...i.needs]); need(at, 'belief', beliefs, i.beliefs); need(at, 'lead', leads, [i.lead]); }
+  for (const l of d.ideas.leads) { const at = `lead ${l.id}`; need(at, 'fact', facts, [...l.for, ...l.against, ...l.market]); need(at, 'thing', things, [l.need, ...l.companies]); }
+  for (const n of d.needs) { need(`need ${n.thing}`, 'thing', things, [n.thing]); need(`need ${n.thing}`, 'fact', facts, n.events.map(e => e.fact)); }
+  for (const o of d.market.outlooks) need('outlook', 'thing', things, [o.thing]);
+  for (const v of d.market.views) { need(`view ${v.id}`, 'thing', things, v.about); need(`view ${v.id}`, 'fact', facts, v.facts); }
+  for (const x of d.dates) need(`date ${x.on}`, 'thing or idea', both, x.about);
+  for (const p of d.score?.picks ?? []) need(`pick ${p.name}`, 'idea', ideas, [p.idea]);
+  for (const m of d.methods) need(`method ${m.id}`, 'video', videos, m.videos);
+  for (const v of d.videos) need(`video ${v.id}`, 'method', methods, v.methods);
+  for (const p of d.programs) need(`program ${p.id}`, 'study', studies, p.claims.map(c => c.study));
+  for (const b of d.compass.beliefs) need(`belief ${b.id}`, 'thing', things, b.needs);
+  for (const c of d.calls) { const at = `forecast ${c.id}`; need(at, 'thing', things, [c.who, ...c.about]); need(at, 'fact', facts, [...c.for, ...c.against, ...c.checks.map(x => x.fact)]); need(at, 'idea', ideas, c.would.map(w => w.idea)); need(at, 'belief', beliefs, c.would.map(w => w.belief)); }
+  for (const q of d.compass.questions) need(`question ${q.id}`, 'thing', things, q.about);
+  return [...bad, ...twice('things', [...d.world.things.map(t => t.id), ...d.ideas.ideas.map(i => i.id)]), ...twice('facts', d.facts.map(f => f.id)), ...twice('leads', d.ideas.leads.map(l => l.id)), ...twice('needs', d.needs.map(n => n.thing)), ...twice('views', d.market.views.map(v => v.id)),
+    ...twice('studies', d.studies.map(s => s.id)), ...twice('methods', d.methods.map(m => m.id)), ...twice('videos', d.videos.map(v => v.id)), ...twice('beliefs', d.compass.beliefs.map(b => b.id)), ...twice('forecasts', d.calls.map(c => c.id)), ...twice('programs', d.programs.map(p => p.id)), ...twice('questions', d.compass.questions.map(q => q.id))];
+}
+
+/** Reads a file someone hands in: any of the parts, checked for format only. */
+export function parseDesk(raw: unknown): Partial<Desk> {
+  const check = deskSchema();
+  if (!check(raw)) throw new ChangesetError((check.errors ?? []).map(e => `file: ${e.instancePath || '/'} ${e.message}`));
+  return Object.fromEntries(PARTS.filter(p => p in (raw as object)).map(p => [p, (raw as Desk)[p]]));
+}
+/** What it would be with these parts put in. Throws with every reason it does not fit together. */
+export function merged(now: Desk | null, change: Partial<Desk>): Desk {
+  const d = { ...(now ?? EMPTY), ...change }, bad = loose(d);
+  if (!d.about.as_of) bad.push('file: the first load needs the part "about"');
+  if (bad.length) throw new ChangesetError(bad);
+  return d;
+}

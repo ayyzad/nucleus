@@ -5,7 +5,7 @@ import { industries } from '@/industries';
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 /** The formats, never the data. */
-const files = () => [...new Set([...industries.flatMap(i => Object.values(i.files)), 'dataset.schema.json', 'schema.sql'])];
+const files = () => [...new Set([...industries.flatMap(i => Object.values(i.files)), 'dataset.schema.json', 'desk.schema.json', 'schema.sql'])];
 export const generateStaticParams = () => files().map(file => ({ file }));
 
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {

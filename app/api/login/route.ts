@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { BASE_PATH } from '@/lib/site';
 import { ApiError, bodyOf, route } from '@/lib/updates/api';
 import { authMode, COOKIE, HINT, MAX_AGE, newToken, passwordOk, tries } from '@/lib/updates/auth';
 
@@ -13,7 +14,7 @@ export const POST = route(async req => {
     throw new ApiError(401, 'That password is not right.');
   }
   by.clear();
-  const jar = await cookies(), how = { sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: MAX_AGE };
+  const jar = await cookies(), how = { sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: BASE_PATH, maxAge: MAX_AGE };
   jar.set(COOKIE, newToken(), { ...how, httpOnly: true }); jar.set(HINT, '1', how);
   return { ok: true };
 }, { open: true });

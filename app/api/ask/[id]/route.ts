@@ -1,13 +1,13 @@
 import { ApiError, bodyOf, industryOf, route, theAnalyst } from '@/lib/updates/api';
 import { advance, anthropic, loadSession, readState, say } from '@/lib/updates/ask';
-import { getStore } from '@/lib/updates/store';
+import { liveStore } from '@/lib/live';
 
 export const maxDuration = 60;
 type P = { params: Promise<{ id: string }> };
 
 /** Current state of one question. Also answers any proposal the agent is waiting on, so the page only has to keep asking. */
 export const GET = route(async (req, { params }: P) => {
-  const { id } = await params, ind = industryOf(new URL(req.url).searchParams.get('industry')), client = anthropic(), store = getStore(), analyst = await theAnalyst();
+  const { id } = await params, ind = industryOf(new URL(req.url).searchParams.get('industry')), client = anthropic(), store = liveStore(), analyst = await theAnalyst();
   let { session, events } = await loadSession(client, analyst, ind, id);
   if (await advance(client, ind, id, events, () => store.read(ind), new Date().toISOString())) ({ session, events } = await loadSession(client, analyst, ind, id));
   const state = readState(id, events, session);

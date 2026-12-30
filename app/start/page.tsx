@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { homeOf, industries } from '@/industries';
+import { industries } from '@/industries';
 import { held } from '@/lib/page';
 
 export const dynamic = 'force-dynamic';
 
-/** The list of industries, or how to load the first data. With one industry `/` is its overview instead: see proxy.ts. */
+/** The list of industries, or how to load the first data. */
 export default async function Start() {
   const have = new Set((await held()).map(h => h.industry)), list = industries.filter(i => have.has(i.slug));
   if (!list.length) return (
@@ -15,7 +15,7 @@ export default async function Start() {
       <pre className="code">npm run db -- load data/{industries[0].slug}.json</pre>
     </main>
   );
-  if (list.length === 1) redirect(homeOf(list[0].slug));
+  if (list.length === 1) redirect(`/${list[0].slug}`);
   return (
     <main className="page">
       <h1>Industries</h1>

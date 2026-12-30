@@ -10,6 +10,8 @@ export const LENS: { id: LensGroup; title: string; side: 'left' | 'right' | 'top
   { id: 'oversight', title: 'Regulators and programs', side: 'top' },
   { id: 'partners', title: 'Partners', side: 'bottom' },
   { id: 'rivals', title: 'Competitors', side: 'bottom' },
+  { id: 'ideas', title: 'Ideas about it', side: 'bottom' },
+  { id: 'about', title: 'What it is about', side: 'right' },
 ];
 
 /** A person is not supplied or owned, so their page words it differently. */

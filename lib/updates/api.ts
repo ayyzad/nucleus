@@ -1,23 +1,22 @@
 /** Shared by the API routes: who may call, which industry, and errors in words the page can show. */
 import Anthropic from '@anthropic-ai/sdk';
-import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { getIndustry } from '@/industries';
+import { liveStore } from '@/lib/live';
 import { researchMissing } from '@/lib/research/run';
 import { analystOf } from './analyst';
 import { dbDown } from './api-errors';
 import { ChangesetError } from './apply';
 import { authMode, COOKIE, sameOrigin, tokenOk } from './auth';
-import { getStore } from './store';
+
+export { refresh, refreshIfNew } from '@/lib/live';
 
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 export const industryOf = (slug: unknown) => { const i = typeof slug === 'string' ? getIndustry(slug) : undefined; if (!i) throw new ApiError(404, 'No such industry.'); return i; };
 /** The store, for a request that is going to save something. */
-export const writable = async () => { const s = getStore(), no = await s.blocked(); if (no) throw new ApiError(503, no); return s; };
-export const theAnalyst = async () => { const a = await analystOf(getStore()); if (!a) throw new ApiError(503, 'The analyst has not been created yet. Run npm run agent on your own machine, once.'); return a; };
+export const writable = async () => { const s = liveStore(), no = await s.blocked(); if (no) throw new ApiError(503, no); return s; };
+export const theAnalyst = async () => { const a = await analystOf(liveStore()); if (!a) throw new ApiError(503, 'The analyst has not been created yet. Run npm run agent on your own machine, once.'); return a; };
 export const signedIn = async () => tokenOk((await cookies()).get(COOKIE)?.value);
-/** Pages are kept between visits, so a save has to say that they are out of date. */
-export const refresh = () => revalidatePath('/', 'layout');
 export async function bodyOf(req: Request, most = 20_000): Promise<Record<string, unknown>> {
   const text = await req.text();
   if (text.length > most) throw new ApiError(413, 'That is too long.');
@@ -30,7 +29,7 @@ export const passwordProblem = (env: NodeJS.ProcessEnv = process.env) => (authMo
 const SEARCH_KEY = 'A search key';
 /** What still has to be set up before the site can be written to. Names settings, never their values. */
 export async function setup() {
-  const store = getStore(), missing: { what: string; fix: string }[] = [], pw = passwordProblem(), no = await store.blocked();
+  const store = liveStore(), missing: { what: string; fix: string }[] = [], pw = passwordProblem(), no = await store.blocked();
   if (pw) missing.push({ what: 'A password', fix: pw });
   if (no) missing.push({ what: 'A place to save', fix: no });
   if (!claudeKey()) missing.push({ what: 'A Claude API key', fix: 'Set ANTHROPIC_API_KEY.' });

@@ -5,7 +5,7 @@ import { metricRows } from '@/lib/rows';
 import { load, onFirstVisit, type PageProps } from '@/lib/page';
 
 export const dynamic = 'force-static';
-export const revalidate = 300;
+export const revalidate = 86_400;
 export const generateStaticParams = onFirstVisit;
 
 /** Asked for when a name in a chart or on the map is clicked, or a company's row is opened, so no page carries everyone's links. */

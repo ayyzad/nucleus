@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FlowColumns } from '@/components/graph/views';
 import { Ent } from '@/components/ui';
-import { homeOf } from '@/industries';
 import { ent } from '@/lib/ent';
 import { fmtDate } from '@/lib/format';
 import { newsAbout, reach, storyKey, storyOf } from '@/lib/news';
@@ -30,7 +29,7 @@ export default async function Story({ params }: Props) {
   const lists = ([['Buys from them', r.buys], ['Supplies them', r.feeds], ['Competes with them', r.rivals], ['Partners with them', r.partners]] as const).filter(l => l[1].length);
   return (
     <div className="page">
-      <Head title={x.point ?? x.title} crumb={<><Link className="link" href={homeOf(m.ind.slug)}>Overview</Link> <span>News, {fmtDate(x.date)}</span></>} />
+      <Head title={x.point ?? x.title} crumb={<><Link className="link" href={`/${m.ind.slug}`}>Overview</Link> <span>News, {fmtDate(x.date)}</span></>} />
       <Grid cols={2}>
         <Cell>
           <h2>In the news</h2>

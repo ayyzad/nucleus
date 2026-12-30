@@ -19,7 +19,7 @@ export interface EdgeCategory {
 }
 
 /** How a relationship reads from one end. `out` = this entity is `from_id`; `in` = it is `to_id`. */
-export type LensGroup = 'upstream' | 'downstream' | 'backers' | 'holdings' | 'oversight' | 'partners' | 'people' | 'rivals';
+export type LensGroup = 'upstream' | 'downstream' | 'backers' | 'holdings' | 'oversight' | 'partners' | 'people' | 'rivals' | 'ideas' | 'about';
 
 /** One value on a capacity chart, read from an entity's metrics. */
 export interface CapacityRow { entity: string; metric: string; status?: 'actual' | 'target' | 'estimate'; label?: string }

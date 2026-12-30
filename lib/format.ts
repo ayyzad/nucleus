@@ -24,6 +24,9 @@ export function money(v: number | null | undefined): string {
   return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
+/** A figure of the research, in the unit its chart or table is in. */
+export const amount = (v: number | null, unit?: string) => (v === null ? '–' : unit === 'usd' ? money(v) : unit === 'sqft' ? `${v.toLocaleString('en-US', { maximumFractionDigits: 0 })} sq ft` : v.toLocaleString('en-US', { maximumFractionDigits: 1 }));
+
 const num = (v: number | null, unit: string) =>
   v == null ? '' : unit === 'USD' ? money(v) : v.toLocaleString('en-US', { maximumFractionDigits: 3 });
 
@@ -40,13 +43,14 @@ export const unitLabel = (u: string) => (u === 'USD' || u === 'count' ? '' : u =
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** A date that stops at the month or the year is shown that way, so nothing looks more exact than it is. */
 export function fmtDate(d: string | null | undefined, p: DatePrecision | null = 'day'): string {
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number);
-  if (p === 'year') return String(y);
+  if (p === 'year' || !m) return String(y);
   if (p === 'half_year') return `${m <= 6 ? 'H1' : 'H2'} ${y}`;
   if (p === 'quarter') return `Q${Math.ceil(m / 3)} ${y}`;
-  if (p === 'month') return `${MON[m - 1]} ${y}`;
+  if (p === 'month' || !day) return `${MON[m - 1]} ${y}`;
   return `${day} ${MON[m - 1]} ${y}`;
 }
 

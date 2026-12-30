@@ -9,6 +9,6 @@ export const POST = route(async req => {
   const { industry, check } = await bodyOf(req), ind = industryOf(industry);
   if (!CHECKS.some(c => c.id === check)) throw new ApiError(404, 'No such check.');
   const { found, failed } = await runAndSave(await writable(), ind, { only: [check as string], force: true });
-  refresh();
+  await refresh();
   return { found, error: failed[0]?.error ?? null };
 });

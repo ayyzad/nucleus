@@ -116,3 +116,13 @@ create table if not exists history (
 
 -- Things the site has to remember that are not about one industry, such as which Claude agent answers questions.
 create table if not exists settings (key text primary key, value json not null);
+
+-- Research that is not about one industry. Each load adds a row for every part that changed; the site reads the newest row of each part.
+create table if not exists desk (
+  part    text   not null,
+  version bigint not null,                       -- one number for everything loaded together
+  at      timestamptz not null default now(),
+  note    text   not null,
+  data    json   not null,
+  primary key (part, version)
+);

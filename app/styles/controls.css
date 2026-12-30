@@ -5,7 +5,8 @@
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { filter: brightness(1.1); }
 .btn.ghost { border-color: transparent; background: none; color: var(--muted); }
-.btn:disabled { opacity: .4; pointer-events: none; }
+.btn:disabled, .btn.off { opacity: .4; pointer-events: none; }
+.btn.file { cursor: pointer; } .btn.file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .seg { display: inline-flex; border: 1px solid var(--line-strong); }
 .seg button { background: var(--surface); border: 0; border-right: 1px solid var(--line-strong); padding: var(--sp-2) var(--sp-3); font-size: var(--t-body); color: var(--muted); white-space: nowrap; }
 .seg button:last-child { border-right: 0; }

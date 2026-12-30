@@ -33,7 +33,7 @@ export interface FlowProps {
   children?: ReactNode;
 }
 
-const MARK: Record<string, string> = { listed: '--text', private: '--muted', capital: '--c-funding', asset: '--c-ownership', public: '--c-regulatory', person: '--c-person' };
+const MARK: Record<string, string> = { listed: '--text', private: '--muted', capital: '--c-funding', asset: '--c-ownership', public: '--c-regulatory', person: '--c-person', topic: '--c-demand', idea: '--accent' };
 
 /** Reports zoom in steps, so the graph re-renders only when the level of detail should change. */
 function Zoom({ report }: { report: (z: number) => void }) {

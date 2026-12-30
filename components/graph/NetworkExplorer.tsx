@@ -16,7 +16,7 @@ import { FocusMark, Icon, KindMark } from '../ui';
 import { FlowGraph } from './FlowGraph';
 import { chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Layout } from './layout';
 
-const KINDS: Kind[] = ['listed', 'private', 'capital', 'asset', 'public', 'person'];
+const KINDS: Kind[] = ['listed', 'private', 'capital', 'asset', 'public', 'person', 'topic', 'idea'];
 
 export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope: startScope = '', full = false, about = false, height = 720 }: {
   nodes: GNode[]; edges: GEdge[]; view?: 'chain' | 'force' | 'group'; scope?: string; full?: boolean; height?: number;
@@ -42,6 +42,7 @@ export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope
   }, []);
 
   const all = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
+  const kinds = useMemo(() => KINDS.filter(k => nodes.some(n => n.kind === k)), [nodes]);
   const names = useMemo(() => nodes.filter(n => n.type !== 'stage').map(n => ({ value: n.id, label: n.name })), [nodes]);
   const countries = useMemo(() => [...new Set(nodes.map(n => n.cc).filter((c): c is string => !!c))].sort(), [nodes]);
   const off = useMemo(() => ({ kinds: new Set(f.kinds.split(',').filter(Boolean)), cats: new Set(f.cats.split(',').filter(Boolean)) }), [f.kinds, f.cats]);
@@ -100,7 +101,7 @@ export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope
             <span className="small">{to ? <>{g.paths.length ? `${g.paths.length}${g.paths.length === 10 ? '+' : ''} shortest ${g.paths.length === 1 ? 'route' : 'routes'}, ${g.paths[0].length - 1} links` : 'No route'} from <b>{all.get(at)!.short}</b> to <b>{all.get(to)!.short}</b></> : <>Around <b>{all.get(at)!.name}</b></>}</span>
           </>
         ) : (
-          <Choose label="Layout" value={f.view} onChange={view => { set({ view }); setSel(null); }} options={[['chain', 'Supply chain'], ['force', 'Network'], ['group', 'By type']]} />
+          <Choose label="Layout" value={f.view} onChange={view => { set({ view }); setSel(null); }} options={[...(lanes.length ? [['chain', 'Supply chain'] as const] : []), ['force', 'Network'], ['group', 'By type']]} />
         )}
         {theme && !at && <Toggle className="btn" pressed={f.scope === '@focus'} onPressedChange={on => set({ scope: on ? '@focus' : '' })}><FocusMark />{theme.name} only</Toggle>}
         <span className="small muted end">{g.layout.placed.length} entities, {g.es.length} links</span>
@@ -115,12 +116,12 @@ export function NetworkExplorer({ nodes, edges, view: startView = 'chain', scope
               {at && <Finder label="Find a route to" items={names} value={to ?? ''} onChange={id => set({ to: id })} onClear={() => set({ to: '' })} empty="No match." />}
             </Group>
             <Group title="Slice">
-              <Pick label={scopes[0]?.label ?? 'Everything'} value={f.scope} onChange={scope => set({ scope })} options={[...(theme ? [['@focus', `${theme.name} only`] as [string, string]] : []), ...scopes.slice(1).map(s => [s.id, s.label] as [string, string])]} />
-              <Pick label="Any country" value={f.cc} onChange={cc => set({ cc })} options={byCountry(countries)} />
+              {(scopes.length > 1 || theme) && <Pick label={scopes[0]?.label ?? 'Everything'} value={f.scope} onChange={scope => set({ scope })} options={[...(theme ? [['@focus', `${theme.name} only`] as [string, string]] : []), ...scopes.slice(1).map(s => [s.id, s.label] as [string, string])]} />}
+              {countries.length > 1 && <Pick label="Any country" value={f.cc} onChange={cc => set({ cc })} options={byCountry(countries)} />}
               <Pick label="Confirmed and planned links" value={f.sure} onChange={sure => set({ sure })} options={[['fact', 'Confirmed links only'], ['high', 'High-confidence links only']]} />
             </Group>
             <Group title="Show">
-              {KINDS.map(k => <Check key={k} on={!off.kinds.has(k)} set={() => flip('kinds', k)}><KindMark kind={k} />{KIND_LABEL[k]}</Check>)}
+              {kinds.map(k => <Check key={k} on={!off.kinds.has(k)} set={() => flip('kinds', k)}><KindMark kind={k} />{KIND_LABEL[k]}</Check>)}
             </Group>
           </div>
         )}

@@ -2,7 +2,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 export { HINT } from './session';
-export const COOKIE = 'nucleus_session';
+export const COOKIE = 'nucleus_access';
 export const MAX_AGE = 30 * 86_400;
 const MIN = 12;
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
@@ -44,8 +44,10 @@ export const cronOk = (header: string | null, env: NodeJS.ProcessEnv = process.e
 /** Where to go after signing in: a page of this site, never another address. */
 export const localPath = (p: unknown) => (typeof p === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(p) ? p : '/');
 
-/** A request that changes something must come from this site's own pages. */
+/** A request that changes something must come from this site's own pages. The browser says so itself, which also holds when another site passes the visit on; older ones only name the site they came from. */
 export function sameOrigin(h: Headers): boolean {
+  const from = h.get('sec-fetch-site');
+  if (from) return from === 'same-origin';
   const origin = h.get('origin');
   try { return !!origin && new URL(origin).host === (h.get('x-forwarded-host') ?? h.get('host')); } catch { return false; }
 }

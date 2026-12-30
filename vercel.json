@@ -1,16 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
-    { "path": "/api/cron/listings", "schedule": "0 10 * * *" },
-    { "path": "/api/cron/filings", "schedule": "5 10 * * *" },
-    { "path": "/api/cron/offerings", "schedule": "10 10 * * *" },
-    { "path": "/api/cron/notices", "schedule": "15 10 * * *" },
-    { "path": "/api/cron/awards", "schedule": "20 10 * * *" },
-    { "path": "/api/cron/dates", "schedule": "25 10 * * *" },
-    { "path": "/api/cron/links", "schedule": "30 10 * * *" },
-    { "path": "/api/cron/steps", "schedule": "35 10 * * *" },
-    { "path": "/api/cron/research", "schedule": "40 10 * * *" },
-    { "path": "/api/cron/gaps", "schedule": "50 10 * * *" },
-    { "path": "/api/cron/lookup", "schedule": "0 11 * * *" }
+    { "path": "/investment-research/api/cron/listings", "schedule": "0 10 * * *" },
+    { "path": "/investment-research/api/cron/filings", "schedule": "5 10 * * *" },
+    { "path": "/investment-research/api/cron/offerings", "schedule": "10 10 * * *" },
+    { "path": "/investment-research/api/cron/notices", "schedule": "15 10 * * *" },
+    { "path": "/investment-research/api/cron/awards", "schedule": "20 10 * * *" },
+    { "path": "/investment-research/api/cron/dates", "schedule": "25 10 * * *" },
+    { "path": "/investment-research/api/cron/links", "schedule": "30 10 * * *" },
+    { "path": "/investment-research/api/cron/steps", "schedule": "35 10 * * *" },
+    { "path": "/investment-research/api/cron/research", "schedule": "40 10 * * *" },
+    { "path": "/investment-research/api/cron/gaps", "schedule": "50 10 * * *" },
+    { "path": "/investment-research/api/cron/lookup", "schedule": "0 11 * * *" }
   ]
 }

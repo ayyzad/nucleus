@@ -11,6 +11,7 @@ const arg = (k: string) => { const i = process.argv.indexOf(`--${k}`); return i 
 const slug = arg('slug'), name = arg('name') ?? slug, stages = (arg('stages') ?? 'Raw materials,Processing,Manufacturing').split(',').map(s => s.trim()).filter(Boolean);
 if (!slug || !/^[a-z][a-z0-9_]*$/.test(slug)) { console.error('Usage: npm run new-industry -- --slug lithium --name "Lithium" --stages "Mining,Refining,Cells"\nThe slug may use lowercase letters, digits and underscores.'); process.exit(1); }
 const at = (...p: string[]) => join(process.cwd(), ...p);
+if (slug === 'research') { console.error('/research is the part of the site for research that is not about one industry. Choose another name.'); process.exit(1); }
 const taken = [['industries', slug], ['schemas', `${slug}.overlay.schema.json`], ['data', `${slug}.json`]].find(p => existsSync(at(...p)));
 if (taken) { console.error(`${taken.join('/')} already exists. Nothing was changed.`); process.exit(1); }
 

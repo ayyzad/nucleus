@@ -5,12 +5,13 @@ Investment research on a graph. Map an industry as companies, investors, people,
 - **See it:** a page for every company, person, investor and step of the supply chain, and one graph that connects them all.
 - **Ask it:** an analyst that knows your data, searches the web and proposes what to add.
 - **Keep it current:** checks against public registers, and automatic research that finds news, checks it and adds what it can prove.
+- **Weigh it:** a second area for research across industries: ideas with the evidence on both sides, what the market expects, and what your own tests say. See [All research](#all-research).
 
 Nuclear energy is the example that comes with it, with TRISO fuel as a theme that has a page of its own. The schemas, pages and research work the same for any industry: see [Add another industry](#add-another-industry).
 
 Next.js 16 (App Router), React 19, React Flow 13, Base UI, Postgres.
 
-**This repository holds the code, the schemas and two small data files, not a full dataset.** In the sample, every company, person, number and source is made up, so you can run it and see every page work. The example holds a few real facts from public records. Your own data stays in your own database.
+**This repository holds the code, the schemas and three small data files, not a full dataset.** In the samples, every company, person, number and source is made up, so you can run it and see every page work. The example holds a few real facts from public records. Your own data stays in your own database.
 
 ## Run it
 
@@ -22,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. You see the sample until you add data of your own.
+Open http://localhost:3000, which leads to `/investment-research`, where the site lives. You see the sample until you add data of your own.
 
 To see it with real names, load the small example: about 30 links from the TRISO and HALEU supply chain, taken only from SEC filings and US Department of Energy pages. It is an excerpt and not investment advice.
 
@@ -36,7 +37,7 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | `npm run validate` | Checks the sample, the example and your data against the schemas, plus links, sources, counts and picks. |
 | `npm test` | Tests what is derived from the data and the whole update path, on the sample. Set `TEST_DATABASE_URL` to test the database code too. |
 | `npm run typecheck` | TypeScript. |
-| `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`. |
+| `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`, and `load-research` and `undo-research` for [All research](#all-research). |
 | `npm run check` | Runs the daily checks that are due. Two of them ask Claude: `steps`, whether companies are at the right step, and `gaps`, what is missing about them. Each costs under 10 cents for a full pass. `-- --force` runs all, `-- filings dates` runs some. |
 | `npm run research` | Finds news, takes facts from it, checks them and adds them. `-- --dry` saves nothing, `-- --search` only shows what it finds. |
 | `npm run places` | Looks up where new cities are, for the map, and redraws its outlines. Run it when Map lists someone whose city is on file |
@@ -47,6 +48,8 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | `npm run new-industry` | Creates another industry. See below. |
 
 ## Pages
+
+The site has two areas, with a switch between them at the top of the menu: one for each industry, below, and [All research](#all-research) for what is not about one industry.
 
 | Page | Answers |
 | --- | --- |
@@ -67,7 +70,7 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | Coverage | What each company should have on file, what was searched for and not found, every supply line followed from the mine to the reactor and why it stops where it does, names on outside lists that are missing, and whether world totals add up |
 | People, Open questions, Data model | Who works where and did which deal, what the sources do not settle, and the schemas |
 
-`/` or `⌘K` searches everything. Filters live in the URL, so any view can be bookmarked or sent.
+`/` or `⌘K` searches both areas. Filters live in the URL, so any view can be bookmarked or sent.
 
 Two rules the site keeps:
 
@@ -75,6 +78,39 @@ Two rules the site keeps:
 - Nothing is scored, forecast or filled in. If the data has no ticker or date, the page says so.
 
 And one about people: a person counts as acting for a firm when they work there and the firm is in the same deal. Otherwise it is shown as their own money.
+
+## All research
+
+Under `/research`: ideas from any industry, what they rest on, and how they have done. It is loaded as one file and never edited on the site.
+
+| Page | Answers |
+| --- | --- |
+| Overview | What waits for a decision, which needs are getting tighter, the next dates, what the tests say so far |
+| Ideas | Every idea that passed, is on watch or was turned down. Each has the evidence for and against, what the market expects, what it is worth, what would break it, and when to check |
+| Needs | What the world is short of, by the events that made it tighter or looser, and who supplies it |
+| Dates ahead, News, Numbers | What is due, what was reported, and series to follow, as charts and tables |
+| Us and the market | Where your view differs from the forecasts in the price |
+| Others’ forecasts | What other people predict, apart from your own views: when it would be true or false, the facts on both sides, and which of the claims in it held up |
+| Track record | Every pick against the market and against similar stocks, with the date from which the result counts |
+| Tests, Methods, Videos | What was tested and how it came out, the methods used, and links to the videos they came from |
+| Companies & topics, Network, Evidence | Everything known about one name, how it all hangs together, and every fact with its source |
+| Bigger picture | Longer studies, principles and beliefs, and reports |
+
+**The file** is JSON with 17 parts, described in `schemas/desk.schema.json` and `lib/desk/types.ts`. `sample/desk/research.json` shows each one, all of it made up. A file may hold only some of the parts; the others stay as they are. Before anything is saved, the format is checked and every id has to lead somewhere.
+
+**Load it** on the page `/research/admin`, or from your own machine with `DATABASE_URL` in `.env.local`:
+
+```bash
+npm run db -- load-research research.json
+```
+
+```bash
+npm run db -- undo-research
+```
+
+The second line takes back the last load. The page can do that too. Without a database, keep the file at `data/desk/research.json`.
+
+**Who can see it.** The same people who can see the rest: everyone with `PUBLIC_SITE=1`, otherwise whoever has the password. Once research is loaded, the home page opens here. So keep private things out of the file. Two things are taken care of: the format has no place for what is said in someone else’s video, so a file with a transcript is refused, and links to pages on claude.ai show only while you are signed in, because those pages open only for people they are shared with.
 
 ## What is public and what is not
 
@@ -85,6 +121,7 @@ And one about people: a person counts as acting for a firm when they work there 
 | The made-up sample, and the small real example | Saved answers and the log of changes |
 | The topics the automatic research searches for | The pages it has read and what waits for you |
 | | Your picks: which names are in the TRISO view, what the checks watch for, searches of your own, example questions |
+| | All research: ideas, evidence, tests, forecasts, news and reports |
 
 Git ignores the `data` folder, `.env` files and any data file or backup saved in the main folder. Keys and passwords belong in `.env.local` or in your host's settings.
 
@@ -93,14 +130,17 @@ schemas/
   research_knowledge_base.core.schema.json   base schema, the same for every industry
   nuclear_triso.overlay.schema.v3.5.json     nuclear layer: roles, tags, units, link types
   dataset.schema.json                        one industry as one file: data, log, inbox and picks
+  desk.schema.json                           the research that is not about one industry, as one file
   _template.overlay.schema.json              starting point for a new layer
 db/schema.sql                                the Postgres tables
 sample/nuclear.json                          the made-up data
+sample/desk/research.json                    the same for All research
 examples/nuclear.json                        the small real example, from public records
 industries/nuclear/                          steps, topics, wording, link colours, the TRISO page
 lib/                                         everything derived from the data
   updates/                                   checks, the Ask analyst, and the one path that writes data
   research/                                  finding pages, reading them, and the rules for what may be saved
+  desk/                                      All research: its format, checks and storage
 components/layout.tsx                        Page layout: Head, Section, Grid, Cell, Bar, Split, Stack
 components/graph/                            React Flow layouts, nodes and explorer
 data/                                        your own files, if you keep any. Git ignores this folder
@@ -109,10 +149,12 @@ data/                                        your own files, if you keep any. Gi
 Where the site reads from:
 
 1. The database, if `DATABASE_URL` is set.
-2. Otherwise the files in `data/`, one per industry, such as `data/nuclear.json`.
+2. Otherwise the files in `data/`, one per industry, such as `data/nuclear.json`, and `data/desk/research.json`.
 3. Otherwise the sample.
 
-They never mix. As soon as you have data of your own, the sample is gone.
+With a database, visitors never reach it. The host keeps a packed copy of each version, and the pages are made from that. A save, a daily job that found something, or the button "Show the latest data" on the admin pages makes them new. So the site also stays up while the database sleeps or is out of reach.
+
+They never mix. As soon as you have an industry of your own, the samples are gone. Research of your own replaces only the made-up research.
 
 ## Deploy on Vercel with Neon
 
@@ -140,7 +182,20 @@ They never mix. As soon as you have data of your own, the sample is gone.
 
    The pages under `/admin` list any setting they still need.
 
-**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. The pages under `/admin`, and everything that saves or spends money, still ask for the password then. Ten wrong passwords from one address close sign-in to it for 15 minutes.
+**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. The pages under `/admin` and everything that saves or spends money still ask for the password then. Ten wrong passwords from one address close sign-in to it for 15 minutes.
+
+**Inside a free database plan.** Neon’s free plan gives each project a fixed amount of data out of the database and of computing time a month, and stops the database when one runs out. Visits use neither. The daily jobs run within about an hour and share one copy of the data: a research run of 20 pages took 1 GB out of a database of 4 MB when every step read it again, and now takes 0.05 MB. Deployments do not read the database either. What still adds up is loading, exporting and checking from your own machine, a few MB each time.
+
+**As a part of another site.** The site lives under `/investment-research`, so another site on Next.js can show it at that path. Give that site these rewrites, with your own address in them:
+
+```ts
+rewrites: async () => [
+  { source: '/investment-research', destination: 'https://your-site.vercel.app/investment-research' },
+  { source: '/investment-research/:path+', destination: 'https://your-site.vercel.app/investment-research/:path+' },
+],
+```
+
+To use another path, change it in `lib/site.ts` and in the job addresses in `vercel.json`.
 
 **Previews.** In the Neon integration, turn on a database branch for each preview deployment. Otherwise a preview reads and writes your live data.
 
@@ -156,7 +211,7 @@ npm run db -- undo nuclear
 
 These run on your own machine and need `DATABASE_URL` in `.env.local`. Copy it from Neon.
 
-Any host that runs Next.js and any Postgres will do. Without Vercel, have a scheduler call `/api/cron/filings` and the other addresses in `vercel.json` once a day, with the header `Authorization: Bearer` and your `CRON_SECRET`.
+Any host that runs Next.js and any Postgres will do. Without Vercel, have a scheduler call `/investment-research/api/cron/filings` and the other addresses in `vercel.json` once a day, with the header `Authorization: Bearer` and your `CRON_SECRET`.
 
 ## Keep it current
 

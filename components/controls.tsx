@@ -84,6 +84,11 @@ export const Area = ({ label, value, set, box, ...rest }: { label: string; value
 );
 type Pick2 = { rows?: number; maxLength?: number; placeholder?: string };
 
+/** Picks one file from the reader's machine. The same file can be picked twice in a row. */
+export const FileButton = ({ accept, disabled, onFile, children }: { accept: string; disabled?: boolean; onFile: (f: File) => void; children: ReactNode }) => (
+  <label className={cx('btn primary file', disabled && 'off')}><input type="file" className="sr" accept={accept} disabled={disabled} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />{children}</label>
+);
+
 /* ---------- Things that open ---------- */
 /** A heading that opens what is under it. Closed text stays findable with the browser's own search. */
 export function Reveal({ head, children, open = false, className, id, lazy }: { head: ReactNode; children: ReactNode; open?: boolean; className?: string; id?: string; /** Leave it out of the page until it is opened. */ lazy?: boolean }) {
