@@ -93,7 +93,7 @@ export type Standing = 'for' | 'against' | 'mixed' | 'early';
 export type Found = 'holds' | 'partly' | 'changed' | 'unsupported';
 /** Someone else's dated forecast, next to what the evidence says so far. Never our own view. */
 export interface Call {
-  id: string; n?: number; says: string; who: string; made: string; by: string; src: Src[];
+  id: string; n?: number; says: string; short?: string; who: string; made: string; by: string; src: Src[];
   true_if: string; false_if: string; /** Parts that nobody outside can check. */ cannot?: string[];
   /** Our reading of the evidence so far. */
   standing: Standing; why: string; result: 'open' | 'came_true' | 'failed';

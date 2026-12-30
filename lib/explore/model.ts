@@ -1,0 +1,237 @@
+/**
+ * Everything the research holds as items, and every link between them, looked up once.
+ * An item is anything with a page of its own. A link is written once and read from both ends, so each end has its own words.
+ */
+import { ahead, hostOf, type Dated, type DeskModel } from '@/lib/desk/model';
+import type { Desk, Fact, Near, Quote, Src, Theme, Thing } from '@/lib/desk/types';
+import type { IconName, MarkName } from './icons';
+
+export type Kind = 'theme' | 'idea' | 'belief' | 'company' | 'topic' | 'fact' | 'signal' | 'date' | 'gov' | 'place' | 'person' | 'forecast' | 'lead' | 'quote' | 'cause';
+export interface Item {
+  key: string; kind: Kind; id: string; icon: IconName; /** What it is, in a word or two. */ word: string;
+  /** Short enough for a badge. */ name: string; /** Its own words, where the name is a short one. */ full: string;
+  about?: string; ticker?: string; site?: string; on?: string; themes: Near; path: string;
+}
+/** What a group of links has in common. It decides the heading, the colour and the mark. */
+export type Group = 'bull' | 'bear' | 'supports' | 'contradicts' | 'more' | 'less' | 'facts' | 'agree' | 'disagree' | 'supply' | 'own' | 'fund' | 'comp' | 'rules' | 'also' | 'ideas' | 'forecasts' | 'quotes' | 'dates' | 'mentions';
+/** One link as seen from one end: `say` reads from here to the other item, `back` from the other item to here. */
+export interface Link { to: string; say: string; back: string; group: Group; /** A heading that says exactly what this kind of link leads to. */ head?: string; note?: string; /** It ended, or it has not started. */ when?: 'past' | 'plan' }
+/** What one fact does to one item. */
+export interface Effect { on: string; word: string; mark: MarkName; group: Group }
+
+export const GROUPS: Record<Group, { /** For small counts. */ short: string; title: string; mark: MarkName | IconName }> = {
+  bull: { short: 'Bullish', title: 'Bullish facts', mark: 'bull' }, bear: { short: 'Bearish', title: 'Bearish facts', mark: 'bear' },
+  supports: { short: 'Supports', title: 'Facts that support it', mark: 'supports' }, contradicts: { short: 'Contradicts', title: 'Facts that contradict it', mark: 'contradicts' },
+  more: { short: 'More pressure', title: 'News of shortage or risk', mark: 'more' }, less: { short: 'Less pressure', title: 'News of relief', mark: 'less' },
+  facts: { short: 'Other facts', title: 'Other facts', mark: 'fact' },
+  agree: { short: 'Agree', title: 'Who agrees', mark: 'supports' }, disagree: { short: 'Disagree', title: 'Who disagrees', mark: 'contradicts' },
+  supply: { short: 'Buyers, suppliers', title: 'Customers and suppliers', mark: 'truck' }, own: { short: 'Tenants, sites', title: 'Tenants and sites', mark: 'key' },
+  fund: { short: 'Owners and money', title: 'Owners and money', mark: 'money' }, comp: { short: 'Companies, people', title: 'Companies and people', mark: 'company' },
+  rules: { short: 'Government, rules', title: 'Government and rules', mark: 'law' }, also: { short: 'Also linked', title: 'Also linked', mark: 'link' },
+  ideas: { short: 'Ideas, topics', title: 'Ideas and topics', mark: 'topic' }, forecasts: { short: 'Forecasts', title: 'Forecasts by others', mark: 'forecast' },
+  quotes: { short: 'Quotes', title: 'What people said', mark: 'quote' }, dates: { short: 'Dates', title: 'Dates', mark: 'date' }, mentions: { short: 'Mentions', title: 'What it mentions', mark: 'link' },
+};
+export const ORDER = Object.keys(GROUPS) as Group[];
+export const FACTS: Group[] = ['bull', 'bear', 'supports', 'contradicts', 'more', 'less', 'facts'];
+
+/** The kinds that have a list, in the order of the menu. */
+export const LISTS: { kind: Kind; path: string; label: string; icon: IconName; /** What one of them is, for the page that explains it all. */ what: string }[] = [
+  { kind: 'theme', path: 'themes', label: 'Themes', icon: 'theme', what: 'A broad field that groups many topics' },
+  { kind: 'idea', path: 'ideas', label: 'Ideas', icon: 'idea', what: 'The case for one stock, with bullish and bearish facts' },
+  { kind: 'belief', path: 'beliefs', label: 'Beliefs', icon: 'belief', what: 'A broad view of the future that people can share or dispute' },
+  { kind: 'company', path: 'companies', label: 'Companies', icon: 'company', what: 'A business, on the stock market or private' },
+  { kind: 'topic', path: 'topics', label: 'Topics', icon: 'topic', what: 'One specific thing we follow, because business depends on it' },
+  { kind: 'fact', path: 'facts', label: 'News and facts', icon: 'news', what: 'One thing that happened or was found, with its source' },
+  { kind: 'signal', path: 'signals', label: 'Signals', icon: 'signal', what: 'What all the news on one topic adds up to' },
+  { kind: 'date', path: 'dates', label: 'Dates', icon: 'date', what: 'A coming day when something is decided or published' },
+  { kind: 'gov', path: 'government', label: 'Government', icon: 'gov', what: 'A country, a public agency, a program or a law' },
+  { kind: 'place', path: 'places', label: 'Places', icon: 'place', what: 'A plant, a campus or a site' },
+  { kind: 'person', path: 'people', label: 'People', icon: 'person', what: 'A leader, founder, official or researcher. Only their work' },
+  { kind: 'forecast', path: 'forecasts', label: 'Forecasts', icon: 'forecast', what: 'What somebody else expects by a certain day. Not our view' },
+];
+
+const OF: Record<Thing['type'], [Kind, IconName, string]> = {
+  company: ['company', 'company', 'Company'], topic: ['topic', 'topic', 'Topic'], person: ['person', 'person', 'Person'], facility: ['place', 'place', 'Place'],
+  agency: ['gov', 'gov', 'Public agency'], program: ['gov', 'gov', 'Government program'], country: ['gov', 'gov', 'Country'], law: ['gov', 'law', 'Law'],
+};
+/** How each word for an effect on a topic looks. */
+const HOW: Record<string, MarkName> = { shortage: 'shortage', progress: 'progress', 'supply risk': 'risk', 'risk up': 'risk', 'supply up': 'up', 'supply down': 'down', 'demand up': 'up', 'demand down': 'down', 'price up': 'up', 'price down': 'down', 'risk down': 'down' };
+
+export interface Explore {
+  m: DeskModel; d: Desk;
+  item: Map<string, Item>; links: Map<string, Link[]>; effects: Map<string, Effect[]>;
+  /** All items of a kind, the most linked first; facts newest first, dates and themes in their own order. */
+  all: Record<Kind, Item[]>;
+  themes: Theme[]; dated: Map<string, Dated>;
+}
+
+export const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`);
+/** The start of a long name, up to its first comma or stop. */
+const start = (s: string) => clip(s.split(/[,;:.](?=\s|$)/)[0], 42);
+export const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const key = (kind: Kind, id: string) => `${kind}:${id}`;
+
+const made = new WeakMap<DeskModel, Explore>();
+export function explore(m: DeskModel): Explore {
+  let x = made.get(m);
+  if (!x) made.set(m, x = build(m));
+  return x;
+}
+
+function build(m: DeskModel): Explore {
+  const { d } = m, item = new Map<string, Item>(), links = new Map<string, Link[]>(), effects = new Map<string, Effect[]>();
+  const add = (i: Item) => { item.set(i.key, i); };
+  const at = (id: string) => (m.thing.has(id) ? key(OF[m.thing.get(id)!.type][0], id) : m.idea.has(id) ? key('idea', id) : null);
+  /** The kind is in the key, so nothing needs looking up twice. */
+  const kindOf = (k: string) => k.slice(0, k.indexOf(':')) as Kind;
+  const push = (from: string, l: Link) => { const had = links.get(from); if (!had) links.set(from, [l]); else if (!had.some(o => o.to === l.to && o.say === l.say && o.group === l.group)) had.push(l); };
+  const tie = (a: string | null, b: string | null, say: string, back: string, ga: Group, gb: Group, more: { heads?: [string, string]; note?: string; when?: Link['when'] } = {}) => {
+    if (!a || !b || a === b || !item.has(a) || !item.has(b)) return;
+    const { heads, ...rest } = more, name = (s: string, k: string) => s.replace('{name}', item.get(k)!.name);
+    push(a, { to: b, say, back, group: ga, ...(heads && { head: name(heads[0], a) }), ...rest });
+    push(b, { to: a, say: back, back: say, group: gb, ...(heads && { head: name(heads[1], b) }), ...rest });
+  };
+
+  // ── items ──
+  for (const t of d.themes) add({ key: key('theme', t.id), kind: 'theme', id: t.id, icon: 'theme', word: 'Theme', name: t.name, full: t.name, about: t.about, themes: { [t.id]: 'main' }, path: `themes/${t.id}` });
+  for (const t of d.world.things) {
+    const [kind, icon, word] = OF[t.type];
+    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.name, full: t.name, about: t.about, ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
+  }
+  for (const i of m.idea.values()) add({ key: key('idea', i.id), kind: 'idea', id: i.id, icon: 'idea', word: 'Idea', name: i.short ?? start(i.title), full: i.title, about: i.claim, themes: i.themes ?? {}, path: `ideas/${i.id}` });
+  for (const l of d.ideas.leads) add({ key: key('lead', l.id), kind: 'lead', id: l.id, icon: 'lead', word: 'Lead', name: l.short ?? start(l.title), full: l.title, about: l.claim, on: l.on, themes: l.themes ?? {}, path: `leads/${l.id}` });
+  for (const g of d.grades) add({ key: key('belief', g.id), kind: 'belief', id: g.id, icon: 'belief', word: 'Belief', name: g.short ?? start(g.says), full: g.says, themes: g.themes ?? {}, path: `beliefs/${g.id}` });
+  for (const c of d.calls) add({ key: key('forecast', c.id), kind: 'forecast', id: c.id, icon: 'forecast', word: 'Forecast', name: c.short ?? clip(c.says, 42), full: c.says, on: c.by, themes: c.themes ?? {}, path: `forecasts/${c.id}` });
+  for (const f of m.fact.values()) add({ key: key('fact', f.id), kind: 'fact', id: f.id, icon: others(f) ? 'forecast' : f.kind === 'event' ? 'news' : 'fact', word: others(f) ? 'Forecast by others' : f.kind === 'event' ? 'News' : 'Fact', name: f.title ?? start(f.text), full: f.text, on: f.on, themes: f.themes ?? {}, path: `facts/${f.id}` });
+  for (const q of d.voices.quotes) add({ key: key('quote', q.id), kind: 'quote', id: q.id, icon: 'quote', word: 'Quote', name: `“${clip(q.words, 60)}”`, full: `“${q.words}”`, on: q.on, themes: q.themes ?? {}, path: `entities/${q.who}` });
+  const slugs = new Set<string>(), dateKeys = new Map<Dated, string>();
+  m.dates.forEach((x, n) => {
+    const src = d.dates[+x.key.slice(1)], short = x.kind === 'event' ? src?.short : undefined;
+    let id = `${x.on}-${slug(short ?? x.what).slice(0, 48)}`;
+    if (slugs.has(id)) id += `-${n}`;
+    slugs.add(id);
+    add({ key: key('date', id), kind: 'date', id, icon: 'date', word: 'Date', name: short ?? start(x.what), full: x.what, on: x.on, themes: src && x.kind === 'event' ? src.themes ?? {} : x.idea ? m.idea.get(x.idea)!.themes ?? {} : {}, path: `dates/${id}` });
+    dateKeys.set(x, key('date', id));
+  });
+  for (const n of d.needs) { const t = m.thing.get(n.thing); if (t) add({ key: key('signal', t.id), kind: 'signal', id: t.id, icon: 'signal', word: 'Signal', name: t.name, full: t.name, themes: t.themes ?? {}, path: `entities/${t.id}` }); }
+  for (const c of new Set(d.facts.map(f => f.cause))) if (c) add({ key: key('cause', slug(c)), kind: 'cause', id: slug(c), icon: 'cause', word: 'Cause', name: c, full: c, themes: {}, path: `facts?cause=${slug(c)}` });
+
+  // ── how the world is tied together ──
+  const verbs = d.world.verbs;
+  const groupFor = (self: Kind, other: Kind, type: string, out: boolean): Group => {
+    if (self === 'topic') return !out && (type === 'MEETS' || type === 'WORKS_ON') ? 'supply' : 'also';
+    if (other === 'topic') return 'ideas';
+    if (self === 'person' || other === 'person') return 'comp';
+    if (['RENTS_FROM', 'TENANT_OF', 'SITED_AT'].includes(type)) return 'own';
+    const cat = verbs[type].cat;
+    if (cat === 'regulatory' || ['PART_OF', 'WAITS_FOR', 'EXPOSED_TO'].includes(type) && (self === 'gov' || other === 'gov')) return 'rules';
+    if (cat === 'ownership' || cat === 'funding' || type === 'SELECTED' || type === 'PART_OF') return 'fund';
+    return cat === 'supply' || cat === 'demand' ? 'supply' : 'comp';
+  };
+  const meets = new Set(d.world.ties.filter(t => t.type === 'MEETS').map(t => `${t.from} ${t.to}`));
+  for (const t of d.world.ties) {
+    const a = at(t.from), b = at(t.to), v = verbs[t.type];
+    // whoever supplies something also works on it, so that says nothing new
+    if (!a || !b || (t.type === 'WORKS_ON' && meets.has(`${t.from} ${t.to}`))) continue;
+    const [say, back] = v.short ?? [v.say, v.back];
+    tie(a, b, say, back, groupFor(kindOf(a), kindOf(b), t.type, true), groupFor(kindOf(b), kindOf(a), t.type, false), { heads: v.heads, note: t.note, when: t.state === 'historical' ? 'past' : t.state === 'confirmed' ? undefined : 'plan' });
+  }
+  for (const i of m.idea.values()) {
+    const k = key('idea', i.id);
+    if (i.company) tie(k, at(i.company), 'a bet on', 'stock behind', 'comp', 'ideas');
+    i.needs.forEach(n => tie(k, at(n), 'about', 'topic of', 'ideas', 'ideas'));
+    i.beliefs.forEach(b => tie(k, key('belief', b), 'based on', 'behind', 'ideas', 'ideas'));
+    if (i.lead) tie(k, key('lead', i.lead), 'came from', 'led to', 'ideas', 'ideas');
+  }
+  for (const l of d.ideas.leads) {
+    if (l.need) tie(key('lead', l.id), at(l.need), 'about', 'topic of', 'ideas', 'ideas');
+    l.companies.forEach(c => tie(key('lead', l.id), at(c), 'points to', 'named in', 'comp', 'ideas'));
+  }
+  const compass = new Map(d.compass.beliefs.map(b => [b.id, b]));
+  for (const g of d.grades) {
+    const k = key('belief', g.id);
+    compass.get(g.id)?.needs.forEach(n => tie(k, at(n), g.id.startsWith('d-') ? 'about' : 'points to', 'topic of', 'ideas', 'ideas'));
+    g.from.forEach(b => tie(k, key('belief', b), 'built from', 'part of', 'ideas', 'ideas'));
+  }
+  for (const c of d.calls) {
+    const k = key('forecast', c.id);
+    tie(k, at(c.who), 'made by', 'predicts', 'comp', 'forecasts');
+    c.about.forEach(a => tie(k, at(a), 'about', 'topic of', 'ideas', 'forecasts'));
+    c.would.forEach(w => tie(k, w.idea ? key('idea', w.idea) : key('belief', w.belief!), w.how === 'helps' ? 'would help' : 'would hurt', w.how === 'helps' ? 'helped by' : 'hurt by', 'ideas', 'forecasts', { note: w.why }));
+  }
+  for (const q of d.voices.quotes) {
+    const k = key('quote', q.id), who = at(q.who);
+    tie(who, k, 'said', 'said by', 'quotes', 'comp');
+    q.about.forEach(a => tie(k, at(a), 'about', 'topic of', 'ideas', 'quotes'));
+    q.sides.forEach(s => tie(who, key('belief', s.belief), s.side === 'agree' ? 'agrees with' : 'disagrees with', s.side === 'agree' ? 'shared by' : 'disputed by', s.side, s.side));
+  }
+  for (const [x, k] of dateKeys) {
+    if (!item.has(k)) continue;
+    const src = x.kind === 'event' ? d.dates[+x.key.slice(1)] : undefined;
+    new Set([...(src?.about ?? x.about), ...(x.idea ? [x.idea] : [])]).forEach(a => tie(k, at(a), 'date for', 'waits for', 'mentions', 'dates'));
+  }
+
+  // ── what each fact does, and to what ──
+  const effect = (f: string, on: string | null, word: string, mark: MarkName, group: Group) => {
+    if (!on || !item.has(on) || !m.fact.has(f)) return;
+    const had = effects.get(f) ?? [];
+    if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group }]);
+  };
+  for (const i of m.idea.values()) for (const [side, word] of [['for', 'Bullish'], ['against', 'Bearish']] as const) for (const f of i[side]) {
+    const g = side === 'for' ? 'bull' as const : 'bear' as const, co = i.company ? at(i.company) : null;
+    effect(f, co ?? key('idea', i.id), word, g, g);
+    for (const k of [co, key('idea', i.id)]) tie(key('fact', f), k, `${word.toLowerCase()} for`, `${word.toLowerCase()} fact`, g, g);
+  }
+  const sides = (k: string, x: { for: string[]; against: string[] }) => { for (const [side, word, g] of [['for', 'Supports', 'supports'], ['against', 'Contradicts', 'contradicts']] as const) for (const f of x[side]) { effect(f, k, word, g, g); tie(key('fact', f), k, word.toLowerCase(), side === 'for' ? 'supported by' : 'contradicted by', g, g); } };
+  d.grades.forEach(g => sides(key('belief', g.id), g));
+  d.calls.forEach(c => sides(key('forecast', c.id), c));
+  for (const n of d.needs) for (const e of n.events) {
+    const presses = e.way === 'presses', word = e.how?.split(',')[0].trim() || (presses ? 'More pressure' : 'Less pressure'), g = presses ? 'more' as const : 'less' as const;
+    effect(e.fact, at(n.thing), word, HOW[word.toLowerCase()] ?? g, g);
+    tie(key('fact', e.fact), at(n.thing), word.toLowerCase(), word.toLowerCase(), g, g);
+  }
+  d.ideas.leads.forEach(l => sides(key('lead', l.id), l));
+  /** A plain mention, unless the fact already says more about the item. */
+  const mention = (f: string, k: string | null, say = 'mentions', back = 'mentioned in') => { const fk = key('fact', f); if (k && !links.get(fk)?.some(l => l.to === k)) tie(fk, k, say, back, 'mentions', others(m.fact.get(f)) ? 'forecasts' : 'facts'); };
+  for (const i of m.idea.values()) i.market.forEach(f => mention(f, key('idea', i.id), 'read for', 'also read'));
+  for (const l of d.ideas.leads) l.market.forEach(f => mention(f, key('lead', l.id), 'read for', 'also read'));
+  for (const g of d.grades) g.parts.forEach(p => p.facts.forEach(f => mention(f, key('belief', g.id), 'counted for', 'graded with')));
+  for (const c of d.calls) c.checks.forEach(k => mention(k.fact, key('forecast', c.id), 'checked for', 'checked with'));
+  for (const f of m.fact.values()) { f.about.forEach(a => mention(f.id, at(a))); if (f.cause) mention(f.id, key('cause', slug(f.cause)), 'caused by', 'behind'); }
+
+  // ── order: most linked first, except where time decides ──
+  const n = (k: string) => links.get(k)?.length ?? 0, rank = new Map(ORDER.map((g, i) => [g, i]));
+  for (const l of links.values()) l.sort((a, b) => rank.get(a.group)! - rank.get(b.group)! || byWhen(item.get(a.to)!, item.get(b.to)!, m) || n(b.to) - n(a.to) || item.get(a.to)!.name.localeCompare(item.get(b.to)!.name));
+  const all = Object.fromEntries([...LISTS.map(l => l.kind), 'lead', 'quote', 'cause'].map(k => [k, [] as Item[]])) as Record<Kind, Item[]>;
+  for (const i of item.values()) all[i.kind].push(i);
+  for (const [k, rows] of Object.entries(all)) if (k !== 'theme') rows.sort((a, b) => byWhen(a, b, m) || n(b.key) - n(a.key) || a.name.localeCompare(b.name));
+  all.theme.sort((a, b) => order(d, a.id) - order(d, b.id));
+  all.signal.sort((a, b) => m.need.get(b.id)!.score - m.need.get(a.id)!.score);
+  all.date = all.date.filter(i => ahead(m, { on: i.on! }));
+  return { m, d, item, links, effects, all, themes: [...d.themes].sort((a, b) => a.order - b.order), dated: new Map([...dateKeys].map(([x, k]) => [k, x])) };
+}
+const order = (d: Desk, id: string) => d.themes.find(t => t.id === id)?.order ?? 99;
+/** Facts and quotes from the newest back. Dates from the next one on, and then those that are over. */
+function byWhen(a: Item, b: Item, m: DeskModel) {
+  if (a.kind !== b.kind || !a.on || !b.on) return 0;
+  if (a.kind === 'fact' || a.kind === 'quote' || a.kind === 'lead') return b.on.localeCompare(a.on);
+  if (a.kind !== 'date') return 0;
+  const x = ahead(m, { on: a.on }), y = ahead(m, { on: b.on });
+  return x === y ? (x ? a.on.localeCompare(b.on) : b.on.localeCompare(a.on)) : x ? -1 : 1;
+}
+
+/** Read somewhere as somebody else's forecast. Kept apart from what is known. */
+export const others = (f?: Fact) => f?.field === 'Others’ forecasts';
+
+/** An item belongs to a theme that it is about, or that it is a part of. One that only touches it does not count. */
+export const inTheme = (i: Pick<Item, 'themes'>, id?: string) => !id || i.themes[id] === 'main' || i.themes[id] === 'in';
+export const themesOf = (x: Explore, i: Item) => x.themes.filter(t => inTheme(i, t.id)).sort((a, b) => +(i.themes[b.id] === 'main') - +(i.themes[a.id] === 'main') || a.order - b.order);
+export const linksOf = (x: Explore, k: string, ...groups: Group[]) => (x.links.get(k) ?? []).filter(l => !groups.length || groups.includes(l.group));
+export const linkCount = (x: Explore, k: string) => x.links.get(k)?.length ?? 0;
+/** Links to things with a name. Facts and dates are shown in places of their own. */
+export const ties = (x: Explore, k: string) => linksOf(x, k).filter(l => !/^(fact|date|quote|cause):/.test(l.to));
+
+/** The day under a sentence, with a mark where it is the day we read it and not the day it happened. */
+export const seen = (f: Fact) => f.kind !== 'event';
+export const source = (src?: Src[]) => (src?.[0]?.url ? { url: src[0].url, host: hostOf(src[0].url) } : null);
+export const quotesBy = (x: Explore, who: string): Quote[] => x.d.voices.quotes.filter(q => q.who === who).sort((a, b) => b.on.localeCompare(a.on));
