@@ -25,10 +25,21 @@ export class Book {
   names: Names = { i: {}, l: {} };
   constructor(private s: Scope) {}
   add(k: string) { if (!this.names.i[k]) { const n = nameOf(this.s, k); this.names.i[k] = [n.icon, n.name, n.href]; } return k; }
+  /** A name without a page of its own. */
+  loose(name: string, icon: Name['icon']) { const k = `at:${name}`; this.names.i[k] ??= [icon, name]; return k; }
   /** Also its links to other things with a name. */
   links(k: string, most = 12) {
     this.add(k);
+    if (k.startsWith('person:')) return this.person(k);
     if (!this.names.l[k]) { const all = ties(this.s.x, k); this.names.l[k] = { n: all.length, rows: all.slice(0, most).map(l => (l.when === 'past' ? [l.say, this.add(l.to), 1] : [l.say, this.add(l.to)])) }; }
+    return k;
+  }
+  /** Where someone works comes before what they think. */
+  private person(k: string) {
+    if (this.names.l[k]) return k;
+    const all = ties(this.s.x, k), job = all.filter(l => l.group === 'comp'), rest = all.filter(l => l.group !== 'comp'), at = this.s.x.profile.get(k.slice(7))?.at ?? [];
+    const row = (l: Link): Names['l'][string]['rows'][number] => (l.when === 'past' ? [l.say, this.add(l.to), 1] : [l.say, this.add(l.to)]);
+    this.names.l[k] = { n: all.length + at.length, rows: [...job.map(row), ...at.map((a): Names['l'][string]['rows'][number] => (a.past ? ['used to work at', this.loose(a.name, 'gov'), 1] : ['works at', this.loose(a.name, 'gov')])), ...rest.map(row)] };
     return k;
   }
 }
@@ -39,8 +50,11 @@ function pick(s: Scope, book: Book, f: Fact, of: string[]): [number, number] | u
   const text = f.text.toLowerCase(), had = of.map((k, i) => [i, book.names.l[k]!.rows] as const).filter(([, r]) => r.length);
   if (!had.length) return undefined;
   for (const [i, rows] of had) { const j = rows.findIndex(([, k]) => { const n = itemAt(s, k).full.toLowerCase(), w = n.split(/[\s,]+/)[0]; return text.includes(n) || (w.length > 4 && itemAt(s, k).kind !== 'topic' && text.includes(w)); }); if (j >= 0) return [i, j]; }
-  const [i, rows] = had[hash(f.id) % had.length];
-  return [i, hash(f.id) % rows.length];
+  // what a topic is the topic of says little, so that comes last
+  const says = had.map(([i, r]) => [i, r.map((_, j) => j).filter(j => r[j][0] !== 'topic of')] as const).filter(([, js]) => js.length), h = hash(f.id);
+  if (!says.length) { const [i, rows] = had[h % had.length]; return [i, h % rows.length]; }
+  const [i, js] = says[h % says.length];
+  return [i, js[h % js.length]];
 }
 
 type FactCol = 'fx' | 'mentions' | 'links';

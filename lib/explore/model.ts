@@ -3,7 +3,7 @@
  * An item is anything with a page of its own. A link is written once and read from both ends, so each end has its own words.
  */
 import { ahead, hostOf, type Dated, type DeskModel } from '@/lib/desk/model';
-import type { Desk, Fact, Near, Quote, Src, Theme, Thing } from '@/lib/desk/types';
+import type { Desk, Fact, Near, Profile, Quote, Src, Theme, Thing } from '@/lib/desk/types';
 import type { IconName, MarkName } from './icons';
 
 export type Kind = 'theme' | 'idea' | 'belief' | 'company' | 'topic' | 'fact' | 'signal' | 'date' | 'gov' | 'place' | 'person' | 'forecast' | 'lead' | 'quote' | 'cause';
@@ -62,7 +62,7 @@ export interface Explore {
   item: Map<string, Item>; links: Map<string, Link[]>; effects: Map<string, Effect[]>;
   /** All items of a kind, the most linked first; facts newest first, dates and themes in their own order. */
   all: Record<Kind, Item[]>;
-  themes: Theme[]; dated: Map<string, Dated>;
+  themes: Theme[]; dated: Map<string, Dated>; profile: Map<string, Profile>;
 }
 
 export const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`);
@@ -208,7 +208,7 @@ function build(m: DeskModel): Explore {
   all.theme.sort((a, b) => order(d, a.id) - order(d, b.id));
   all.signal.sort((a, b) => m.need.get(b.id)!.score - m.need.get(a.id)!.score);
   all.date = all.date.filter(i => ahead(m, { on: i.on! }));
-  return { m, d, item, links, effects, all, themes: [...d.themes].sort((a, b) => a.order - b.order), dated: new Map([...dateKeys].map(([x, k]) => [k, x])) };
+  return { m, d, item, links, effects, all, themes: [...d.themes].sort((a, b) => a.order - b.order), dated: new Map([...dateKeys].map(([x, k]) => [k, x])), profile: new Map(d.voices.people.map(p => [p.id, p])) };
 }
 const order = (d: Desk, id: string) => d.themes.find(t => t.id === id)?.order ?? 99;
 /** Facts and quotes from the newest back. Dates from the next one on, and then those that are over. */

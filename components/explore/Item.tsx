@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { IconName } from '@/lib/explore/icons';
 import { FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
-import { chips, day, factsIn, itemAt, joined, linkWord, lower, nameOf, nextDates, plural, type Joined } from './build';
+import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, type Joined } from './build';
 import { Card, Cards, Chip, cx, Fill, Foot, Fx, Head, Ico, Line, Lines, Panel, Row, Strip, Ticks, Tile } from './parts';
 
 export interface Box { icon: IconName; label: string; value: string; href?: string; out?: string }
@@ -14,6 +14,7 @@ export const Boxes = ({ boxes }: { boxes: Box[] }) => <div className="x-boxes">{
 export const counts = (s: Scope, k: string) => ORDER.map(g => ({ g, n: linksOf(s.x, k, g).length })).filter(c => c.n);
 /** What a group is called on the page of this item. */
 export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key, g)): string {
+  if (i.kind === 'fact') return ({ bull: 'Bullish for', bear: 'Bearish for', supports: 'Supports', contradicts: 'Contradicts', more: 'More pressure on', less: 'Less pressure on', mentions: 'What it mentions' } as Partial<Record<Group, string>>)[g] ?? GROUPS[g].title;
   const heads = new Set(links.map(l => l.head));
   if (heads.size === 1 && links[0]?.head && g !== 'ideas') return links[0].head;
   if (i.kind === 'topic') { if (g === 'supply') return `Who supplies ${i.name}`; if (g === 'also') return `Also linked to ${i.name}`; if (g === 'facts') return 'Facts'; if (g === 'ideas') return 'Ideas and beliefs'; }
@@ -28,12 +29,12 @@ export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key,
 
 /** Two things worth knowing before anything else. */
 export function boxesFor(s: Scope, i: Item): Box[] {
-  const { x } = s, out: Box[] = [], ideas = linksOf(x, i.key, 'ideas').filter(l => l.to.startsWith('idea:')).map(l => itemAt(s, l.to)), next = nextDates(s, i.key), when = (d: Item, label: string): Box => ({ icon: 'date', label, value: `${day(x, d.on!)}, ${lower(d.name)}`, href: go(s, d) });
+  const { x } = s, out: Box[] = [], ideas = linksOf(x, i.key, 'ideas').filter(l => l.to.startsWith('idea:')).map(l => itemAt(s, l.to)), next = nextDates(s, i.key), when = (d: Item, label: string): Box => ({ icon: 'date', label: `${label}, ${day(x, d.on!)}`, value: d.name, href: go(s, d) });
   const open = (it: Item, label: string): Box => ({ icon: it.icon, label, value: it.name, href: go(s, it) });
   if (i.kind === 'idea') { const co = linksOf(x, i.key, 'comp')[0]; if (co) out.push(open(itemAt(s, co.to), 'The stock behind this idea')); }
   if (i.kind === 'belief') {
     const g = x.d.grades.find(o => o.id === i.id)!, yes = g.parts.filter(p => p.got === 'yes').length, a = joined(s, linksOf(x, i.key, 'agree')).length, b = joined(s, linksOf(x, i.key, 'disagree')).length;
-    out.push({ icon: 'calculator', label: 'Grade from the numbers', value: g.opinion ? 'An opinion, no numbers looked up' : g.grade ? `${GRADES[g.grade]}, ${yes} of ${g.parts.length} tests passed` : 'Not tested yet' });
+    out.push({ icon: 'calculator', label: 'Grade from the numbers', value: g.opinion ? 'An opinion, no numbers looked up' : g.grade ? `${GRADES[g.grade]}, ${yes} of ${plural(g.parts.filter(p => p.got !== 'unknown').length, 'test')} passed` : 'Not tested yet' });
     out.push({ icon: 'person', label: 'People we found', value: a + b ? `${a} ${a === 1 ? 'agrees' : 'agree'}, ${b} ${b === 1 ? 'disagrees' : 'disagree'}` : 'Nobody yet' });
   }
   if (i.kind === 'person') {
@@ -49,7 +50,7 @@ export function boxesFor(s: Scope, i: Item): Box[] {
   if (ideas.length && i.kind !== 'belief' && i.kind !== 'idea') out.push(open(ideas[0], ideas.length === 1 ? `The idea about ${i.name}` : `Ideas about ${i.name}: 1 of ${ideas.length}`));
   if (next[0]) out.push(when(next[0], 'Next date'));
   if (out.length < 2 && next[1]) out.push(when(next[1], 'After that'));
-  if (out.length < 2) { const f = factsIn(s, i.key)[0]; if (f && i.kind !== 'fact') out.push({ icon: 'news', label: 'Latest fact', value: `${day(x, f.on)}, ${itemAt(s, `fact:${f.id}`).name}`, href: go(s, `facts/${f.id}`) }); }
+  if (out.length < 2) { const f = factsIn(s, i.key)[0]; if (f && i.kind !== 'fact') out.push({ icon: 'news', label: `Latest fact, ${day(x, f.on)}`, value: itemAt(s, `fact:${f.id}`).name, href: go(s, `facts/${f.id}`) }); }
   if (out.length < 2) { const l = linksOf(x, i.key).filter(o => !/^(fact|date|quote|cause):/.test(o.to)).sort((a, b) => linkCount(x, b.to) - linkCount(x, a.to))[0]; if (l) out.push(open(itemAt(s, l.to), `${l.back.replace(/^./, c => c.toUpperCase())} ${i.name}`)); }
   return out.slice(0, 2);
 }
@@ -60,20 +61,23 @@ export const TURNS = [['right', 'right'], ['late', 'late'], ['mixed', 'partly ri
 export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   const c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== i.name ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
   return (
-    <Row cols={[2, 1]} className="x-top">
-      <div className="x-id">
-        <div className="x-kind"><Ico n={i.icon} /><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}<span className="x-side">{side}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</span></div>
-        <div className="x-title"><h1>{i.name}</h1>{about && <p>{about}</p>}</div>
-        <Boxes boxes={boxesFor(s, i)} />
-      </div>
-      <div className="x-sum">
-        <div className="x-ph"><Tile n="link" tone="link" /><h2>{linkWord(s, i.key)}</h2></div>
-        {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
-        <Fill />
-      </div>
-    </Row>
+    <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={i.name} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
+      side={<>{side}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
+      {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
+    </Hero>
   );
 }
+/** The first row of any page: what it is on the left, numbers on the right. */
+export const Hero = ({ icon, word, side, title, about, boxes, sum, children }: { icon: IconName; word: ReactNode; side?: ReactNode; title: string; about?: string; boxes: Box[]; sum: string; children: ReactNode }) => (
+  <Row cols={[2, 1]} className="x-top">
+    <div className="x-id">
+      <div className="x-kind"><Ico n={icon} />{typeof word === 'string' ? <span>{word}</span> : word}{side && <span className="x-side">{side}</span>}</div>
+      <div className="x-title"><h1>{title}</h1>{about && <p>{about}</p>}</div>
+      {boxes.length > 0 && <Boxes boxes={boxes} />}
+    </div>
+    <div className="x-sum"><div className="x-ph"><Tile n="link" tone="link" /><h2>{sum}</h2></div>{children}<Fill /></div>
+  </Row>
+);
 export const Counts = ({ list }: { list: { tone?: Group; icon?: IconName; label: string; n: number | string; href?: string }[] }) => (
   <ul className={cx('x-counts', list.length > 4 && 'two')}>{list.map(c => <li key={c.label}>{c.icon ? <Ico n={c.icon} /> : <i className={`t-${c.tone}`} />}{c.href?.startsWith('/') ? <Link href={c.href} prefetch={false}>{c.label}</Link> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}<b>{c.n}</b></li>)}{list.length > 4 && list.length % 2 === 1 && <li className="x-fill" aria-hidden="true" />}</ul>
 );
@@ -126,8 +130,8 @@ function CardsPanel({ s, i, p, cols, show }: { s: Scope; i: Item; p: P; cols: nu
 }
 
 /** Rows of panels that fill the width: short lists side by side, then the biggest group of links with room for two columns, then the rest in pairs. */
-export function Explore({ s, i }: { s: Scope; i: Item }) {
-  const all = panels(s, i), lists = all.filter(p => p.kind === 'lines'), cards = all.filter(p => p.kind === 'cards'), rows: ReactNode[] = [];
+export function Explore({ s, i, only }: { s: Scope; i: Item; /** Leave these groups out. */ only?: (g: Group) => boolean }) {
+  const all = panels(s, i).filter(p => !only || only(p.g)), lists = all.filter(p => p.kind === 'lines'), cards = all.filter(p => p.kind === 'cards'), rows: ReactNode[] = [];
   const listRow = (ps: P[]) => { const show = Math.min(ps.length > 2 ? FEW : 5, Math.max(...ps.map(p => p.list.length))); rows.push(<Row key={ps[0].g} cols={ps.map(() => 1)}>{ps.map(p => <LinesPanel key={p.g} s={s} i={i} p={p} show={show} tight={ps.length > 2} />)}</Row>); };
   const facts = lists.filter(p => FACTS.includes(p.g)), late = lists.filter(p => !FACTS.includes(p.g));
   // one short list alone would leave the width empty, so the others come up beside it

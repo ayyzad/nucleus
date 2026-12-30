@@ -1,6 +1,6 @@
 /** The pieces every research page is made of. They only draw what they are given, so the server and the browser can both use them. */
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ICONS, MARKS, VIEW_ICONS, type IconName, type MarkName } from '@/lib/explore/icons';
 import type { Group } from '@/lib/explore/model';
 
@@ -63,7 +63,8 @@ export const Line = ({ icon, name, right, href }: { icon: IconName; name: string
 export const Lines = ({ children }: { children: ReactNode }) => <ul className="x-lines">{children}</ul>;
 
 /** An item with what is known about it and how it is linked to the page it is on. */
-export function Card({ icon, name, about, href, legs, date, lines = about ? 3 : 2 }: { icon: IconName; name: string; about?: string; href: string; legs?: { say: string; i: Name; past?: boolean }[]; date?: string; /** Rows it has room for, so that neighbours line up. */ lines?: 2 | 3 }) {
+export function Card({ icon, name, about, href, legs, date, big, foot, lines = about ? 3 : 2 }: { icon: IconName; name: string; about?: string; href: string; legs?: { say: string; i: Name; past?: boolean }[]; date?: string; /** Larger, for a panel that holds nothing else. */ big?: boolean; foot?: ReactNode; /** Rows it has room for, so that neighbours line up. */ lines?: 2 | 3 }) {
+  if (big) return <div className="x-card big"><Ico n={icon} /><Link className="x-n" href={href} prefetch={false}>{name}</Link><p>{about}</p>{foot && <span className="x-foot">{foot}</span>}</div>;
   return (
     <li className={cx('x-card', lines === 3 && 'three')}>
       <Ico n={icon} /><Link className="x-n" href={href} prefetch={false}>{name}</Link>
@@ -87,11 +88,11 @@ export const Foot = ({ day, read, src, children }: { day?: string; read?: boolea
 /** One stroke per link, in the colour of its group. */
 export function Ticks({ groups, plain }: { groups: { tone: Group | 'plain'; n: number }[]; /** All in one gray. */ plain?: boolean }) {
   const all = groups.flatMap(g => Array.from({ length: g.n }, () => g.tone)), most = 120, step = Math.max(1, all.length / most);
-  return <span className={cx('x-ticks', plain && 'plain', all.length > 60 && 'fine')} aria-hidden="true">{Array.from({ length: Math.min(all.length, most) }, (_, i) => <i key={i} className={`t-${all[Math.floor(i * step)]}`} />)}</span>;
+  return <span className={cx('x-ticks', plain && 'plain', all.length > 60 && 'fine')} style={{ '--n': Math.min(all.length, most) } as CSSProperties} aria-hidden="true">{Array.from({ length: Math.min(all.length, most) }, (_, i) => <i key={i} className={`t-${all[Math.floor(i * step)]}`} />)}</span>;
 }
 /** Parts of a whole as one bar, each with its colour, its number and its word. */
 export const Bar = ({ parts }: { parts: { tone: Group | 'plain'; n: number; word: string }[] }) => (
   <span className="x-bar" role="img" aria-label={parts.map(p => `${p.n} ${p.word}`).join(', ')}>{parts.filter(p => p.n).map(p => <i key={p.word} className={`t-${p.tone}`} style={{ flexGrow: p.n }} />)}</span>
 );
 /** Steps that were passed, out of all. */
-export const Steps = ({ n, of, tone }: { n: number; of: number; tone: Group }) => <span className="x-steps" role="img" aria-label={`${n} of ${of}`}>{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? `t-${tone}` : undefined} />)}</span>;
+export const Steps = ({ n, of, tone, no }: { n: number; of: number; tone: Group; /** The colour of the others. */ no?: Group }) => <span className="x-steps" role="img" aria-label={`${n} of ${of}`}>{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? `t-${tone}` : no && `t-${no}`} />)}</span>;

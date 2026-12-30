@@ -6,13 +6,15 @@ import { Popover } from '@base-ui/react/popover';
 import { Press } from '@/components/controls';
 import type { IconName, MarkName } from '@/lib/explore/icons';
 import type { Group } from '@/lib/explore/model';
-import { Chip, cx, Foot, Fx, Ico, Leg, Tie, type Name } from './parts';
+import { Chip, cx, Foot, Fx, Ico, Leg, Tie, Tile, type Name } from './parts';
 
 /** Every item the rows name: its icon, its name and where it opens. And the links of the items that show theirs. */
 export interface Names { i: Record<string, [icon: IconName, name: string, href?: string]>; l: Record<string, { /** All of them, also those left out here. */ n: number; rows: [say: string, to: string, past?: 1][] }> }
 export type Cell =
   /** A sentence. One line until the row opens. */
   | { t: 'text'; v: string; day?: string; read?: 1; src?: { url: string; host: string } | null; soft?: 1; /** Shown under it once open. */ more?: string[] }
+  /** Findings with a source each. One short answer until the row opens. */
+  | { t: 'found'; v: string; all: { v: string; src: { url: string; host: string } | null }[] }
   /** An item. `about` shows under its name once the row is open. */
   | { t: 'name'; k: string; about?: string; tag?: string; src?: { url: string; host: string } | null }
   | { t: 'fx'; v: [word: string, mark: MarkName, tone: Group, items: string[]][] }
@@ -20,8 +22,11 @@ export type Cell =
   | { t: 'chips'; v: string[] }
   /** The links of the row's items. `at` says which one to show while closed. */
   | { t: 'links'; of: string[]; at?: [item: number, link: number]; own?: 1 }
-  | { t: 'tie'; say: string; k: string; past?: 1 }
-  | { t: 'fact'; mark: MarkName; tone: Group; v: string }
+  /** How it is linked to one item, in one way or several. */
+  | { t: 'tie'; v: [say: string, past?: 1][]; k: string }
+  | { t: 'badge'; mark: MarkName; tone: Group; v: string; k?: string; more?: string }
+  /** A coloured square with a number beside it. */
+  | { t: 'mark'; mark: MarkName; tone: Group; n: number }
   | { t: 'num'; v: string | number };
 export interface RowOf { id: string; href?: string; cells: Cell[] }
 export interface Col { name: string; w: number; right?: boolean; /** Left out on a phone until the row opens. */ late?: boolean }
@@ -65,13 +70,15 @@ function Links({ c, open }: { c: Extract<Cell, { t: 'links' }>; open: boolean })
 function Body({ c, open, first }: { c: Cell; open: boolean; first: ReactNode }) {
   const name = useName();
   switch (c.t) {
-    case 'text': return <>{first ?? <span className="x-text">{c.v}</span>}{open && c.more?.map(m => <span className="x-sub" key={m}>{m}</span>)}{open && (c.day || c.src) && <Foot day={c.day} read={!!c.read} src={c.src} />}</>;
+    case 'text': return <>{first ?? (c.v ? <span className={cx('x-text', !c.soft && 'plain')}>{c.v}</span> : <span className="x-none">–</span>)}{open && c.more?.map(m => <span className="x-sub" key={m}>{m}</span>)}{open && (c.day || c.src) && <Foot day={c.day} read={!!c.read} src={c.src} />}</>;
     case 'name': return <>{first}{open && c.about && <span className="x-sub in">{c.about}</span>}{open && c.src && <span className="in"><Foot src={c.src} /></span>}</>;
     case 'fx': return <Effects v={c.v} open={open} />;
     case 'chips': return !c.v.length ? <span className="x-none">–</span> : open ? <span className="x-stack">{c.v.map(k => <Chip key={k} i={name(k)} />)}</span> : <span className="x-one"><Chip i={name(c.v[0])} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
     case 'links': return <Links c={c} open={open} />;
-    case 'tie': return <Tie say={c.say} i={name(c.k)} past={!!c.past} />;
-    case 'fact': return <Fx tone={c.tone} mark={c.mark} word={c.v} />;
+    case 'tie': return open ? <span className="x-stack">{c.v.map(([say, past]) => <Tie key={say} say={say} i={name(c.k)} past={!!past} />)}</span> : <span className="x-one"><Tie say={c.v[0][0]} i={name(c.k)} past={!!c.v[0][1]} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
+    case 'badge': return <><Fx tone={c.tone} mark={c.mark} word={c.v}>{c.k && <Named n={name(c.k)} />}</Fx>{open && c.more && <span className="x-sub">{c.more}</span>}</>;
+    case 'mark': return <span className="x-mark"><Tile n={c.mark} tone={c.tone} />{c.n}</span>;
+    case 'found': return !open || !c.all.length ? <span className="x-text">{c.v}</span> : <>{c.all.map(f => <span className="x-found" key={f.v}>{f.v}{f.src && <Foot src={f.src} />}</span>)}</>;
     case 'num': return <span className="x-num">{c.v}</span>;
   }
 }

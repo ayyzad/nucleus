@@ -6,6 +6,7 @@ import { scope, type Scope } from './scope';
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
 export interface One { params: Promise<{ id: string }>; searchParams: Query }
+export interface Lists { searchParams: Query }
 /** Every new page of the research starts here: the items, and what the address says about theme and view. */
 export async function open(path: string, q: Query, theme?: string): Promise<{ s: Scope; q: Awaited<Query> }> { const m = await desk(path), query = await q; return { s: scope(explore(m), query, theme), q: query }; }
 /** One item by its id. The kinds that share an address are tried in turn. */
