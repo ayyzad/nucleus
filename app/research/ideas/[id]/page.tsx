@@ -22,7 +22,7 @@ export default async function One({ params }: P) {
       <Head title={i.title} crumb={<><Link href={`${DESK}/ideas`}>Ideas</Link><Verdict v={i.verdict} /><span>{fmtDate(i.since)}</span></>}>{i.claim}</Head>
       {i.held && i.held.length > 0 && <div className="notice"><b>Why it is not a candidate.</b> {i.held.join(' ')}</div>}
       <Grid cols="stats">
-        {i.price && <Stat v={money(i.price)} l="price when written" when={fmtDate(i.price.on)} />}{i.decide && <Stat v={fmtDate(i.decide)} l="decide by" />}
+        {i.price && <Stat v={money(i.price)} l="price when written" when={fmtDate(i.price.on)} />}
         {i.next && <Stat v={fmtDate(i.next.on)} l={i.next.what} when={i.next.guess ? 'our estimate of the date' : undefined} />}<Stat v={`${i.for.length} / ${i.against.length}`} l="facts for and against" />
         {pick && <Stat v={pick.change === undefined ? 'New' : `${pick.change > 0 ? '+' : ''}${Math.round(pick.change)}%`} l={pick.change === undefined ? 'in the track record' : 'since we wrote it down'} when={pick.similar === undefined ? pick.state : `similar stocks ${pick.similar > 0 ? '+' : ''}${Math.round(pick.similar)}%`} />}
       </Grid>

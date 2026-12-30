@@ -76,7 +76,8 @@ test('the pages find what belongs to a thing, and every date comes in order', ()
   assert.ok(m.ideas.get(i.company!)!.some(x => x.id === i.id)); i.needs.forEach(n => assert.ok(m.ideas.get(n)!.some(x => x.id === i.id)));
   assert.ok(m.edges.every(e => m.node.has(e.from) && m.node.has(e.to))); assert.equal(entOf(m, i.company!).kind, m.thing.get(i.company!)!.ticker ? 'listed' : 'private');
   const t = m.d.world.ties[0], v = m.d.world.verbs[t.type]; assert.equal(tieWords(m, t, t.from), v.say); assert.equal(tieWords(m, t, t.to), v.back);
-  assert.deepEqual(m.dates.map(d => d.on), m.dates.map(d => d.on).sort()); assert.ok(m.dates.some(d => d.kind === 'decide' && d.idea === i.id));
+  assert.deepEqual(m.dates.map(d => d.on), m.dates.map(d => d.on).sort()); assert.ok(m.dates.some(d => d.kind === 'idea' && d.idea === i.id));
+  assert.ok(i.decide && !m.dates.some(d => d.on === i.decide && d.idea), 'the day to decide by is on no page');
   assert.ok(!m.dates.some(d => d.idea && m.idea.get(d.idea)!.verdict === 'rejected'), 'an idea that was turned down has no dates left');
   const at = { ...m, asOf: '2027-04-15' }; assert.deepEqual(['2027-04-14', '2027-04-15', '2027-04', '2027-03', '2027', '2026'].map(on => ahead(at, { on })), [false, true, true, false, true, false]);
   assert.ok(finder('COLD  ship')('Ships with cold holds')); assert.ok(!finder('cold rail')('Ships with cold holds')); assert.ok(finder(' ')('anything'));

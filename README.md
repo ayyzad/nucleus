@@ -85,7 +85,7 @@ Under `/research`: ideas from any industry, what they rest on, and how they have
 
 | Page | Answers |
 | --- | --- |
-| Overview | What waits for a decision, which needs are getting tighter, the next dates, what the tests say so far |
+| Overview | The ideas that passed every check, which needs are getting tighter, the next dates, what the tests say so far |
 | Ideas | Every idea that passed, is on watch or was turned down. Each has the evidence for and against, what the market expects, what it is worth, what would break it, and when to check |
 | Needs | What the world is short of, by the events that made it tighter or looser, and who supplies it |
 | Dates ahead, News, Numbers | What is due, what was reported, and series to follow, as charts and tables |

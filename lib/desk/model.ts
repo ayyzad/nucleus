@@ -18,8 +18,8 @@ const CATS: Omit<EdgeCategory, 'types'>[] = [
   { id: 'funding', label: 'Funds', color: '--c-funding' }, { id: 'regulatory', label: 'Rules and controls', color: '--c-regulatory' }, { id: 'other', label: 'Ideas, partners and rivals', color: '--c-other' },
 ];
 
-/** One date ahead or behind: an event, the check of an idea, or the day a decision is due. */
-export interface Dated { key: string; on: string; what: string; guess: boolean; kind: 'event' | 'idea' | 'decide'; about: string[]; idea?: string; src: Src[] }
+/** One date ahead or behind: an event, or the check of an idea. */
+export interface Dated { key: string; on: string; what: string; guess: boolean; kind: 'event' | 'idea'; about: string[]; idea?: string; src: Src[] }
 
 export interface DeskModel {
   d: Desk; sample: boolean; asOf: string;
@@ -51,7 +51,7 @@ export function deskModel(d: Desk, sample = false): DeskModel {
     ...d.dates.map((x, i) => ({ key: `d${i}`, on: x.on, what: x.what, guess: !!x.guess, kind: 'event' as const, about: x.about, src: x.src ?? [] })),
     ...ideas.filter(i => i.verdict !== 'rejected').flatMap(i => {
       const about = [i.company ?? i.id], src = i.next?.url ? [{ url: i.next.url }] : [];
-      return [...(i.next ? [{ key: `n:${i.id}`, on: i.next.on, what: i.next.what, guess: !!i.next.guess, kind: 'idea' as const, about, idea: i.id, src }] : []), ...(i.decide ? [{ key: `c:${i.id}`, on: i.decide, what: `Decide on: ${i.title}`, guess: false, kind: 'decide' as const, about, idea: i.id, src: [] }] : [])];
+      return i.next ? [{ key: `n:${i.id}`, on: i.next.on, what: i.next.what, guess: !!i.next.guess, kind: 'idea' as const, about, idea: i.id, src }] : [];
     }),
   ].sort((a, b) => a.on.localeCompare(b.on) || a.what.localeCompare(b.what));
   return {

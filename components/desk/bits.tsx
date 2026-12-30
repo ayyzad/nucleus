@@ -12,7 +12,7 @@ import { Ent } from '../ui';
 
 const Mark = ({ tone, children }: { tone?: 'pos' | 'warn' | 'neg' | 'acc'; children: ReactNode }) => <span className={`badge${tone ? ` b-${tone}` : ''}`}>{children}</span>;
 export const VERDICTS: Record<Said, { name: string; means: string; tone?: 'acc' | 'warn' }> = {
-  candidate: { name: 'Candidate', means: 'Passed every check. Waiting for a decision.', tone: 'acc' }, watch: { name: 'On watch', means: 'Good enough to follow, but at least one check failed.', tone: 'warn' }, rejected: { name: 'Rejected', means: 'Looked at and turned down. Kept, so the score stays honest.' },
+  candidate: { name: 'Candidate', means: 'Passed every check.', tone: 'acc' }, watch: { name: 'On watch', means: 'Good enough to follow, but at least one check failed.', tone: 'warn' }, rejected: { name: 'Rejected', means: 'Looked at and turned down. Kept, so the score stays honest.' },
 };
 export const Verdict = ({ v }: { v: Said }) => <Mark tone={VERDICTS[v].tone}>{VERDICTS[v].name}</Mark>;
 const RESULTS: Record<Outcome, [string, 'pos' | 'warn' | 'neg' | 'acc']> = { holds: ['Holds', 'pos'], partly: ['Partly', 'warn'], fails: ['Fails', 'neg'], open: ['Open', 'acc'] };
@@ -49,13 +49,12 @@ export function Facts({ facts, empty = 'Nothing on file.' }: { facts: Fact[]; em
 }
 export const factsOf = (m: DeskModel, ids: string[]) => ids.map(id => m.fact.get(id)!);
 
-const WHAT: Record<Dated['kind'], string> = { event: 'Event', idea: 'Checks an idea', decide: 'Decision' };
 export function Dates({ m, rows, empty = 'No dates on file.' }: { m: DeskModel; rows: Dated[]; empty?: string }) {
   if (!rows.length) return <p className="empty">{empty}</p>;
   return (
     <ul className="rows">{rows.map(x => (
       <li className="ev" key={x.key}><span className="d num up">{x.guess ? `~ ${fmtDate(x.on)}` : fmtDate(x.on)}</span>
-        <div><p className="up">{x.what}</p><p className="refs">{x.kind !== 'event' && <Link href={`${DESK}/ideas/${x.idea}`}>{WHAT[x.kind]}</Link>}{x.about.filter(id => !m.idea.has(id)).slice(0, 4).map(id => <Ent key={id} {...entOf(m, id)} />)}<Cites src={x.src} /></p></div></li>
+        <div><p className="up">{x.what}</p><p className="refs">{x.kind === 'idea' && <Link href={`${DESK}/ideas/${x.idea}`}>Checks an idea</Link>}{x.about.filter(id => !m.idea.has(id)).slice(0, 4).map(id => <Ent key={id} {...entOf(m, id)} />)}<Cites src={x.src} /></p></div></li>
     ))}</ul>
   );
 }
@@ -68,7 +67,7 @@ export const IdeaCards = ({ ideas }: { ideas: Idea[] }) => (
       <p className="xs muted num">{fmtDate(i.since)}{i.ticker && `, ${i.ticker}`}</p>
       <h3><Link prefetch={false} href={`${DESK}/ideas/${i.id}`}>{i.title}</Link></h3>
       <p className="so clip">{i.claim}</p>
-      <dl>{i.price && <div><dt>Price then</dt><dd className="num">{money(i.price)}</dd></div>}{i.decide && <div><dt>Decide by</dt><dd>{fmtDate(i.decide)}</dd></div>}{i.next && <div><dt>Next check</dt><dd>{fmtDate(i.next.on)}, {i.next.what}</dd></div>}</dl>
+      <dl>{i.price && <div><dt>Price then</dt><dd className="num">{money(i.price)}</dd></div>}{i.next && <div><dt>Next check</dt><dd>{fmtDate(i.next.on)}, {i.next.what}</dd></div>}</dl>
     </Cell>
   ))}</Grid>
 );

@@ -16,7 +16,7 @@ const All = ({ to, children }: { to: string; children: string }) => <Link classN
 
 export default async function Overview() {
   const m = await desk(), { d } = m, have = new Set((await held()).map(h => h.industry));
-  const { ideas } = d.ideas, open = ideas.filter(i => i.verdict === 'candidate').sort((a, b) => (a.decide ?? '9').localeCompare(b.decide ?? '9')), watch = ideas.filter(i => i.verdict === 'watch').sort((a, b) => b.since.localeCompare(a.since));
+  const { ideas } = d.ideas, open = ideas.filter(i => i.verdict === 'candidate').sort((a, b) => b.since.localeCompare(a.since)), watch = ideas.filter(i => i.verdict === 'watch').sort((a, b) => b.since.localeCompare(a.since));
   const needs = [...d.needs].sort((a, b) => b.score - a.score), next = m.dates.filter(x => ahead(m, x)), chart = d.numbers.charts[0], day = [...d.news.days].sort((a, b) => b.on.localeCompare(a.on)).find(x => x.top.length);
   const studies = [...d.studies].sort((a, b) => b.on.localeCompare(a.on)), tested = d.studies.length + d.methods.filter(x => x.result && x.result !== 'open').length, shown = open.length ? open : watch;
   return (
@@ -27,7 +27,7 @@ export default async function Overview() {
         <Stat v={needs.filter(n => n.way === 'pressed').length} l={`of ${needs.length} needs getting tighter`} /><Stat v={d.world.things.filter(t => t.type === 'company').length} l="companies followed" />
         <Stat v={d.facts.length} l="facts with a source" /><Stat v={tested} l="ideas and methods tested" />
       </Grid>
-      {shown.length > 0 && <Section title={open.length ? 'Waiting for a decision' : 'On watch'} action={<All to="ideas">All ideas</All>}><IdeaCards ideas={shown.slice(0, 6)} /></Section>}
+      {shown.length > 0 && <Section title={open.length ? 'Passed every check' : 'On watch'} action={<All to="ideas">All ideas</All>}><IdeaCards ideas={shown.slice(0, 6)} /></Section>}
       <Grid cols={2} className="even">
         <Cell flush title="Needs under most pressure" action={<All to="needs">All needs</All>} note="Counted from news and events, not from prices. Tighter to the right, easing to the left.">{needs.length ? <Pushes m={m} needs={needs.slice(0, 8)} /> : <p className="empty">Nothing on file yet.</p>}</Cell>
         <Cell flush title="Next dates" action={<All to="dates">All dates</All>} note={`After ${fmtDate(m.asOf)}. A ~ marks a date we estimated.`}><Dates m={m} rows={next.slice(0, 7)} empty="Nothing ahead on file." /></Cell>
