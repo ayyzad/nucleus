@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { Need } from '@/lib/desk/types';
 import { inTheme, linkCount, linksOf, LISTS, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
-import { Book, day, itemAt, linkWord, plural } from './build';
+import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
 import { Counts, Hero, type Box as Fact } from './Item';
 import { Rows, type RowOf } from './live';
 import { MapView, type Box } from './Map';
@@ -66,7 +66,7 @@ function News({ s, n }: { s: Scope; n: number }) {
 /** Ideas with how much speaks for the stock and how much against it. */
 export function IdeaTable({ s, items, wide }: { s: Scope; items: Item[]; /** Room for the links as well. */ wide?: boolean }) {
   const book = new Book(s), rows = items.map((i): RowOf => { const co = linksOf(s.x, i.key, 'comp')[0], n = (g: Group) => linksOf(s.x, i.key, g).length; return { id: i.key, href: go(s, i), cells: [
-    { t: 'name', k: book.add(i.key), about: i.about }, { t: 'chips', v: co ? [book.add(co.to)] : [] }, { t: 'mark', mark: 'bull', tone: 'bull', n: n('bull') }, { t: 'mark', mark: 'bear', tone: 'bear', n: n('bear') }, wide ? { t: 'links', of: [book.links(i.key)], own: 1 } : { t: 'num', v: linkCount(s.x, i.key) }] }; });
+    { t: 'name', k: book.add(i.key), about: i.about }, { t: 'chips', v: co ? [book.add(co.to)] : [] }, { t: 'mark', mark: 'bull', tone: 'bull', n: n('bull') }, { t: 'mark', mark: 'bear', tone: 'bear', n: n('bear') }, wide ? linksCell(book, i.key, /^company:/) : { t: 'num', v: linkCount(s.x, i.key) }] }; });
   return <Rows label="Ideas" cols={wide ? [{ name: 'Name', w: 400 }, { name: 'Company', w: 220 }, { name: 'Bullish', w: 90 }, { name: 'Bearish', w: 90 }, { name: 'Links', w: 376, late: true }] : [{ name: 'Name', w: 284 }, { name: 'Company', w: 208 }, { name: 'Bullish', w: 90 }, { name: 'Bearish', w: 90 }, { name: 'Links', w: 112, right: true, late: true }]} rows={rows} names={book.names} />;
 }
 function CompanyTable({ s, items }: { s: Scope; items: Item[] }) {

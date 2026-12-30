@@ -28,10 +28,11 @@ export class Book {
   /** A name without a page of its own. */
   loose(name: string, icon: Name['icon']) { const k = `at:${name}`; this.names.i[k] ??= [icon, name]; return k; }
   /** Also its links to other things with a name. */
-  links(k: string, most = 12) {
+  links(k: string, last?: RegExp, most = 12) {
     this.add(k);
     if (k.startsWith('person:')) return this.person(k);
-    if (!this.names.l[k]) { const all = ties(this.s.x, k); this.names.l[k] = { n: all.length, rows: all.slice(0, most).map(l => (l.when === 'past' ? [l.say, this.add(l.to), 1] : [l.say, this.add(l.to)])) }; }
+    // what another column shows already comes after the rest
+    if (!this.names.l[k]) { const had = ties(this.s.x, k), all = last ? [...had.filter(l => !last.test(l.to)), ...had.filter(l => last.test(l.to))] : had; this.names.l[k] = { n: all.length, rows: all.slice(0, most).map(l => (l.when === 'past' ? [l.say, this.add(l.to), 1] : [l.say, this.add(l.to)])) }; }
     return k;
   }
   /** Where someone works comes before what they think. */
@@ -39,7 +40,8 @@ export class Book {
     if (this.names.l[k]) return k;
     const all = ties(this.s.x, k), job = all.filter(l => l.group === 'comp'), rest = all.filter(l => l.group !== 'comp'), at = this.s.x.profile.get(k.slice(7))?.at ?? [];
     const row = (l: Link): Names['l'][string]['rows'][number] => (l.when === 'past' ? [l.say, this.add(l.to), 1] : [l.say, this.add(l.to)]);
-    this.names.l[k] = { n: all.length + at.length, rows: [...job.map(row), ...at.map((a): Names['l'][string]['rows'][number] => (a.past ? ['used to work at', this.loose(a.name, 'gov'), 1] : ['works at', this.loose(a.name, 'gov')])), ...rest.map(row)] };
+    const work = [...job.map(row), ...at.map((a): Names['l'][string]['rows'][number] => (a.past ? ['used to work at', this.loose(a.name, 'gov'), 1] : ['works at', this.loose(a.name, 'gov')]))];
+    this.names.l[k] = { n: all.length + at.length, rows: [...work.filter(r => !r[2]), ...work.filter(r => r[2]), ...rest.map(row)] };
     return k;
   }
 }
@@ -81,3 +83,5 @@ export const factsIn = (s: Scope, k: string, ...g: Parameters<typeof linksOf>[2]
 export const linkWord = (s: Scope, k: string) => plural(linkCount(s.x, k), 'link');
 /** The dates of an item that are still to come. */
 export const nextDates = (s: Scope, k: string) => linksOf(s.x, k, 'dates').map(l => itemAt(s, l.to)).filter(i => i.on! >= s.x.m.asOf.slice(0, i.on!.length));
+/** The links of the row's own item. `last` names those that another column shows already. */
+export const linksCell = (book: Book, k: string, last?: RegExp): Cell => ({ t: 'links', of: [book.links(k, last)], own: 1 });

@@ -1,9 +1,9 @@
 /** Tables of facts, links, quotes and companies. Each one turns research into the plain rows that live.tsx opens and closes. */
 import type { Fact, Quote } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { linkCount, source, type Item, type Link } from '@/lib/explore/model';
+import { linkCount, linksOf, source, type Item, type Link } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
-import { Book, day, FACT_COLS, factRow, itemAt, joined, siteOf } from './build';
+import { Book, day, FACT_COLS, factRow, itemAt, joined, linksCell, siteOf } from './build';
 import { Rows, type Cell, type Col, type RowOf } from './live';
 
 type FactCol = 'fx' | 'mentions' | 'links';
@@ -33,7 +33,7 @@ export function LinkTable({ s, self, links, label }: { s: Scope; self: Item; lin
 /** Items of one kind with what each is and where one of its links leads. */
 export function ItemTable({ s, items, label, about = 'What it is', links = 'Links' }: { s: Scope; items: Item[]; label: string; about?: string; links?: string }) {
   const book = new Book(s), rows = items.map((i): RowOf => ({ id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), tag: i.ticker, src: siteOf(s, i) }, { t: 'text', v: i.about ?? '', soft: 1 }, { t: 'links', of: [book.links(i.key)], own: 1 }] }));
-  return <Rows label={label} cols={[{ name: 'Name', w: 330 }, { name: about, w: 486, late: true }, { name: links, w: 360 }]} rows={rows} names={book.names} />;
+  return <Rows label={label} cols={[{ name: 'Name', w: 300 }, { name: about, w: 560, late: true }, { name: links, w: 316 }]} rows={rows} names={book.names} />;
 }
 /** Only names and how much is linked to each. For a panel beside others. */
 export function NameTable({ s, items, label, right = i => linkCount(s.x, i.key), head = 'Links' }: { s: Scope; items: Item[]; label: string; right?: (i: Item) => string | number; head?: string }) {
@@ -54,4 +54,10 @@ export function QuoteTable({ s, quotes, who, turned, label }: { s: Scope; quotes
       ...(turned ? [q.changed ? { t: 'badge' as const, v: 'Changed', mark: 'changed' as const, tone: 'facts' as const, more: how } : w ? { t: 'badge' as const, v: w[0], mark: w[1], tone: w[2], more: how } : { t: 'text' as const, v: '' }] : []), { t: 'num', v: said(q, s) }] };
   });
   return <Rows label={label} cols={cols} rows={rows} names={book.names} />;
+}
+/** People with where they work and what they think. */
+export function PeopleTable({ s, items }: { s: Scope; items: Item[] }) {
+  const book = new Book(s), beliefs = (k: string, side: 'agree' | 'disagree') => [...new Set(linksOf(s.x, k, side).map(l => book.add(l.to)))];
+  const rows = items.map((i): RowOf => ({ id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), about: s.x.profile.get(i.id)?.role ?? i.about }, linksCell(book, i.key), { t: 'chips', v: beliefs(i.key, 'agree') }, { t: 'chips', v: beliefs(i.key, 'disagree') }] }));
+  return <Rows label="People" cols={[{ name: 'Name', w: 254 }, { name: 'Links', w: 316 }, { name: 'Agrees with', w: 303, late: true }, { name: 'Disagrees with', w: 303, late: true }]} rows={rows} names={book.names} />;
 }

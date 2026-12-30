@@ -31,7 +31,7 @@ export function Chip({ i, dash, soft }: { i: Name; dash?: boolean; /** Quieter, 
   return i.href ? <Link className={cls} href={i.href} prefetch={false}>{inner}</Link> : <span className={cls}>{inner}</span>;
 }
 /** One link: what connects them in gray, a short line, and where it leads. */
-export const Tie = ({ say, i, past }: { say: string; i: Name; past?: boolean }) => <span className={cx('x-tie', past && 'past')}><span className="x-say">{say}</span><Chip dash i={i} /></span>;
+export const Tie = ({ say, i, past, from }: { say: string; i: Name; past?: boolean; /** It stands behind the badge it starts from, so the line starts there. */ from?: boolean }) => <span className={cx('x-tie', past && 'past', from && 'from')}><span className="x-say">{say}</span><Chip dash i={i} /></span>;
 /** The same line under a name, hanging from its icon. */
 export const Leg = ({ say, i, past, children }: { say: string; i: Name; past?: boolean; children?: ReactNode }) => <span className="x-leg"><Tie say={say} i={i} past={past} />{children}</span>;
 
@@ -47,10 +47,11 @@ export const Strip = () => <div className="x-strip" aria-hidden="true" />;
 /** Takes the room that is left in a column, so no part of the grid is ever just empty. */
 export const Fill = () => <div className="x-fill" aria-hidden="true" />;
 
-export function Head({ mark, tone, title, note, right, href }: { mark: IconName | MarkName; tone?: Group | 'link'; title: string; note?: string; right?: ReactNode; /** Where the rest is. */ href?: string }) {
+export function Head({ mark, tone, title, note, right, href, open, top }: { mark: IconName | MarkName; tone?: Group | 'link'; title: string; note?: string; right?: ReactNode; /** Where the rest is. */ href?: string; /** The whole panel is one item, and opens it. */ open?: string; /** The heading of the page itself. */ top?: boolean }) {
+  const H = top ? 'h1' : 'h2';
   return (
     <div className={cx('x-ph', note && 'two')}>
-      <Tile n={mark} tone={tone} /><h2>{title}</h2>
+      <Tile n={mark} tone={tone} /><H>{open ? <Link href={open} prefetch={false}>{title}</Link> : title}</H>
       {right !== undefined && (href ? <Link className="x-more" href={href} scroll={false}>{right}</Link> : <span className="x-more">{right}</span>)}
       {note && <p>{note}</p>}
     </div>

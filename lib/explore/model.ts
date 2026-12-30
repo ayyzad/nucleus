@@ -93,10 +93,11 @@ function build(m: DeskModel): Explore {
   };
 
   // ── items ──
+  const role = new Map(d.voices.people.map(p => [p.id, p.role]));
   for (const t of d.themes) add({ key: key('theme', t.id), kind: 'theme', id: t.id, icon: 'theme', word: 'Theme', name: t.name, full: t.name, about: t.about, themes: { [t.id]: 'main' }, path: `themes/${t.id}` });
   for (const t of d.world.things) {
     const [kind, icon, word] = OF[t.type];
-    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.name, full: t.name, about: t.about, ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
+    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.name, full: t.name, about: t.about ?? role.get(t.id), ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
   }
   for (const i of m.idea.values()) add({ key: key('idea', i.id), kind: 'idea', id: i.id, icon: 'idea', word: 'Idea', name: i.short ?? start(i.title), full: i.title, about: i.claim, themes: i.themes ?? {}, path: `ideas/${i.id}` });
   for (const l of d.ideas.leads) add({ key: key('lead', l.id), kind: 'lead', id: l.id, icon: 'lead', word: 'Lead', name: l.short ?? start(l.title), full: l.title, about: l.claim, on: l.on, themes: l.themes ?? {}, path: `leads/${l.id}` });

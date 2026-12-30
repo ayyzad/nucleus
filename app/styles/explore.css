@@ -18,9 +18,10 @@
 
 /* ---------- Panel headings ---------- */
 .x-ph { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-9); min-height: 48px; padding: var(--sp-3) var(--sp-11) var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
-.x-ph h2 { flex: 1; font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x-ph > :is(h1, h2) { flex: 1; font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .x-ph p { flex: 0 0 100%; padding-left: var(--sp-6); font-size: var(--t-detail); line-height: 18px; color: var(--muted); }
 .x-more { flex: none; color: var(--muted); line-height: 20px; } a.x-more:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.x-ph > :is(h1, h2) > a::after { content: ''; position: absolute; inset: 0; } .x-panel:has(> .x-ph > :is(h1, h2) > a) { position: relative; } .x-panel:has(> .x-ph > :is(h1, h2) > a):hover { background: var(--surface-2); }
 .x-tile { width: 22px; height: 22px; flex: none; display: grid; place-items: center; background: var(--tone); color: var(--on, var(--x-on)); } .x-tile .x-i { width: 14px; height: 14px; }
 .x-tile.plain { background: none; color: var(--muted); } .x-tile.plain .x-i { width: 16px; height: 16px; }
 
@@ -48,7 +49,7 @@
 .x-tie { display: inline-flex; align-items: center; max-width: 100%; } .x-say { flex: none; font-size: var(--t-detail); line-height: 16px; color: var(--muted); white-space: nowrap; }
 /* the line has the same gap on both ends of the words before it, and touches the badge it leads to */
 .x-tie > .x-chip { position: relative; margin-left: var(--sp-11); overflow: visible; } .x-tie > .x-chip::before { content: ''; position: absolute; right: 100%; top: 50%; width: 14px; height: 1px; background: var(--line-strong); }
-.x-tie.past .x-say { color: var(--faint); }
+.x-tie.past .x-say { color: var(--faint); } .x-tie.from::before { content: ''; flex: none; width: 14px; height: 1px; margin-right: var(--sp-8); background: var(--line-strong); }
 .x-leg { position: relative; display: flex; align-items: center; height: 28px; } .x-leg::before { content: ''; position: absolute; left: -20px; top: var(--up, 0px); bottom: 50%; width: 14px; border: solid var(--line-strong); border-width: 0 0 1px 1px; } .x-leg + .x-leg::before { top: -50%; }
 .x-one { display: flex; align-items: center; gap: var(--sp-8); min-width: 0; max-width: 100%; } .x-one > * { min-width: 0; } .x-stack { display: grid; justify-items: start; gap: var(--sp-8); }
 .x-fx { display: inline-flex; max-width: 100%; height: 24px; border: 1px solid var(--line-strong); background: var(--x-grid); font-size: var(--t-detail); line-height: 16px; white-space: nowrap; }
@@ -86,6 +87,20 @@
 .x-pop-at { z-index: var(--z-tip); } .x-pop { width: 320px; max-width: calc(100vw - 24px); max-height: min(560px, var(--available-height)); overflow-y: auto; background: var(--surface-2); border: 1px solid var(--line-strong); } .x-pop.wide { width: 624px; } .x-pop:focus { outline: none; }
 .x-pop-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--sp-3); height: 44px; padding: 0 var(--sp-2) 0 var(--sp-4); background: var(--surface-2); border-bottom: 1px solid var(--line); color: var(--muted); } .x-pop-t { flex: 1; font-size: var(--t-body); font-weight: 500; line-height: 20px; color: var(--text); letter-spacing: 0; } .x-pop-x { width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); } .x-pop-x:hover { color: var(--text); }
 .x-pop-b { display: grid; } .x-pop.wide .x-pop-b { columns: 2; column-gap: 0; display: block; column-rule: 1px solid var(--line); } .x-pop-b > div { padding: var(--sp-10) var(--sp-4); break-inside: avoid; } .x-pop .x-legs { padding-left: var(--sp-6); } .x-pop .x-leg { height: 30px; }
+
+/* ---------- Themes ---------- */
+.x-pairs { flex: 1; display: grid; grid-auto-rows: minmax(36px, 1fr); } .x-pairs > li { display: flex; align-items: center; padding: 0 var(--sp-11); border-bottom: 1px solid var(--line); } .x-pairs > li:last-child { border-bottom: 0; } .x-pairs > li > * { min-width: 0; } .x-pairs > li > .x-chip { flex: none; } .x-sum:has(> .x-pairs) > .x-fill { display: none; }
+.x-theme { display: grid; justify-items: start; gap: var(--sp-10); padding: var(--sp-4) var(--sp-11) var(--sp-11); } .x-theme > ul { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-10); font-size: var(--t-detail); line-height: 16px; } .x-theme li { display: flex; align-items: center; gap: var(--sp-8); white-space: nowrap; } .x-theme li > .x-i { color: var(--muted); } .x-theme li.zero { color: var(--faint); } .x-panel:has(> .x-theme) > .x-ph > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- People ---------- */
+.x-views-of { display: grid; gap: var(--sp-3); padding: var(--sp-11); } .x-views-of > div { display: grid; justify-items: start; gap: var(--sp-2); } .x-views-of p { font-size: var(--t-detail); line-height: 18px; color: var(--muted); }
+/* the line down to the link runs along the text, however long that is */
+.x-card.note > p { position: relative; overflow: visible; white-space: normal; text-wrap: pretty; font-size: var(--t-detail); line-height: 18px; min-height: 0; } .x-card.note > p::before { content: ''; position: absolute; left: -20px; top: 0; bottom: -4px; width: 1px; background: var(--line-strong); }
+
+/* ---------- Lists: which part is open, and the rest of a long one ---------- */
+.x-tabs-at { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: 0 var(--sp-11) 0 var(--sp-9); border-bottom: 1px solid var(--line); } .x-tabs-at > .x-more { margin-left: auto; }
+.x-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); } .x-tabs a { display: flex; align-items: center; gap: var(--sp-8); height: 32px; padding: 0 var(--sp-9); line-height: 20px; color: var(--muted); white-space: nowrap; } .x-tabs a > span { font: var(--t-detail) var(--font-mono); color: var(--faint); } .x-tabs a:hover { color: var(--text); } .x-tabs a[aria-current] { background: var(--surface-3); color: var(--text); } .x-tabs a[aria-current] > span { color: var(--muted); }
+.x-show { display: grid; place-items: center; height: 48px; border-top: 1px solid var(--line); color: var(--muted); } .x-show:hover { background: var(--surface-2); color: var(--text); }
 
 /* ---------- Text, short lists of numbers, a bigger card ---------- */
 .x-prose { padding: var(--sp-10) var(--sp-11) var(--sp-4); line-height: 20px; } .x-prose > * + * { margin-top: var(--sp-9); } .x-prose > p { text-wrap: pretty; } .x-prose > .muted { color: var(--muted); } .x-prose .x-src { margin-left: 0; font-size: var(--t-detail); line-height: 16px; color: var(--muted); } .x-one.wrap { flex-wrap: wrap; } .x-prose b { font-weight: 500; } a.x-src .x-i { width: 14px; height: 14px; }
