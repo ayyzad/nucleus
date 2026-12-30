@@ -5,7 +5,7 @@ Investment research on a graph. Map an industry as companies, investors, people,
 - **See it:** a page for every company, person, investor and step of the supply chain, and one graph that connects them all.
 - **Ask it:** an analyst that knows your data, searches the web and proposes what to add.
 - **Keep it current:** checks against public registers, and automatic research that finds news, checks it and adds what it can prove.
-- **Weigh it:** a second area for research across industries: ideas with the evidence on both sides, what the market expects, and what your own tests say. See [All research](#all-research).
+- **Weigh it:** a second area for research across industries: ideas with the evidence on both sides, and what the market expects. See [All research](#all-research).
 
 Nuclear energy is the example that comes with it, with TRISO fuel as a theme that has a page of its own. The schemas, pages and research work the same for any industry: see [Add another industry](#add-another-industry).
 
@@ -85,14 +85,14 @@ Under `/research`: ideas from any industry, what they rest on, and how they have
 
 | Page | Answers |
 | --- | --- |
-| Overview | The ideas that passed every check, which topics are getting tighter, the next dates, what the tests say so far |
+| Overview | The ideas that passed every check, which topics are getting tighter, and the next dates |
 | Ideas | Every idea that passed, is on watch or was turned down. Each has the evidence for and against, what the market expects, what it is worth, what would break it, and when to check |
 | Topics | What people want more of or have less of, by the events behind it, and who supplies it. Its address is still `/needs` |
 | Dates ahead, News, Numbers | What is due, what was reported, and series to follow, as charts and tables |
 | Us and the market | Where your view differs from the forecasts in the price |
 | Others’ forecasts | What other people predict, apart from your own views: when it would be true or false, the facts on both sides, and which of the claims in it held up |
 | Track record | Every pick against the market and against similar stocks, with the date from which the result counts |
-| Tests, Methods, Videos | What was tested and how it came out, the methods used, and links to the videos they came from |
+| Methods, Videos | The methods used, how each did when we tried it, and links to the videos they came from |
 | Companies & topics, Network, Evidence | Everything known about one name, how it all hangs together, and every fact with its source |
 | Bigger picture | Longer studies, principles and beliefs, and reports |
 

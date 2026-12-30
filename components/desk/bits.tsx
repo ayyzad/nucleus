@@ -3,11 +3,10 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fmtDate } from '@/lib/format';
 import { entOf, hostOf, type Dated, type DeskModel } from '@/lib/desk/model';
-import type { Against, Call, Fact, Found, Idea, Need, Result as Outcome, Src, Standing, Study, Verdict as Said } from '@/lib/desk/types';
+import type { Against, Call, Fact, Found, Idea, Need, Result as Outcome, Src, Standing, Verdict as Said } from '@/lib/desk/types';
 import { DESK } from '@/lib/nav';
 import { Tip } from '../controls';
 import { Cell, Grid, Many } from '../layout';
-import { HeadRow, Row, Table } from '../Table';
 import { Ent } from '../ui';
 
 const Mark = ({ tone, children }: { tone?: 'pos' | 'warn' | 'neg' | 'acc'; children: ReactNode }) => <span className={`badge${tone ? ` b-${tone}` : ''}`}>{children}</span>;
@@ -70,11 +69,6 @@ export const IdeaCards = ({ ideas }: { ideas: Idea[] }) => (
       <dl>{i.price && <div><dt>Price then</dt><dd className="num">{money(i.price)}</dd></div>}{i.next && <div><dt>Next check</dt><dd>{fmtDate(i.next.on)}, {i.next.what}</dd></div>}</dl>
     </Cell>
   ))}</Grid>
-);
-export const StudyTable = ({ rows }: { rows: Study[] }) => (
-  <Table><thead><HeadRow><th>Question</th><th>Result</th><th>Answer</th><th>Date</th></HeadRow></thead><tbody>{rows.map(s => (
-    <Row key={s.id}><td className="subj wide"><Link className="head-l" href={`${DESK}/studies/${s.id}`}>{s.title}</Link></td><td><Result v={s.result} /></td><td className="wide muted">{s.answer}</td><td className="num nowrap">{fmtDate(s.on)}</td></Row>
-  ))}</tbody></Table>
 );
 
 /** Topics by how hard events push on them: tighter to the right, easing to the left. */
