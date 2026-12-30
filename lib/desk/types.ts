@@ -19,7 +19,7 @@ export type ThingType = 'company' | 'topic' | 'person' | 'agency' | 'program' | 
 export interface Thing { id: string; name: string; type: ThingType; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near }
 export interface Tie { from: string; type: string; to: string; state: Modality; conf: Confidence; note?: string; usd?: number; start?: string; end?: string; src?: Src[] }
 /** How a link reads from each end, its colour, and where it goes in a picture of either end. */
-export interface Verb { say: string; back: string; cat: string; out: LensGroup; in: LensGroup }
+export interface Verb { say: string; back: string; cat: string; out: LensGroup; in: LensGroup; /** The same in the few words that fit beside a badge, from each end. */ short?: [string, string]; /** The heading over what it leads to, from each end, with {name} for the item it starts at. */ heads?: [string, string] }
 export interface World { verbs: Record<string, Verb>; things: Thing[]; ties: Tie[] }
 
 /** One checked statement. `event`: something that happened. `market`: what investors or analysts think. */
