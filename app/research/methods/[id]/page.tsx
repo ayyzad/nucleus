@@ -23,7 +23,7 @@ export default async function One({ params }: P) {
         {x.test && <Cell title="How to test it"><p>{x.test}</p></Cell>}{x.traps && <Cell title="Where it goes wrong"><p>{x.traps}</p></Cell>}
       </Grid>
       {x.code && <Section title="Code"><pre className="code">{x.code}</pre></Section>}
-      {videos.length > 0 && <Section title="Videos on it"><Grid><Cell flush><ul className="rows">{videos.map(v => <li className="ev" key={v.id}><span className="d num">{fmtDate(v.on)}</span><Link className="link" href={`${DESK}/videos/${v.id}`}>{v.title}</Link></li>)}</ul></Cell></Grid></Section>}
+      {videos.length > 0 && <Section title="Videos on it"><Grid><Cell flush><ul className="rows">{videos.map(v => <li className="ev" key={v.id}><span className="d num">{fmtDate(v.on)}</span><a className="link" href={v.url} target="_blank" rel="noopener noreferrer">{v.title}</a></li>)}</ul></Cell></Grid></Section>}
       {x.further && x.further.length > 0 && <Section title="Further reading"><Grid><Cell flush><ul className="rows">{x.further.map((s, i) => <li key={i}><p>{s.quote} <Cites src={[{ url: s.url }]} /></p></li>)}</ul></Cell></Grid></Section>}
     </div>
   );

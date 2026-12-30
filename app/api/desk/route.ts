@@ -15,7 +15,7 @@ export const POST = route(async req => {
   try { raw = JSON.parse((body[0] === 0x1f && body[1] === 0x8b ? gunzipSync(body, { maxOutputLength: MOST_OUT }) : body).toString('utf8')); } catch { throw new ApiError(400, 'That is not a research file. It has to be JSON.'); }
   try {
     const parts = await getDesk().load(parseDesk(raw), 'Loaded from the site');
-    refresh();
+    await refresh();
     return { parts };
   } catch (e) {
     if (!(e instanceof ChangesetError)) throw e;
@@ -26,6 +26,6 @@ export const POST = route(async req => {
 export const DELETE = route(async () => {
   const gone = await getDesk().undo();
   if (!gone) throw new ApiError(409, 'There is nothing to take back.');
-  refresh();
+  await refresh();
   return { parts: gone.parts };
 });

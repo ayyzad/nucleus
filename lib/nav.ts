@@ -22,7 +22,7 @@ export function nav(ind: IndustryConfig): { group: string; items: NavItem[] }[] 
 }
 /** The part of the site that is not about one industry. */
 export const DESK = '/research';
-export function deskNav(programs: { id: string; name: string }[]): { group: string; items: NavItem[] }[] {
+export function deskNav({ programs, reports }: { programs: { id: string; name: string }[]; reports: unknown[] }): { group: string; items: NavItem[] }[] {
   const b = DESK;
   return [
     { group: 'Now', items: [
@@ -34,7 +34,7 @@ export function deskNav(programs: { id: string; name: string }[]): { group: stri
     { group: 'Look up', items: [
       { href: `${b}/entities`, label: 'Companies & topics' }, { href: `${b}/network`, label: 'Network' }, { href: `${b}/evidence`, label: 'Evidence' },
     ] },
-    { group: 'Bigger picture', items: [...programs.map(p => ({ href: `${b}/programs/${p.id}`, label: p.name })), { href: `${b}/principles`, label: 'Principles & beliefs' }, { href: `${b}/reports`, label: 'Reports' }] },
+    { group: 'Bigger picture', items: [...programs.map(p => ({ href: `${b}/programs/${p.id}`, label: p.name })), { href: `${b}/principles`, label: 'Principles & beliefs' }, ...(reports.length ? [{ href: `${b}/reports`, label: 'Reports' }] : [])] },
   ];
 }
 /** Shown once signed in. The pages check the password themselves; leaving them out of the menu is only tidiness. */

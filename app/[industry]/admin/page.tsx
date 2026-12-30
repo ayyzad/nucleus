@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Research, type ReadPage } from '@/components/Research';
+import { Latest } from '@/components/Latest';
 import { SignOut } from '@/components/SignIn';
 import { RunChecks, SignalList, type SignalRow } from '@/components/SignalList';
 import { Head, Section } from '@/components/layout';
@@ -25,7 +26,7 @@ export default async function Admin({ params }: PageProps) {
   const names = Object.fromEntries([...m.E.map(e => [e.id, e.name]), ...m.R.map(r => [r.id, `${m.get(r.from_id).name} ${relHuman(r.type)} ${m.get(r.to_id).name}`]), ...m.kb.open_gaps.map(g => [g.id, g.topic])].filter(([id]) => open.includes(`"${id}"`)));
   return (
     <div className="page">
-      <Head title="Review" side={<><RunChecks checks={CHECKS.map(c => ({ id: c.id, name: c.name }))} /><SignOut /></>}>What the research added and left out, and what the checks noticed. Only you can see this page.</Head>
+      <Head title="Review" side={<><RunChecks checks={CHECKS.map(c => ({ id: c.id, name: c.name }))} /><Latest /><SignOut /></>}>What the research added and left out, and what the checks noticed. Only you can see this page.</Head>
       <Section title="Automatic research" note="Once a day it searches the web for news on the names and topics here, reads the pages worth reading and takes facts from them. Then it looks for second sources, for missing links in the supply lines, and for what the last check below found missing. A fact is added by itself when its words are on the page and a stronger model agrees. Big news, such as a new chief executive or a funding round, also needs the company itself, a regulator or a second site to say so. The rest is left out, with the reason under “Pages read”.">
         <Research held={inbox.held} pages={read} names={names} last={last} lookup={runs.get(LOOKUP) ?? null} waiting={inbox.pages.filter(p => p.state === 'waiting').length} titles={Object.fromEntries(inbox.held.map(h => { const p = inbox.pages.find(x => x.id === h.page); return [h.page, { url: p?.url ?? h.change.sources[0]?.url ?? '', title: p?.title ?? h.change.title }]; }))} />
       </Section>

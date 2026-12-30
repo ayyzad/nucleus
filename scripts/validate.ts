@@ -30,7 +30,9 @@ for (const f of ['sample/desk/research.json', 'data/desk/research.json'].filter(
   report(f, null, wrong);
 }
 const store = getStore();
-try {
+// every deployment would otherwise take the whole database out once more, and saves are checked when they are made
+if (process.env.VERCEL) console.log('note  the database was not read, because this is a deployment');
+else try {
   const held = (await store.list()).filter(h => !h.sample);
   for (const h of held) {
     const ind = getIndustry(h.industry);

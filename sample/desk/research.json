@@ -128,8 +128,8 @@
     {"id": "pair-gap", "name": "Gap between two twins", "topic": "Trend", "use": "Buys the cheaper of two shares that usually move together.", "result": "fails", "rule": "The gap stayed open in most pairs.", "formulas": ["gap = log(A) - k · log(B)"], "videos": [], "further": [{"url": "https://example.com/pairs-paper", "quote": "A made-up paper on pairs."}]}
   ],
   "videos": [
-    {"id": "v1", "title": "What a moving average hides", "on": "2026-09-02", "url": "https://example.com/video-1", "seconds": 64, "topic": "Trend", "methods": ["moving-average"], "views": 1200, "saves": 85, "said": [[0, "A moving average looks calm because it is late."], [14, "The longer it is, the later it turns."], [37, "So test it after costs, not before."]], "code": "ma = prices.rolling(50).mean()"},
-    {"id": "v2", "title": "How much to bet", "on": "2026-10-11", "url": "https://example.com/video-2", "seconds": 58, "topic": "Risk", "methods": ["bet-size"], "said": [[0, "A good idea can still ruin you if you bet too much on it."], [21, "Half the formula gives most of the growth and far less pain."]]}
+    {"id": "v1", "title": "What a moving average hides", "on": "2026-09-02", "url": "https://example.com/video-1", "seconds": 64, "topic": "Trend", "methods": ["moving-average"]},
+    {"id": "v2", "title": "How much to bet", "on": "2026-10-11", "url": "https://example.com/video-2", "seconds": 58, "topic": "Risk", "methods": ["bet-size"]}
   ],
   "numbers": {
     "on": "2026-12-01",

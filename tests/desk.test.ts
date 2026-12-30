@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { loose, merged, parseDesk } from '@/lib/desk/check';
-import { ahead, deskModel, entOf, finder, hostOf, tieWords } from '@/lib/desk/model';
+import { ahead, deskModel, entOf, finder, forVisitors, hostOf, tieWords } from '@/lib/desk/model';
 import { deskFiles } from '@/lib/desk/store';
 import { EMPTY, PARTS, type Desk } from '@/lib/desk/types';
+import { deskNav } from '@/lib/nav';
 import { ChangesetError } from '@/lib/updates/apply';
-import { deskNeedsPassword, isDesk } from '@/lib/updates/auth';
 import { fileStore } from '@/lib/updates/store';
 
 const raw = (): Desk => JSON.parse(readFileSync('sample/desk/research.json', 'utf8'));
@@ -59,11 +59,16 @@ test('files: an industry of your own hides the made-up research', () => folder(a
   assert.equal(await deskFiles(root).held(), null);
 }));
 
-test('your own research is behind the password, whatever PUBLIC_SITE says', () => {
-  assert.deepEqual(['/research', '/research/', '/research/ideas/x', '/api/desk', '/researchers', '/nuclear/research', '/api/desktop', '/'].map(isDesk), [true, true, true, true, false, false, false, false]);
-  const env = (x: object) => x as NodeJS.ProcessEnv, live = { NODE_ENV: 'production', DATABASE_URL: 'x' };
-  assert.ok(deskNeedsPassword(env(live))); assert.ok(deskNeedsPassword(env({ ...live, PUBLIC_SITE: '1' }))); assert.ok(deskNeedsPassword(env({ ...live, PUBLIC_SITE: '1', APP_PASSWORD: 'correct horse battery' })));
-  assert.ok(!deskNeedsPassword(env({ NODE_ENV: 'production' }))); assert.ok(!deskNeedsPassword(env({ NODE_ENV: 'development', DATABASE_URL: 'x' })));
+test('the format has no place for what is said in someone else’s video', () => {
+  for (const [k, v] of Object.entries({ said: [[0, 'Hello']], caption: 'Hello', code: 'x = 1', output: '1' })) { const x: any = raw(); x.videos[0][k] = v; assert.match(problems(() => parseDesk(x)), /videos\/0.*additional/, k); }
+});
+
+test('visitors get no links to pages that only their owner can open', () => {
+  const d = raw(), shut = 'https://claude.ai/artifact/x', open = 'https://example.com/x';
+  d.reports.push({ ...d.reports[0], url: shut }); d.studies[0].page = shut; d.studies[1].page = open; d.programs[0].pages = [{ title: 'Shut', url: shut }, { title: 'Open', url: open }]; d.facts[0].src = [{ url: shut }, { url: open }];
+  const seen = forVisitors(d); assert.ok(JSON.stringify(d).includes('claude.ai')); assert.ok(!JSON.stringify(seen).includes('claude.ai'));
+  assert.equal(seen.reports.length, d.reports.length - 1); assert.equal(seen.studies[1].page, open); assert.deepEqual(seen.programs[0].pages.map(p => p.title), ['Open']); assert.deepEqual(seen.facts[0].src, [{ url: open }]);
+  assert.deepEqual(problems(() => parseDesk(seen)), ''); assert.ok(deskNav(d).some(g => g.items.some(x => x.label === 'Reports'))); assert.ok(!deskNav({ ...d, reports: [] }).some(g => g.items.some(x => x.label === 'Reports')));
 });
 
 test('the pages find what belongs to a thing, and every date comes in order', () => {

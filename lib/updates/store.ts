@@ -13,7 +13,7 @@ export type Where = 'database' | 'files';
 /** Someone else saved in between. Read again and retry. */
 export class StaleError extends Error {}
 
-export interface Held { industry: string; version: string; /** Made-up data that ships with the code. */ sample: boolean }
+export interface Held { industry: string; version: string; /** When that version was saved, where the store knows. */ at?: string; /** Made-up data that ships with the code. */ sample: boolean }
 export interface Store {
   where: Where;
   /** Null when it can keep what is written, otherwise what to do about it. */

@@ -2,7 +2,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 export { HINT } from './session';
-export const COOKIE = 'nucleus_session';
+export const COOKIE = 'nucleus_access';
 export const MAX_AGE = 30 * 86_400;
 const MIN = 12;
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
@@ -26,9 +26,6 @@ export function tokenOk(token: string | undefined, now = Date.now(), env: NodeJS
 }
 /** With a database behind it the site holds your own data, so reading it needs the password too. PUBLIC_SITE=1 opens the pages to everyone. */
 export const readNeedsPassword = (env: NodeJS.ProcessEnv = process.env) => !!env.DATABASE_URL && env.PUBLIC_SITE !== '1' && authMode(env) !== 'open';
-/** The research that is not about one industry, and the route that loads it. PUBLIC_SITE does not open it: it holds investment ideas and other people's words. */
-export const isDesk = (pathname: string) => /^\/(api\/desk|research)(\/|$)/.test(pathname);
-export const deskNeedsPassword = (env: NodeJS.ProcessEnv = process.env) => !!env.DATABASE_URL && authMode(env) !== 'open';
 /** The pages only the owner may see, whatever PUBLIC_SITE says. */
 export const isAdmin = (pathname: string) => /^(\/[^/]+)?\/admin(\/|$)/.test(pathname);
 
@@ -47,8 +44,10 @@ export const cronOk = (header: string | null, env: NodeJS.ProcessEnv = process.e
 /** Where to go after signing in: a page of this site, never another address. */
 export const localPath = (p: unknown) => (typeof p === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(p) ? p : '/');
 
-/** A request that changes something must come from this site's own pages. */
+/** A request that changes something must come from this site's own pages. The browser says so itself, which also holds when another site passes the visit on; older ones only name the site they came from. */
 export function sameOrigin(h: Headers): boolean {
+  const from = h.get('sec-fetch-site');
+  if (from) return from === 'same-origin';
   const origin = h.get('origin');
   try { return !!origin && new URL(origin).host === (h.get('x-forwarded-host') ?? h.get('host')); } catch { return false; }
 }

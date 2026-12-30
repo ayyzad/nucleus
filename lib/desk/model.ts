@@ -64,6 +64,13 @@ export function deskModel(d: Desk, sample = false): DeskModel {
   };
 }
 
+/** Pages on claude.ai stay closed to others until they are shared, so visitors get no links there. */
+const shut = (url?: string) => !!url && hostOf(url) === 'claude.ai';
+export const forVisitors = (d: Desk): Desk => ({
+  ...d, reports: d.reports.filter(r => !shut(r.url)), studies: d.studies.map(({ page, ...s }) => (page && !shut(page) ? { ...s, page } : s)),
+  programs: d.programs.map(p => ({ ...p, pages: p.pages.filter(x => !shut(x.url)) })), facts: d.facts.map(f => ({ ...f, src: f.src.filter(s => !shut(s.url)) })),
+});
+
 /** What the <Ent> link needs. */
 export const entOf = (m: DeskModel, id: string) => { const n = m.node.get(id)!; return { id, name: n.name, kind: n.kind, ticker: n.ticker, focus: false }; };
 /** The words for a link, read from one end. */

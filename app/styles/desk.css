@@ -16,6 +16,5 @@
 .even > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .refs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); } .ev .refs > a:first-child { color: var(--accent); font-weight: 400; }
 .cites { display: inline-flex; flex-wrap: wrap; gap: 0 var(--sp-1); }
-.talk { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); max-width: 78ch; } .talk dt { color: var(--faint); font: var(--t-detail) var(--font-mono); padding-top: 2px; }
 .sum { font: var(--t-detail) var(--font-mono); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .pushes > li { grid-template-columns: minmax(0, 1fr) 72px; } .pushes > li > :last-child { display: none; } }

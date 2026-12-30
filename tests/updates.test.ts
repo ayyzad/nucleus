@@ -1,15 +1,16 @@
 /** The update path: changes in, gate, store, checks and the Ask page's reading of a session. No network. */
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join as path } from 'node:path';
 import { test } from 'node:test';
 import { getIndustry } from '@/industries';
 import { join, type Industry } from '@/industries/types';
+import { BASE_PATH, full } from '@/lib/site';
 import { applyChangeset, ChangesetError, urlKey } from '@/lib/updates/apply';
 import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
-import { authMode, COOKIE, cronOk, isAdmin, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, tokenOk, tries } from '@/lib/updates/auth';
+import { authMode, COOKIE, cronOk, HINT, isAdmin, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, tokenOk, tries } from '@/lib/updates/auth';
 import { openCalls, readState, review } from '@/lib/updates/ask';
 import { fold, runChecks, sameName, type Get } from '@/lib/updates/checks';
 import { parseDataset } from '@/lib/updates/gate';
@@ -107,7 +108,16 @@ test('sign-in', () => {
   const cron = env({ CRON_SECRET: 'a secret of enough length' });
   assert.ok(cronOk('Bearer a secret of enough length', cron)); assert.ok(!cronOk('Bearer other', cron)); assert.ok(!cronOk(null, cron)); assert.ok(!cronOk('Bearer ', env({ CRON_SECRET: '' }))); assert.ok(!cronOk('Bearer undefined', env({})));
   assert.deepEqual(['/nuclear/ask', '//evil.com', '/\\evil.com', 'https://evil.com', undefined].map(localPath), ['/nuclear/ask', '/', '/', '/', '/']);
+  // shown as a part of another site: the browser is there, and what is asked of comes in under this site's own name
+  const via = { origin: 'https://front.com', host: 'a.com' }; assert.ok(sameOrigin(new Headers({ ...via, 'sec-fetch-site': 'same-origin' }))); assert.ok(sameOrigin(new Headers({ ...via, 'x-forwarded-host': 'front.com' })));
+  for (const from of ['same-site', 'cross-site', 'none']) assert.ok(!sameOrigin(new Headers({ origin: 'https://a.com', host: 'a.com', 'sec-fetch-site': from })), from);
   assert.ok(sameOrigin(new Headers({ origin: 'https://a.com', host: 'a.com' }))); assert.ok(!sameOrigin(new Headers({ origin: 'https://b.com', host: 'a.com' }))); assert.ok(!sameOrigin(new Headers({ host: 'a.com' })));
+});
+
+test('the site lives under one path, and the scheduler, which adds nothing itself, asks there', () => {
+  const { crons } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { crons: { path: string }[] };
+  assert.ok(crons.length > 5); for (const c of crons) assert.ok(c.path.startsWith(full('/api/cron/')), c.path);
+  assert.notEqual(COOKIE, HINT, 'one tells the server, the other only the page');
 });
 
 test('admin: its addresses are recognised, and wrong passwords close sign-in for a while', () => {
@@ -118,16 +128,16 @@ test('admin: its addresses are recognised, and wrong passwords close sign-in for
   tries('b', t0).failed(); tries('b', t0).clear(); assert.equal(tries('b', t0).left(), 10);
 });
 
-test('addresses: admin and your own research ask for the password even on a public site', () => {
+test('addresses: on a public site only admin asks for the password', () => {
   const was = { ...process.env }; Object.assign(process.env, { NODE_ENV: 'production', APP_PASSWORD: 'correct horse battery', DATABASE_URL: 'x', PUBLIC_SITE: '1' });
   try {
-    const at = (path: string, cookie?: string) => { const r = proxy(new NextRequest(`https://site.test${path}`, cookie ? { headers: { cookie } } : {})); return r.headers.get('location') ?? r.headers.get('x-middleware-rewrite') ?? r.status; };
-    assert.deepEqual(['/', '/?topic=haleu', '/nuclear', '/nuclear?topic=haleu', '/nuclear/map', '/researchers'].map(p => at(p)), [200, 200, 200, 200, 200, 200]);
+    const at = (path: string, cookie?: string) => { const r = proxy(new NextRequest(`https://site.test${path}`, { ...(cookie ? { headers: { cookie } } : {}), nextConfig: { basePath: BASE_PATH } })); return r.headers.get('location') ?? r.headers.get('x-middleware-rewrite') ?? r.status; };
+    assert.deepEqual(['/', '/?topic=haleu', '/nuclear', '/nuclear?topic=haleu', '/nuclear/map', '/research', '/research/ideas?view=all', '/research/search-index'].map(p => at(p)), Array(8).fill(200));
     assert.equal(at('/nuclear/admin'), 'https://site.test/login?next=%2Fnuclear%2Fadmin'); assert.equal(at('/admin'), 'https://site.test/login?next=%2Fadmin');
     assert.equal(at('/nuclear/admin', 'nucleus_owner=1'), 'https://site.test/login?next=%2Fnuclear%2Fadmin', 'the plain cookie opens nothing');
-    assert.equal(at('/research'), 'https://site.test/login?next=%2Fresearch'); assert.equal(at('/research/ideas?view=all'), 'https://site.test/login?next=%2Fresearch%2Fideas%3Fview%3Dall'); assert.equal(at('/research/admin'), 'https://site.test/login?next=%2Fresearch%2Fadmin'); assert.equal(at('/api/desk'), 401);
-    assert.deepEqual(['/nuclear/admin', '/research', '/research/search-index', '/api/desk'].map(p => at(p, `${COOKIE}=${newToken()}`)), [200, 200, 200, 200]);
-    delete process.env.PUBLIC_SITE; assert.equal(at('/'), 'https://site.test/login');
+    assert.equal(at('/research/admin'), 'https://site.test/login?next=%2Fresearch%2Fadmin'); assert.equal(at(full('/nuclear/admin?a=1')), `https://site.test${BASE_PATH}/login?next=%2Fnuclear%2Fadmin%3Fa%3D1`, 'the way to sign in stays under the site’s own path');
+    assert.deepEqual(['/nuclear/admin', '/research/admin'].map(p => at(p, `${COOKIE}=${newToken()}`)), [200, 200]);
+    delete process.env.PUBLIC_SITE; assert.equal(at('/'), 'https://site.test/login'); assert.equal(at('/research/ideas?view=all'), 'https://site.test/login?next=%2Fresearch%2Fideas%3Fview%3Dall'); assert.equal(at('/api/desk'), 401);
     delete process.env.DATABASE_URL; assert.equal(at('/research'), 200, 'without a database there is only the sample');
   } finally { for (const k of Object.keys(process.env)) if (!(k in was)) delete process.env[k]; Object.assign(process.env, was); }
 });
@@ -173,10 +183,10 @@ test('a file that does not fit is refused with reasons', () => {
 
 test('rows: adding one touches one', () => {
   const rows = (ids: string[]) => ids.map(id => [id, { id }] as [string, unknown]), text = (id: string) => JSON.stringify({ id }), have = [{ id: 'a', pos: 0, text: text('a') }, { id: 'b', pos: 1, text: text('b') }];
-  assert.deepEqual(diff(have, rows(['a', 'b'])), { put: [], gone: [] });
+  assert.deepEqual(diff(have, rows(['a', 'b'])), { put: [], gone: [], now: have });
   assert.deepEqual(diff(have, rows(['a', 'b', 'c'])).put, [{ id: 'c', pos: 2, text: text('c') }]);
   assert.deepEqual(diff(have, rows(['c', 'b', 'a']), true).put, [{ id: 'c', pos: 2, text: text('c') }]); // newest first
-  assert.deepEqual(diff(have, rows(['b'])), { put: [], gone: ['a'] });
+  assert.deepEqual(diff(have, rows(['b'])), { put: [], gone: ['a'], now: [have[1]] });
   assert.deepEqual(diff(have, rows(['b', 'a'])).put, [{ id: 'a', pos: 2, text: text('a') }]);
 });
 

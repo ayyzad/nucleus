@@ -2,12 +2,13 @@
 /** Puts a research file into the site, or takes the last one back out. */
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { full } from '@/lib/site';
 import { Button, FileButton } from '../controls';
 import { Bar, Cell, Grid } from '../layout';
 
 async function send(init: RequestInit): Promise<string[]> {
   let res: Response;
-  try { res = await fetch('/api/desk', init); } catch { throw new Error('No connection to the site. Check your network and try again.'); }
+  try { res = await fetch(full('/api/desk'), init); } catch { throw new Error('No connection to the site. Check your network and try again.'); }
   const out = await res.json().catch(() => null);
   if (!res.ok) throw new Error(out?.error ?? `The site answered ${res.status}.`);
   return out.parts;

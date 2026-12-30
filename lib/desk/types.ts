@@ -70,7 +70,8 @@ export interface Study { id: string; title: string; group: string; on: string; r
 export interface Method {
   id: string; name: string; topic: string; use: string; result?: Result; rule?: string; checks?: string[]; formulas: string[]; test?: string; traps?: string; code?: string; videos: string[]; further?: Src[];
 }
-export interface Video { id: string; title: string; on: string; url: string; seconds: number; topic: string; methods: string[]; views?: number; saves?: number; said: [at: number, text: string][]; code?: string; output?: string; caption?: string }
+/** A video by someone else: where it is and what it is about. Its words, captions and code belong to its maker, so the format has no place for them. */
+export interface Video { id: string; title: string; on: string; url: string; seconds: number; topic: string; methods: string[] }
 
 /** Numbers over time. Every series in one chart is in the same unit. */
 export interface Chart { id: string; group: string; title: string; note?: string; unit: 'usd' | 'count' | 'sqft'; every: 'day' | 'month' | 'year'; series: { name: string; points: [on: string, v: number | null][] }[]; /** The last point is not complete yet. */ partial?: boolean; src: { name: string; url?: string }[] }

@@ -1,20 +1,21 @@
 import { notFound, redirect } from 'next/navigation';
-import { cache } from 'react';
 import { getIndustry } from '@/industries';
 import { join, type IndustryConfig } from '@/industries/types';
+import { dataAt, index } from './live';
 import { getModel, type Model } from './model';
-import { getStore, type Held } from './updates/store';
+import { stampOf } from './updates/pg';
+import type { Held } from './updates/store';
 
-/** Which industries have data, and at which version. Asked once per page. */
-export const held = cache(() => getStore().list());
+/** Which industries have data, and at which version. */
+export const held = async () => (await index()).data;
 
 /** The model takes a moment to build, so it is kept until the data moves on. */
-const kept = new Map<string, { version: string; model: Promise<Model> }>();
+const kept = new Map<string, { stamp: string; model: Promise<Model> }>();
 export function modelOf(ind: IndustryConfig, h: Held): Promise<Model> {
-  const had = kept.get(ind.slug);
-  if (had?.version === h.version) return had.model;
-  const model = getStore().read(ind).then(d => getModel(join(ind, d, h.sample)));
-  kept.set(ind.slug, { version: h.version, model });
+  const had = kept.get(ind.slug), stamp = stampOf(h);
+  if (had?.stamp === stamp) return had.model;
+  const model = dataAt(ind, h).then(d => getModel(join(ind, d, h.sample)));
+  kept.set(ind.slug, { stamp, model });
   model.catch(() => { if (kept.get(ind.slug)?.model === model) kept.delete(ind.slug); });
   return model;
 }

@@ -21,7 +21,7 @@ export default async function Overview() {
   const studies = [...d.studies].sort((a, b) => b.on.localeCompare(a.on)), tested = d.studies.length + d.methods.filter(x => x.result && x.result !== 'open').length, shown = open.length ? open : watch;
   return (
     <div className="page">
-      <Head title="All research">{d.about.lead ?? 'Ideas, the evidence behind them, and what our tests say.'}</Head>
+      <Head title="All research">{d.about.lead ?? 'Ideas, the evidence behind them, and what our tests say.'} This is research, not investment advice.</Head>
       <Grid cols="stats">
         <Stat v={open.length} l={open.length === 1 ? 'idea passed every check' : 'ideas passed every check'} /><Stat v={watch.length} l={watch.length === 1 ? 'idea on watch' : 'ideas on watch'} />
         <Stat v={needs.filter(n => n.way === 'pressed').length} l={`of ${needs.length} needs getting tighter`} /><Stat v={d.world.things.filter(t => t.type === 'company').length} l="companies followed" />

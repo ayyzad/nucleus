@@ -18,6 +18,6 @@ export const POST = route(async (req, { params }: { params: Promise<{ id: string
   const { kb, log } = await store.read(ind);
   if (log.analyses.some(a => a.session === id && a.turn === b.turn)) throw new ApiError(409, 'This answer has already been saved.');
   const saved = await save(store, ind, { change, origin: 'ask', analysis: { question: turn.question, answer: turn.answer ?? '', about: aboutOf(kb, turn), session: id, turn: b.turn as number } }, now);
-  refresh();
+  await refresh();
   return { notes: saved.applied?.notes ?? [], change: saved.applied?.entry.id ?? null };
 });

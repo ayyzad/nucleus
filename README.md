@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. You see the sample until you add data of your own.
+Open http://localhost:3000, which leads to `/investment-research`, where the site lives. You see the sample until you add data of your own.
 
 To see it with real names, load the small example: about 30 links from the TRISO and HALEU supply chain, taken only from SEC filings and US Department of Energy pages. It is an excerpt and not investment advice.
 
@@ -92,7 +92,7 @@ Under `/research`: ideas from any industry, what they rest on, and how they have
 | Us and the market | Where your view differs from the forecasts in the price |
 | Others’ forecasts | What other people predict, apart from your own views: when it would be true or false, the facts on both sides, and which of the claims in it held up |
 | Track record | Every pick against the market and against similar stocks, with the date from which the result counts |
-| Tests, Methods, Videos | What was tested and how it came out, the methods used, and the videos they came from |
+| Tests, Methods, Videos | What was tested and how it came out, the methods used, and links to the videos they came from |
 | Companies & topics, Network, Evidence | Everything known about one name, how it all hangs together, and every fact with its source |
 | Bigger picture | Longer studies, principles and beliefs, and reports |
 
@@ -110,7 +110,7 @@ npm run db -- undo-research
 
 The second line takes back the last load. The page can do that too. Without a database, keep the file at `data/desk/research.json`.
 
-**Only you can see it.** With a database connected, these pages and their search results ask for the password even with `PUBLIC_SITE=1`, and visitors do not see the switch. Signed in, the home page opens here. Everyone else starts at the industry pages.
+**Who can see it.** The same people who can see the rest: everyone with `PUBLIC_SITE=1`, otherwise whoever has the password. Once research is loaded, the home page opens here. So keep private things out of the file. Two things are taken care of: the format has no place for what is said in someone else’s video, so a file with a transcript is refused, and links to pages on claude.ai show only while you are signed in, because those pages open only for people they are shared with.
 
 ## What is public and what is not
 
@@ -152,6 +152,8 @@ Where the site reads from:
 2. Otherwise the files in `data/`, one per industry, such as `data/nuclear.json`, and `data/desk/research.json`.
 3. Otherwise the sample.
 
+With a database, visitors never reach it. The host keeps a packed copy of each version, and the pages are made from that. A save, a daily job that found something, or the button "Show the latest data" on the admin pages makes them new. So the site also stays up while the database sleeps or is out of reach.
+
 They never mix. As soon as you have an industry of your own, the samples are gone. Research of your own replaces only the made-up research.
 
 ## Deploy on Vercel with Neon
@@ -180,7 +182,20 @@ They never mix. As soon as you have an industry of your own, the samples are gon
 
    The pages under `/admin` list any setting they still need.
 
-**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read the industry pages. All research, the pages under `/admin`, and everything that saves or spends money still ask for the password then. Ten wrong passwords from one address close sign-in to it for 15 minutes.
+**Who can see it.** With a database connected, the whole site asks for the password. Set `PUBLIC_SITE=1` to let everyone read it. The pages under `/admin` and everything that saves or spends money still ask for the password then. Ten wrong passwords from one address close sign-in to it for 15 minutes.
+
+**Inside a free database plan.** Neon’s free plan gives each project a fixed amount of data out of the database and of computing time a month, and stops the database when one runs out. Visits use neither. The daily jobs run within about an hour and share one copy of the data: a research run of 20 pages took 1 GB out of a database of 4 MB when every step read it again, and now takes 0.05 MB. Deployments do not read the database either. What still adds up is loading, exporting and checking from your own machine, a few MB each time.
+
+**As a part of another site.** The site lives under `/investment-research`, so another site on Next.js can show it at that path. Give that site these rewrites, with your own address in them:
+
+```ts
+rewrites: async () => [
+  { source: '/investment-research', destination: 'https://your-site.vercel.app/investment-research' },
+  { source: '/investment-research/:path+', destination: 'https://your-site.vercel.app/investment-research/:path+' },
+],
+```
+
+To use another path, change it in `lib/site.ts` and in the job addresses in `vercel.json`.
 
 **Previews.** In the Neon integration, turn on a database branch for each preview deployment. Otherwise a preview reads and writes your live data.
 
@@ -196,7 +211,7 @@ npm run db -- undo nuclear
 
 These run on your own machine and need `DATABASE_URL` in `.env.local`. Copy it from Neon.
 
-Any host that runs Next.js and any Postgres will do. Without Vercel, have a scheduler call `/api/cron/filings` and the other addresses in `vercel.json` once a day, with the header `Authorization: Bearer` and your `CRON_SECRET`.
+Any host that runs Next.js and any Postgres will do. Without Vercel, have a scheduler call `/investment-research/api/cron/filings` and the other addresses in `vercel.json` once a day, with the header `Authorization: Bearer` and your `CRON_SECRET`.
 
 ## Keep it current
 

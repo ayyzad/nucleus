@@ -1,14 +1,14 @@
 /** The two scheduled jobs that read pages: the day's news, and the questions the gap check left. */
 import { getIndustry } from '@/industries';
-import { ApiError, claudeKey, refresh, route } from '@/lib/updates/api';
+import { ApiError, claudeKey, refreshIfNew, route } from '@/lib/updates/api';
 import { cronOk } from '@/lib/updates/auth';
-import { getStore } from '@/lib/updates/store';
+import { liveStore } from '@/lib/live';
 import { HOST_LIMIT, hostRun, LOOKUP, RESEARCH, researchMissing, SHARE } from './run';
 
 /** Called once a day by the schedule in vercel.json. A second call within six hours does nothing, so it cannot spend twice. */
 export const scheduled = (job: typeof RESEARCH | typeof LOOKUP) => route(async req => {
   if (!cronOk(req.headers.get('authorization'))) throw new ApiError(401, 'The scheduler has to send CRON_SECRET, at least 16 characters.');
-  const store = getStore(), no = await store.blocked() ?? researchMissing() ?? (claudeKey() ? null : 'Set ANTHROPIC_API_KEY.');
+  const store = liveStore(), no = await store.blocked() ?? researchMissing() ?? (claudeKey() ? null : 'Set ANTHROPIC_API_KEY.');
   if (no) return { skipped: no };
   const out: Record<string, unknown> = {}, begun = Date.now();
   for (const { industry } of await store.list()) {
@@ -20,6 +20,6 @@ export const scheduled = (job: typeof RESEARCH | typeof LOOKUP) => route(async r
     else if (Date.now() - begun > HOST_LIMIT.start) out[industry] = 'no time left';
     else { const r = await hostRun(store, ind, begun, { gaps: job === LOOKUP, share: SHARE[job] }); out[industry] = { summary: r.summary, problems: r.errors }; }
   }
-  refresh();
+  await refreshIfNew();
   return out;
 }, { open: true });

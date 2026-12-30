@@ -8,7 +8,7 @@ import { sql } from '@/lib/updates/pg';
 import { merged } from './check';
 import { EMPTY, PARTS, type Desk, type Part } from './types';
 
-export interface Kept { version: string; /** Made-up data that ships with the code. */ sample: boolean }
+export interface Kept { version: string; /** When it was loaded, where the store knows. */ at?: string; /** Made-up data that ships with the code. */ sample: boolean }
 export interface Load { version: string; at: Date; note: string; parts: string[] }
 export interface DeskStore {
   /** Null when no research has been loaded. Cheap, so every page can ask whether what it holds is current. */
@@ -53,7 +53,8 @@ const KEEP = 30;
 export function deskTable(url: string): DeskStore {
   const db = sql(url), newest = 'select distinct on (part) part, version, data from desk order by part, version desc';
   const store: DeskStore = {
-    async held() { const v = await db.quiet<{ v: string | null }>('select max(version) as v from desk'); return v?.[0]?.v ? { version: v[0].v, sample: false } : null; },
+    // with the time, because a load that was taken back gives its number to the next one
+    async held() { const v = await db.quiet<{ version: string; at: string }>('select version, at::text as at from desk order by version desc limit 1'); return v?.[0] ? { ...v[0], sample: false } : null; },
     async read() { return whole(Object.fromEntries((await db.query<Row>(newest)).map(r => [r.part, r.data]))); },
     load: async (change, note) => {
       await db.setup();

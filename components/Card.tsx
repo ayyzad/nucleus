@@ -7,6 +7,7 @@ import { Drawer } from '@base-ui/react/drawer';
 import type { Card, FullCard } from '@/lib/card';
 import { human } from '@/lib/format';
 import { KIND_LABEL } from '@/lib/kinds';
+import { full } from '@/lib/site';
 import { Button, Press, Tip } from './controls';
 import { useInd } from './ctx';
 import { Star } from './store';
@@ -44,7 +45,7 @@ const seen = new Map<string, Promise<FullCard>>();
 function fetchCard(url: string) {
   const had = seen.get(url);
   if (had) return had;
-  const got = fetch(url).then(r => (r.ok ? r.json() as Promise<FullCard> : Promise.reject(new Error(String(r.status)))));
+  const got = fetch(full(url)).then(r => (r.ok ? r.json() as Promise<FullCard> : Promise.reject(new Error(String(r.status)))));
   seen.set(url, got);
   got.catch(() => seen.delete(url));
   return got;

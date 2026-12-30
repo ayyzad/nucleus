@@ -1,13 +1,14 @@
 'use client';
 /** Sign-in and set-up state for the parts of the site that spend money or change data. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { full } from '@/lib/site';
 import { Button, Password } from './controls';
 import { Cell, Grid } from './layout';
 
 interface Setup { signedIn: boolean; missing: { what: string; fix: string }[] }
 export async function call<T>(url: string, body?: object): Promise<T> {
   let res: Response;
-  try { res = await fetch(url, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }); }
+  try { res = await fetch(full(url), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }); }
   catch { throw new Error('No connection to the site. Check your network and try again.'); }
   const out = await res.json().catch(() => null);
   if (!res.ok) throw Object.assign(new Error(out?.error ?? `The site answered ${res.status}.`), { status: res.status });

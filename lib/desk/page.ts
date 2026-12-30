@@ -1,28 +1,35 @@
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
+import { deskAt, index } from '@/lib/live';
 import { DESK } from '@/lib/nav';
 import { ownerOnly } from '@/lib/owner';
 import { signedIn } from '@/lib/updates/api';
-import { deskModel, type DeskModel } from './model';
-import { getDesk, type Kept } from './store';
+import { readNeedsPassword } from '@/lib/updates/auth';
+import { stampOf } from '@/lib/updates/pg';
+import { deskModel, forVisitors, type DeskModel } from './model';
+import type { Kept } from './store';
 
-/** Whether research is loaded, and at which version. Asked once per page. */
-export const heldDesk = cache(() => getDesk().held());
+/** Whether research is loaded, and at which version. */
+export const heldDesk = async () => (await index()).desk;
 
-let kept: { version: string; model: Promise<DeskModel> } | null = null;
-function modelAt(h: Kept): Promise<DeskModel> {
-  if (kept?.version === h.version) return kept.model;
-  const model = getDesk().read().then(d => deskModel(d, h.sample));
-  kept = { version: h.version, model };
-  model.catch(() => { if (kept?.model === model) kept = null; });
-  return model;
+/** What the owner sees, and what everyone else does. */
+let kept: { stamp: string; own: Promise<DeskModel>; open: Promise<DeskModel> } | null = null;
+function modelsAt(h: Kept) {
+  const stamp = stampOf(h);
+  if (kept?.stamp === stamp) return kept;
+  const d = deskAt(h), now = { stamp, own: d.then(x => deskModel(x, h.sample)), open: d.then(x => deskModel(forVisitors(x), h.sample)) };
+  kept = now;
+  for (const p of [now.own, now.open]) p.catch(() => { if (kept === now) kept = null; });
+  return now;
 }
-/** The research if this reader may see it: the sample is open, your own needs the password whatever PUBLIC_SITE says. */
+/** The research, if there is any and this reader may see it. */
 export const readable = cache(async (): Promise<DeskModel | null> => {
-  await connection(); // a page of someone's own research is never made ahead of a visit, nor kept
+  await connection(); // made for each reader, because the owner sees a little more
   const h = await heldDesk();
-  return h && (h.sample || await signedIn()) ? modelAt(h) : null;
+  if (!h) return null;
+  if (h.sample || await signedIn()) return modelsAt(h).own;
+  return readNeedsPassword() ? null : modelsAt(h).open;
 });
 /** Every research page starts here. Nothing loaded yet leads to the page that says how. */
 export async function desk(path = ''): Promise<DeskModel> {

@@ -10,12 +10,12 @@ export const POST = route(async req => {
     const no = researchMissing() ?? (claudeKey() ? null : 'Set ANTHROPIC_API_KEY.');
     if (no) throw new ApiError(503, no);
     const r = await hostRun(store, ind);
-    refresh();
+    await refresh();
     return { summary: r.summary, problems: r.errors };
   }
   if ((action !== 'save' && action !== 'dismiss') || typeof id !== 'string') throw new ApiError(400, 'The request was not readable.');
   if (!(await store.read(ind)).inbox.held.some(h => h.id === id)) throw new ApiError(409, 'This one has already been decided.');
   await decide(store, ind, id, action === 'save');
-  refresh();
+  await refresh();
   return { ok: true };
 });

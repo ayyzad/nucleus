@@ -7,6 +7,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { fmtDate } from '@/lib/format';
 import { adminNav, DESK, type NavItem } from '@/lib/nav';
+import { full } from '@/lib/site';
 import { HINT } from '@/lib/updates/session';
 import { Choose, Press, Tip, TipPopup } from './controls';
 import { useInd, type SearchItem } from './ctx';
@@ -18,7 +19,7 @@ const Logo = () => (
   </svg>
 );
 
-export function Shell({ nav, industries, research, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; /** Who sees the way to all research: everyone, or whoever is signed in. */ research: 'open' | 'owner'; children: ReactNode }) {
+export function Shell({ nav, industries, research, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; /** Who sees the way to all research: everyone once there is some, before that only whoever is signed in. */ research: 'open' | 'owner'; children: ReactNode }) {
   const { name, slug, base, line, asOf, focus, sample } = useInd();
   const path = usePathname();
   const router = useRouter();
@@ -106,7 +107,7 @@ function Command({ areas, close }: { areas: [string, string][]; close: () => voi
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   useEffect(() => {
-    const get = (s: string) => fetch(`/${s}/search-index`).then(r => (r.ok ? r.json() as Promise<SearchItem[]> : Promise.reject(new Error(String(r.status)))));
+    const get = (s: string) => fetch(full(`/${s}/search-index`)).then(r => (r.ok ? r.json() as Promise<SearchItem[]> : Promise.reject(new Error(String(r.status)))));
     let live = true;
     const add = (more: SearchItem[]) => { if (live) setItems(had => [...had ?? [], ...more]); };
     get(slug).then(add).catch(() => setFailed(true));

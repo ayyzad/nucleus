@@ -26,7 +26,7 @@ const stop = (msg: string): never => { console.error(msg); process.exit(2); };
 if (!process.env.DATABASE_URL) stop('DATABASE_URL is not set. Put it in .env.local: the connection string from your database’s page.');
 const db = pgStore(process.env.DATABASE_URL!), desk = deskTable(process.env.DATABASE_URL!), size = (d: { kb: { meta: { counts: Record<string, number> } } }) => { const c = d.kb.meta.counts; return `${c.entities} entities, ${c.relationships} links, ${c.sources} sources`; };
 const named = () => getIndustry(what ?? industries[0].slug) ?? stop(`No industry called ${what}.`);
-const SEEN = 'The site shows it within five minutes.';
+const SEEN = 'The site shows it after the next daily job, or at once with “Show the latest data” on the admin page.';
 
 try {
   switch (cmd) {
@@ -67,10 +67,10 @@ try {
     }
     case 'load-research': {
       const parts = await desk.load(parseDesk(JSON.parse(readFileSync(what ?? stop('Which file? For example: npm run db -- load-research research.json'), 'utf8'))), `Loaded from ${what!.split(/[\\/]/).at(-1)}`);
-      console.log(parts.length ? `Loaded. Changed: ${parts.join(', ')}. The site shows it at once.` : 'Nothing in it was different.');
+      console.log(parts.length ? `Loaded. Changed: ${parts.join(', ')}. ${SEEN}` : 'Nothing in it was different.');
       break;
     }
-    case 'undo-research': { const gone = await desk.undo(); console.log(gone ? `Taken back: ${gone.parts.join(', ')}. The site shows it at once.` : 'There is nothing to take back.'); break; }
+    case 'undo-research': { const gone = await desk.undo(); console.log(gone ? `Taken back: ${gone.parts.join(', ')}. ${SEEN}` : 'There is nothing to take back.'); break; }
     default: stop('Use one of: status, load, export, history, undo, setup, load-research, undo-research. For example: npm run db -- status');
   }
 } catch (e) {

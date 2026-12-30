@@ -5,6 +5,7 @@ import { KindMark, Stat } from '@/components/ui';
 import { fmtDate, human, relHuman } from '@/lib/format';
 import { KIND_LABEL } from '@/lib/kinds';
 import { load, type PageProps } from '@/lib/page';
+import { full } from '@/lib/site';
 import type { Kind } from '@/lib/types';
 import { Cell, Grid, Head, Section } from '@/components/layout';
 import { HeadRow, Row, Table } from '@/components/Table';
@@ -34,7 +35,7 @@ export default async function DataModel({ params }: PageProps) {
       <Grid cols="stats"><Stat v={c.entities} l="entities" /><Stat v={c.relationships} l="links" /><Stat v={c.sources} l="sources" /><Stat v={m.E.reduce((s, e) => s + e.metrics.length, 0)} l="metrics" /><Stat v={m.events.length} l="dated events" /></Grid>
       <Grid as="section" cols={3}>
         {([['Core schema', ind.files.core, 'Entities, links, metrics, dates, sources, claims and open questions. The same for every industry.'], [`${ind.sector} layer`, ind.files.overlay, 'Adds the sector’s roles, tags, units, link types and technical specs. Everything else is inherited.'], ['Database', 'schema.sql', `The Postgres tables that hold the data, version ${m.kb.meta.schema_version}, as of ${fmtDate(m.asOf)}. The data itself is not part of the code.`]] as const).map(([t, f, d]) => (
-          <Cell key={f}><h2>{t}</h2><p className="muted small">{d}</p><a className="btn" href={`/schemas/${f}`} download={f}>Download</a><p className="xs faint" style={{ overflowWrap: 'anywhere' }}><code>{f.endsWith('.sql') ? 'db' : 'schemas'}/{f}</code></p></Cell>))}
+          <Cell key={f}><h2>{t}</h2><p className="muted small">{d}</p><a className="btn" href={full(`/schemas/${f}`)} download={f}>Download</a><p className="xs faint" style={{ overflowWrap: 'anywhere' }}><code>{f.endsWith('.sql') ? 'db' : 'schemas'}/{f}</code></p></Cell>))}
       </Grid>
       <Section title="Vocabulary in use" note={`Words from the core carry over to a new industry. Words from the ${ind.sector.toLowerCase()} layer are the ones a new industry would replace.`}>
         <Table><thead><HeadRow><th /><th>From the core</th><th>From the {ind.sector.toLowerCase()} layer</th></HeadRow></thead><tbody>{vocab.map(v => <Row key={v.label}><td><b>{v.label}</b></td><td className="wide" data-l="Core">{list(v.core, v.show)}</td><td className="wide" data-l="Added">{list(v.own, v.show)}</td></Row>)}</tbody></Table>
