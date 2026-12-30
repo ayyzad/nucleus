@@ -9,12 +9,15 @@
  * npm run db -- setup                        create the tables (load does this too)
  * npm run db -- load-research file.json      put in the research that is not about one industry, or some of its parts
  * npm run db -- undo-research                take back the last of those
+ * npm run db -- research-login               a login for a program that brings research, which can do nothing else
  */
 import './env';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getIndustry, industries } from '@/industries';
 import { parseDesk } from '@/lib/desk/check';
+import { LOGIN, researchLogin, webAddress } from '@/lib/desk/login';
 import { deskTable } from '@/lib/desk/store';
 import { ChangesetError } from '@/lib/updates/apply';
 import { parseDataset, problemsIn } from '@/lib/updates/gate';
@@ -71,7 +74,13 @@ try {
       break;
     }
     case 'undo-research': { const gone = await desk.undo(); console.log(gone ? `Taken back: ${gone.parts.join(', ')}. ${SEEN}` : 'There is nothing to take back.'); break; }
-    default: stop('Use one of: status, load, export, history, undo, setup, load-research, undo-research. For example: npm run db -- status');
+    case 'research-login': {
+      const url = await researchLogin(process.env.DATABASE_URL!), copied = [['pbcopy'], ['clip'], ['wl-copy'], ['xclip', '-selection', 'clipboard']].some(([c, ...a]) => spawnSync(c, a, { input: url, stdio: ['pipe', 'ignore', 'ignore'] }).status === 0);
+      // never printed unless asked for: what a terminal shows is easily passed on
+      console.log(`The login ${LOGIN} is ready. It can read and write the research, and nothing else in the database.\n\n  Website        ${webAddress(url)}\n  Header name    Neon-Connection-String\n  Prefix         none, leave it empty\n  Value          ${process.argv.includes('--show') ? url : copied ? 'copied. Paste it. It holds a password, so keep it out of chats and mails.' : 'not shown, and this machine has nothing to copy it with. Run this again with -- research-login --show'}\n\nRun this again for a new password. The old one stops working then.`);
+      break;
+    }
+    default: stop('Use one of: status, load, export, history, undo, setup, load-research, undo-research, research-login. For example: npm run db -- status');
   }
 } catch (e) {
   if (!(e instanceof ChangesetError)) throw e;

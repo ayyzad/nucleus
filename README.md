@@ -37,7 +37,7 @@ mkdir -p data && cp -n examples/nuclear.json data/nuclear.json
 | `npm run validate` | Checks the sample, the example and your data against the schemas, plus links, sources, counts and picks. |
 | `npm test` | Tests what is derived from the data and the whole update path, on the sample. Set `TEST_DATABASE_URL` to test the database code too. |
 | `npm run typecheck` | TypeScript. |
-| `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`, and `load-research` and `undo-research` for [All research](#all-research). |
+| `npm run db -- status` | What is in the database. Also `load`, `export`, `history` and `undo`, and `load-research`, `undo-research` and `research-login` for [All research](#all-research). |
 | `npm run check` | Runs the daily checks that are due. Two of them ask Claude: `steps`, whether companies are at the right step, and `gaps`, what is missing about them. Each costs under 10 cents for a full pass. `-- --force` runs all, `-- filings dates` runs some. |
 | `npm run research` | Finds news, takes facts from it, checks them and adds them. `-- --dry` saves nothing, `-- --search` only shows what it finds. |
 | `npm run places` | Looks up where new cities are, for the map, and redraws its outlines. Run it when Map lists someone whose city is on file |
@@ -109,6 +109,14 @@ npm run db -- undo-research
 ```
 
 The second line takes back the last load. The page can do that too. Without a database, keep the file at `data/desk/research.json`.
+
+**Let a program bring it.** This makes a login that can read and write the research and nothing else in the database, and copies its connection string without showing it:
+
+```bash
+npm run db -- research-login
+```
+
+A login made on Neon's own page may do everything, so use this one. Run it again for a new password. A program that can only make web requests sends its SQL to `/sql` at the address the command names, with the connection string in the header `Neon-Connection-String`. Check the file first, the way `lib/desk/check.ts` does, because the database itself takes anything. The site shows what is new after the next daily job.
 
 **Who can see it.** The same people who can see the rest: everyone with `PUBLIC_SITE=1`, otherwise whoever has the password. Once research is loaded, the home page opens here. So keep private things out of the file. Two things are taken care of: the format has no place for what is said in someone else’s video, so a file with a transcript is refused, and links to pages on claude.ai show only while you are signed in, because those pages open only for people they are shared with.
 

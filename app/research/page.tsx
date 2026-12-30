@@ -41,7 +41,7 @@ export default async function Overview() {
         <Grid cols={2} className="even">
           {d.programs.map(p => <Link className="topic" key={p.id} href={`${DESK}/programs/${p.id}`}><h3>{p.name}</h3><p>{p.title}</p></Link>)}
           {industries.filter(i => have.has(i.slug)).map(i => <Link className="topic" key={i.slug} href={`/${i.slug}`}><h3>{i.sector} industry map</h3><p>{i.description}</p></Link>)}
-          <Link className="topic" href={`${DESK}/reports`}><h3>Reports</h3><p>{d.reports.length} {d.reports.length === 1 ? 'page' : 'pages'} written along the way.</p></Link>
+          {d.reports.length > 0 && <Link className="topic" href={`${DESK}/reports`}><h3>Reports</h3><p>{d.reports.length} {d.reports.length === 1 ? 'page' : 'pages'} written along the way.</p></Link>}
         </Grid>
       </Section>
     </div>
