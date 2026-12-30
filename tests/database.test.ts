@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
 import { after, before, test } from 'node:test';
 import { Client } from 'pg';
+import { researchLogin, webAddress } from '@/lib/desk/login';
 import { deskTable, type DeskStore } from '@/lib/desk/store';
 import type { Desk } from '@/lib/desk/types';
 import { ChangesetError } from '@/lib/updates/apply';
@@ -123,4 +124,18 @@ test('research: old loads go, but never the only copy of a part', { skip }, asyn
   for (let i = 0; i < 32; i++) await desk.load({ about: { ...all.about, lead: `Load ${i}` } }, `Load ${i}`);
   const { rows } = await admin.query<{ part: string; n: number }>(`select part, count(*)::int as n from ${space}.desk group by part`);
   assert.equal(rows.find(r => r.part === 'about')!.n, 30); assert.ok(rows.filter(r => r.part !== 'about').every(r => r.n === 1)); assert.deepEqual(await desk.read(), { ...all, about: { ...all.about, lead: 'Load 31' } });
+});
+
+test('the login for a program reads and writes the research and nothing else', { skip }, async () => {
+  const mine = new URL(url!), login = `${space}_writer`; mine.searchParams.set('options', `-c search_path=${space}`);
+  try {
+    const first = await researchLogin(mine.href, login), second = await researchLogin(mine.href, login);
+    assert.notEqual(new URL(first).password, new URL(second).password, 'made again, it has a new password'); assert.ok(new URL(second).password.length > 40);
+    const c = new Client({ connectionString: second.replace('sslmode=require', 'sslmode=verify-full') }); await c.connect();
+    try {
+      await c.query('begin'); await c.query('lock table desk in exclusive mode'); await c.query(`insert into desk (part, version, note, data) values ('about', 9999, 'x', '{}')`); await c.query('delete from desk where version = 9999'); await c.query('commit');
+      for (const q of ['select 1 from entities', 'select 1 from settings', 'delete from sources', `update desk set note = 'x'`, 'truncate desk', 'drop table desk', 'create table more (a int)', `create role other`]) await assert.rejects(c.query(q), /denied|must be owner/, q);
+    } finally { await c.end(); }
+  } finally { await admin.query(`revoke all on ${space}.desk from ${login}`); await admin.query(`revoke all on schema ${space} from ${login}`); await admin.query(`drop role ${login}`); }
+  assert.equal(webAddress('postgresql://a:b@ep-cool-sun-123-pooler.c-2.eu-central-1.aws.neon.tech/db?sslmode=require'), 'api.c-2.eu-central-1.aws.neon.tech');
 });
