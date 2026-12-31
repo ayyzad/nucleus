@@ -56,5 +56,5 @@ comment on column research.beliefs.open_question is 'What the two sides of this 
 comment on column research.beliefs.would_settle is 'What would answer the open question';
 comment on column research.beliefs.settled_by is 'The fact that answered it';
 
-create table research.outside_views (id text primary key references research.items deferrable initially deferred, says text not null);
+create table research.outside_views (id text primary key references research.items deferrable initially deferred, says text not null, held_by text);
 comment on table research.outside_views is 'Views of banks and others that agree or disagree with a belief and have no other place. The side is in links, the page in source_quotes';
