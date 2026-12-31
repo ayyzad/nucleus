@@ -1,11 +1,11 @@
 'use client';
-/** The map: who is in which town. It pans and zooms with the library the graphs use; the outlines are ours (scripts/places.ts), so nothing is asked of a map service. */
+/** The map: who is in which town. It pans and zooms with the library the graphs use; the outlines are in Land.tsx. */
 import '@xyflow/react/style.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Panel, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, ViewportPortal, type Node, type NodeProps } from '@xyflow/react';
 import { Toolbar } from '@base-ui/react/toolbar';
 import { KIND_LABEL } from '@/lib/kinds';
-import { FINE, MAP, pins, type Pin, type Spot } from '@/lib/places';
+import { MAP, named as roomFor, pins, type Pin, type Spot } from '@/lib/places';
 import type { Kind } from '@/lib/types';
 import { useCard } from '../Card';
 import { Button, byCountry, Choose, Pick, Press, Reveal, Tip } from '../controls';
@@ -14,7 +14,7 @@ import { Finder } from '../Finder';
 import { Bar, Stack } from '../layout';
 import { useFilters } from '../store';
 import { Icon, KindMark } from '../ui';
-import world from './world.json';
+import { Land } from './Land';
 
 export interface Place { id: string; name: string; short: string; kind: Kind; site: boolean; cc: string | null; spot: Spot | null; city: string | null; steps: string[]; topics: string[] }
 
@@ -40,17 +40,6 @@ function PinMark({ data: { pin, on, named, pick } }: NodeProps<PinNode>) {
 }
 const nodeTypes = { pin: PinMark };
 
-/** Which marks have room for their name to the right, the busiest first. */
-function room(ps: Pin<Place>[], zoom: number, always: string | null) {
-  const taken = ps.map(p => ({ k: p.key, x: p.x * zoom - 14, y: p.y * zoom - 14, w: 28, h: 28 })), out = new Set<string>();
-  for (const p of [...ps].sort((a, b) => +(b.key === always) - +(a.key === always) || b.items.length - a.items.length)) {
-    const text = p.items.length === 1 ? p.items[0].short : townName(p), b = { k: p.key, x: p.x * zoom + 14, y: p.y * zoom - 9, w: text.length * 7 + 10, h: 18 };
-    if (taken.some(t => t.k !== p.key && b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h)) continue;
-    taken.push(b); out.add(p.key);
-  }
-  return out;
-}
-
 function Canvas({ places, focus, onTown }: { places: Place[]; /** Someone to fly to. */ focus: Place | null; onTown: (p: Pin<Place> | null) => void }) {
   const flow = useReactFlow(), card = useCard(), raw = useViewportStore(s => s.transform[2]), box = useRef<HTMLDivElement>(null);
   // marks regroup in steps, not on every frame of a zoom
@@ -67,7 +56,7 @@ function Canvas({ places, focus, onTown }: { places: Place[]; /** Someone to fly
   useEffect(() => { if (focus?.spot) void flow.setCenter(focus.spot.x, focus.spot.y, { zoom: 12, duration: 500 }); }, [focus, flow]);
 
   const nodes = useMemo((): PinNode[] => {
-    const named = room(ps, zoom, at);
+    const named = roomFor(ps, zoom, p => (p.items.length === 1 ? p.items[0].short : townName(p)), p => p.items.length, at);
     const pick = (p: Pin<Place>) => {
       if (p.items.length === 1) { onTown(null); card.open(p.items[0].id); return; }
       // zoom until its towns part; towns that never do are listed together
@@ -86,7 +75,7 @@ function Canvas({ places, focus, onTown }: { places: Place[]; /** Someone to fly
       <ReactFlow<PinNode> nodes={nodes} edges={[]} nodeTypes={nodeTypes} minZoom={MIN} maxZoom={MAX} translateExtent={[[-60, -40], [MAP.w + 60, MAP.h + 40]]}
         nodesDraggable={false} nodesConnectable={false} nodesFocusable={false} elementsSelectable={false} zoomOnDoubleClick={false} deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null} onPaneClick={() => { onTown(null); card.open(null); }}>
         <ViewportPortal>
-          <svg className="map-land" width={MAP.w} height={MAP.h} viewBox={`0 0 ${MAP.w * FINE} ${MAP.h * FINE}`} aria-hidden="true"><path className="land" d={world.land} /><path className="states" d={world.states} /><path className="borders" d={world.borders} /></svg>
+          <Land />
         </ViewportPortal>
         <Panel position="bottom-right"><Toolbar.Root className="zoom" orientation="vertical" aria-label="Zoom">{([['Zoom in', 'plus', () => flow.zoomIn()], ['Zoom out', 'minus', () => flow.zoomOut()], ['Show everyone', 'expand', () => flow.fitBounds(fit, { padding: .04, duration: 300 })]] as const).map(([l, icon, go]) => <Toolbar.Button key={l} aria-label={l} onClick={() => void go()}><Icon name={icon} /></Toolbar.Button>)}</Toolbar.Root></Panel>
       </ReactFlow>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cardOf } from '@/lib/card';
 import { getModel } from '@/lib/model';
-import { MAP, pins, spotOf } from '@/lib/places';
+import { degrees, MAP, named, pins, spotOf } from '@/lib/places';
 import { config, ind, sample } from './data';
 import { join } from '@/industries/types';
 
@@ -38,4 +38,15 @@ test('"The round was not stated" goes once another source names the round', () =
   const n = getModel(join(config, d));
   assert.equal(n.scopeNote(plain), null);
   assert.equal(n.scopeNote({ ...plain, id: 'x2', from_id: other.id }), note);
+});
+
+test('a point is written with a side of the world, and an approximate one with fewer digits', () => {
+  assert.equal(degrees(39.01234, -83.00456, true), '39.0123° N, 83.0046° W');
+  assert.equal(degrees(-24.27, 69.07, false), '24.3° S, 69.1° E');
+});
+
+test('two marks beside each other do not both get a name', () => {
+  const at = (name: string, x: number) => ({ spot: { name, x, y: 10 } }), ps = pins([at('Left', 10), at('Right', 50)], 1), name = (p: (typeof ps)[number]) => `${p.name} with a long name`, far = pins([at('Left', 10), at('Right', 500)], 1);
+  assert.deepEqual([...named(ps, 1, name, p => p.x, null)].length, 1);
+  assert.deepEqual([...named(far, 1, name, p => p.x, null)].length, 2);
 });

@@ -3,6 +3,7 @@ import { hostOf } from '@/lib/desk/model';
 import type { Fact } from '@/lib/desk/types';
 import { daysBetween, fmtDate } from '@/lib/format';
 import { linkCount, linksOf, seen, source, themesOf, ties, type Explore, type Item, type Link } from '@/lib/explore/model';
+import { degrees } from '@/lib/places';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import type { Cell, Names, RowOf } from './live';
 import type { Name } from './parts';
@@ -15,6 +16,9 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocal
 export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 /** Our own website, or else the page that says who they are. */
 export const siteOf = (s: Scope, i: Item) => { const src = s.x.m.thing.get(i.id)?.src?.[0]?.url, url = i.site ?? src; return url ? { url, host: hostOf(url) } : null; };
+/** Where a place is. Without a word on how good the point is, it counts as an approximate one. */
+export const pointOf = (s: Scope, i: Item) => { const t = i.kind === 'place' ? s.x.m.thing.get(i.id) : undefined; return t?.lat === undefined || t.lon === undefined ? null : { lat: t.lat, lon: t.lon, exact: t.spot === 'exact' }; };
+export const pointWords = (p: { lat: number; lon: number; exact: boolean }) => `${degrees(p.lat, p.lon, p.exact)}, ${p.exact ? 'exact' : 'approximate'}`;
 export const chips = (s: Scope, i: Item): Name[] => themesOf(s.x, i).slice(0, 3).map(t => ({ icon: 'theme', name: t.name, href: to(`themes/${t.id}`) }));
 
 /** A list of names that rows point into, filled while the rows are made. */
