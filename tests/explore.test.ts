@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
-import { explore, GROUPS, inTheme, LISTS } from '@/lib/explore/model';
+import { explore, GROUPS, inTheme, LISTS, said } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { whole } from '@/lib/explore/whole';
@@ -50,6 +50,10 @@ test('an address keeps the theme and the way of looking, and drops what is not k
   assert.equal(to('ideas'), '/research/ideas'); assert.equal(to('ideas', 'ai'), '/research/ideas?theme=ai'); assert.equal(to('facts?cause=war', 'ai', 'map'), '/research/facts?cause=war&theme=ai&view=map'); assert.equal(to('themes/ai', 'nuclear'), '/research/themes/ai');
   const s = scope(x, { theme: 'nowhere', view: 'sideways' }); assert.equal(s.theme, undefined); assert.equal(s.view, 'explore');
   assert.ok(go(scope(x, { view: 'map' }), 'ideas/a').endsWith('view=map')); assert.ok(!go(scope(x, { view: 'page' }), 'ideas/a').includes('view'), 'a link on a page opens in Explore');
+});
+
+test('a company goes by the name people say', () => {
+  for (const [long, short] of [['Alpha Neuro, Inc.', 'Alpha Neuro'], ['The Beta Company', 'Beta'], ['Gamma & Co., Inc.', 'Gamma'], ['Delta Corporation Ltd.', 'Delta'], ['Epsilon N.V.', 'Epsilon'], ['Zeta Energy Group Ltd', 'Zeta Energy Group'], ['Incline', 'Incline'], ['Eta plc', 'Eta'], ['Company', 'Company']]) assert.equal(said(long), short);
 });
 
 test('the Library shows only what there is something on', () => {

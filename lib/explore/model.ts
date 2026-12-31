@@ -68,6 +68,8 @@ export interface Explore {
 export const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`);
 /** The start of a long name, up to its first comma or stop. */
 const start = (s: string) => clip(s.split(/[,;:.](?=\s|$)/)[0], 42);
+/** A company the way people say it: without the legal form at the end or "The" at the start. */
+export const said = (s: string) => s.replace(/^The /, '').replace(/(,? (Inc|Incorporated|Corporation|Corp|Limited|Ltd|LLC|PLC|plc|N\.V|S\.A|SE|AG|& Co|Company)\.?)+$/, '');
 export const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const key = (kind: Kind, id: string) => `${kind}:${id}`;
 
@@ -97,7 +99,7 @@ function build(m: DeskModel): Explore {
   for (const t of d.themes) add({ key: key('theme', t.id), kind: 'theme', id: t.id, icon: 'theme', word: 'Theme', name: t.name, full: t.name, about: t.about, themes: { [t.id]: 'main' }, path: `themes/${t.id}` });
   for (const t of d.world.things) {
     const [kind, icon, word] = OF[t.type];
-    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.name, full: t.name, about: t.about ?? role.get(t.id), ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
+    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.type === 'company' ? said(t.name) : t.name, full: t.name, about: t.about ?? role.get(t.id), ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
   }
   for (const i of m.idea.values()) add({ key: key('idea', i.id), kind: 'idea', id: i.id, icon: 'idea', word: 'Idea', name: i.short ?? start(i.title), full: i.title, about: i.claim, themes: i.themes ?? {}, path: `ideas/${i.id}` });
   for (const l of d.ideas.leads) add({ key: key('lead', l.id), kind: 'lead', id: l.id, icon: 'lead', word: 'Lead', name: l.short ?? start(l.title), full: l.title, about: l.claim, on: l.on, themes: l.themes ?? {}, path: `leads/${l.id}` });
@@ -107,7 +109,7 @@ function build(m: DeskModel): Explore {
   for (const q of d.voices.quotes) add({ key: key('quote', q.id), kind: 'quote', id: q.id, icon: 'quote', word: 'Quote', name: `“${clip(q.words, 60)}”`, full: `“${q.words}”`, on: q.on, themes: q.themes ?? {}, path: `entities/${q.who}` });
   const slugs = new Set<string>(), dateKeys = new Map<Dated, string>();
   m.dates.forEach((x, n) => {
-    const src = d.dates[+x.key.slice(1)], short = x.kind === 'event' ? src?.short : undefined;
+    const src = d.dates[+x.key.slice(1)], { short } = x;
     let id = `${x.on}-${slug(short ?? x.what).slice(0, 48)}`;
     if (slugs.has(id)) id += `-${n}`;
     slugs.add(id);

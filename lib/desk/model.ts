@@ -2,7 +2,7 @@
 import type { Desk, Fact, Idea, Lead, Need, Outlook, Src, Thing, Tie, View } from './types';
 
 /** One date ahead or behind: an event, or the check of an idea. */
-export interface Dated { key: string; on: string; what: string; guess: boolean; kind: 'event' | 'idea'; about: string[]; idea?: string; src: Src[] }
+export interface Dated { key: string; on: string; what: string; short?: string; guess: boolean; kind: 'event' | 'idea'; about: string[]; idea?: string; src: Src[] }
 
 export interface DeskModel {
   d: Desk; sample: boolean; asOf: string;
@@ -19,10 +19,10 @@ const newest = <T extends { on: string }>(rows: T[]) => [...rows].sort((a, b) =>
 export function deskModel(d: Desk, sample = false): DeskModel {
   const { things, ties } = d.world, ideas = [...d.ideas.ideas].sort((a, b) => b.since.localeCompare(a.since));
   const dates: Dated[] = [
-    ...d.dates.map((x, i) => ({ key: `d${i}`, on: x.on, what: x.what, guess: !!x.guess, kind: 'event' as const, about: x.about, src: x.src ?? [] })),
+    ...d.dates.map((x, i) => ({ key: `d${i}`, on: x.on, what: x.what, short: x.short, guess: !!x.guess, kind: 'event' as const, about: x.about, src: x.src ?? [] })),
     ...ideas.filter(i => i.verdict !== 'rejected').flatMap(i => {
       const about = [i.company ?? i.id], src = i.next?.url ? [{ url: i.next.url }] : [];
-      return i.next ? [{ key: `n:${i.id}`, on: i.next.on, what: i.next.what, guess: !!i.next.guess, kind: 'idea' as const, about, idea: i.id, src }] : [];
+      return i.next ? [{ key: `n:${i.id}`, on: i.next.on, what: i.next.what, short: i.next.short, guess: !!i.next.guess, kind: 'idea' as const, about, idea: i.id, src }] : [];
     }),
   ].sort((a, b) => a.on.localeCompare(b.on) || a.what.localeCompare(b.what));
   return {

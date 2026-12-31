@@ -38,7 +38,7 @@ export interface Idea {
   /** Checks it did not pass. */
   held?: string[];
   breaks: { what: string; by: string }[]; act: string[]; asks: { q: string; a: string }[];
-  next?: { on: string; what: string; guess?: boolean; url?: string };
+  next?: { on: string; what: string; /** What fits in a badge. */ short?: string; guess?: boolean; url?: string };
   /** The day the owner wants to have decided. In the file, but on no page: decisions are not made on the site. */
   decide?: string;
   needs: string[]; beliefs: string[]; lead?: string;
