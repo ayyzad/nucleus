@@ -5,7 +5,7 @@ import { go, to, type Scope } from '@/lib/explore/scope';
 import { nameOf, plural } from './build';
 import { Hero, type Box } from './Item';
 import { Bands, share } from './Page';
-import { Chip, cx, Head, Ico, Panel, Row } from './parts';
+import { Chip, cx, Head, Ico, Panel, Row, Tie } from './parts';
 
 const SHOWN: [Kind, IconName, string, string][] = [['idea', 'idea', 'idea', 'ideas'], ['company', 'company', 'company', 'companies'], ['topic', 'topic', 'topic', 'topics'], ['fact', 'news', 'fact', 'facts']];
 export function Themes({ s }: { s: Scope }) {
