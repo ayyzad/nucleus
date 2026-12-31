@@ -114,14 +114,14 @@ export function Command({ areas, close }: { areas: [string, string][]; close: ()
     const add = (more: SearchItem[]) => { if (live) setItems(had => [...had ?? [], ...more]); };
     get(slug).then(add).catch(() => setFailed(true));
     // the other parts only add to it, so one that does not answer is left out
-    others.split('\n').filter(Boolean).forEach(o => { const [s, name] = o.split('|'); get(s).then(list => add(list.map(i => ({ ...i, id: `${s}:${i.id}`, hint: `${name}: ${i.hint.toLowerCase()}`, focus: false })))).catch(() => {}); });
+    others.split('\n').filter(Boolean).forEach(o => { const [s, name] = o.split('|'); get(s).then(list => add(list.map(i => ({ ...i, id: `${s}:${i.id}`, hint: `${name}: ${i.hint.toLowerCase()}`, focus: false, away: true })))).catch(() => {}); });
     return () => { live = false; };
   }, [slug, others]);
   const hits = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
     if (!s) return items.filter(i => i.focus || i.hint === 'Page').sort((a, b) => b.deg - a.deg).slice(0, 12);
-    return items.map(i => ({ i, s: score(i, s) })).filter(x => x.s).sort((a, b) => b.s - a.s || b.i.deg - a.i.deg).slice(0, 30).map(x => x.i);
+    return items.map(i => ({ i, s: score(i, s) })).filter(x => x.s).map(x => (x.i.away ? { ...x, s: x.s - 25 } : x)).sort((a, b) => b.s - a.s || b.i.deg - a.i.deg).slice(0, 30).map(x => x.i);
   }, [items, q]);
   return (
     <Autocomplete.Root inline open items={hits} filteredItems={hits} mode="none" value={q} onValueChange={(v, e) => { if (e.reason === 'input-change') setQ(v); }} itemToStringValue={(i: SearchItem) => i.name} autoHighlight="always" keepHighlight>

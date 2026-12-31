@@ -27,9 +27,8 @@
 .x-views a:hover { color: var(--text); } .x-views a[aria-current] { background: var(--text); color: var(--bg); }
 .x-phone { display: none; }
 .x-main { padding: var(--sp-5); } .x-main > * { max-width: 1520px; margin-inline: auto; }
-.x-main:has(> .net) { padding: 0; } .x-main:has(> .net) > * { max-width: none; }
 
-@media (max-width: 1180px) { .x-themes { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
+@media (max-width: 1180px) { .x-themes::after { content: ''; flex: none; width: 32px; height: 1px; } .x-themes { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
 @media (max-width: 820px) {
   .x-app { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .x-menu.side { display: none; }

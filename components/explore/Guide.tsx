@@ -17,7 +17,7 @@ function Still({ cols, rows, label }: { cols: { name: string; w: number; right?:
   return (
     <div className="x-table" role="table" aria-label={label} style={{ '--cols': cols.map(c => `minmax(0, ${c.w}fr)`).join(' ') } as React.CSSProperties}>
       <div className="x-cols" role="row">{cols.map(c => <span key={c.name} role="columnheader" className={cx(c.right && 'r')}>{c.name}</span>)}</div>
-      {rows.map((r, n) => (Array.isArray(r) ? <div key={n} role="row" className="x-tr still">{r.map((c, k) => <div key={k} role="cell" className={cx('x-td', cols[k].right && 'r')}>{c}</div>)}</div> : <div key={r.key} role="row" className="x-aside"><div role="cell">{r.wide}</div></div>))}
+      {rows.map((r, n) => (Array.isArray(r) ? <div key={n} role="row" className="x-tr still">{r.map((c, k) => <div key={k} role="cell" className={cx('x-td', cols[k].right && 'r c-num')} data-l={cols[k].name}>{c}</div>)}</div> : <div key={r.key} role="row" className="x-aside"><div role="cell">{r.wide}</div></div>))}
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function MapView({ center, boxes, above, below, counts: top }: { center: 
   const sides: Box[][] = [[], []], high = [0, 0];
   // each group goes to the side that is still shorter, so both end at about the same height
   for (const b of boxes) { const at = high[0] <= high[1] ? 0 : 1; sides[at].push(b); high[at] += tall(b) + GAP; }
-  const nameLines = Math.ceil(center.name.length / 24), aboutLines = center.about ? Math.min(4, Math.ceil(center.about.length / 38)) : 0, mid = HEAD + 40 + nameLines * 30 + (aboutLines ? 6 + aboutLines * 20 : 0) + 2, wing = Math.max(above ? tall(above) : 0, below ? tall(below) : 0);
+  const nameLines = Math.ceil(center.name.length / 24), aboutLines = center.about ? Math.min(4, Math.ceil(center.about.length / 38)) : 0, mid = HEAD + 36 + nameLines * 30 + (aboutLines ? 6 + aboutLines * 20 : 0) + 2, wing = Math.max(above ? tall(above) : 0, below ? tall(below) : 0);
   const H = Math.max(...high.map(h => h - GAP), above || below ? mid + 2 * (wing + 72) : mid + 80) + 2 * EDGE, cy = H / 2;
   const placed = sides.flatMap((col, c) => { const sum = col.reduce((n, b) => n + tall(b), 0), gap = col.length > 1 ? Math.min(56, (H - 2 * EDGE - sum) / (col.length - 1)) : 0; let y = (H - sum - gap * (col.length - 1)) / 2; return col.map(b => { const at = { b, x: X[c * 2], y: Math.round(y), h: tall(b), right: c === 1 }; y += at.h + gap; return at; }); });
   const nodes = [...placed, ...(above ? [{ b: above, x: X[1], y: EDGE, h: tall(above), right: false }] : []), ...(below ? [{ b: below, x: X[1], y: H - EDGE - tall(below), h: tall(below), right: false }] : [])];
@@ -34,7 +34,7 @@ export function MapView({ center, boxes, above, below, counts: top }: { center: 
           {placed.map(p => <path key={p.b.id} className={`t-${p.b.tone}`} d={curve(p)} />)}
           {above && <path className={`t-${above.tone}`} d={`M${W / 2} ${EDGE + tall(above)}V${cy - mid / 2}`} />}{below && <path className={`t-${below.tone}`} d={`M${W / 2} ${H - EDGE - tall(below)}V${cy + mid / 2}`} />}
         </svg>
-        <div className="x-node center" style={at(X[1], cy - mid / 2, mid)}><div className="x-kind"><Ico n={center.icon} /><span>{center.word}</span><span className="x-side">{center.right}</span></div><h1>{center.name}</h1>{center.about && <p style={{ WebkitLineClamp: aboutLines }}>{center.about}</p>}</div>
+        <div className="x-node center" style={at(X[1], cy, mid)}><div className="x-kind"><Ico n={center.icon} /><span>{center.word}</span><span className="x-side">{center.right}</span></div><h1>{center.name}</h1>{center.about && <p style={{ WebkitLineClamp: aboutLines }}>{center.about}</p>}</div>
         {nodes.map(p => <section key={p.b.id} className="x-node" style={at(p.x, p.y, p.h)}><Head mark={p.b.mark} tone={p.b.tone} title={p.b.title} right={p.b.n > p.b.rows.length ? `All ${p.b.n}` : p.b.n} href={p.b.n > p.b.rows.length ? p.b.href : undefined} />
           {p.b.rows.length > 0 && <ul className={cx(p.b.rows[0].leg ? 'x-cards' : 'x-lines')}>{p.b.rows.map(r => r.leg ? <li key={r.href + r.name} className="x-card"><Ico n={r.icon} /><Link className="x-n" href={r.href} prefetch={false}>{r.name}</Link><Leg say={r.leg.say} i={{ icon: r.leg.i.icon, name: r.leg.i.name }} past={r.leg.past}>{r.leg.more > 0 && <span className="x-chip soft count">+{r.leg.more}</span>}</Leg></li> : <Line key={r.href + r.name} icon={r.icon} name={r.name} href={r.href} right={r.right} />)}</ul>}
         </section>)}

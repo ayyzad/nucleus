@@ -59,9 +59,10 @@ export const TURNS = [['right', 'right'], ['late', 'late'], ['mixed', 'partly ri
 
 /** The top of every item: what it is on the left, how it is linked on the right. */
 export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
-  const c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== i.name ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
+  // a badge has room for a cut name, the top of its own page does not need one
+  const title = i.name.endsWith('…') && i.full.length <= 90 ? i.full : i.name, c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== title ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
   return (
-    <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={i.name} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
+    <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={title} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
       side={<>{side}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
       {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
     </Hero>
@@ -132,7 +133,7 @@ function CardsPanel({ s, i, p, cols, show }: { s: Scope; i: Item; p: P; cols: nu
 /** Rows of panels that fill the width: short lists side by side, then the biggest group of links with room for two columns, then the rest in pairs. */
 export function Explore({ s, i, only }: { s: Scope; i: Item; /** Leave these groups out. */ only?: (g: Group) => boolean }) {
   const all = panels(s, i).filter(p => !only || only(p.g)), lists = all.filter(p => p.kind === 'lines'), cards = all.filter(p => p.kind === 'cards'), rows: ReactNode[] = [];
-  const listRow = (ps: P[]) => { const show = Math.min(ps.length > 2 ? FEW : 5, Math.max(...ps.map(p => p.list.length))); rows.push(<Row key={ps[0].g} cols={ps.map(() => 1)}>{ps.map(p => <LinesPanel key={p.g} s={s} i={i} p={p} show={show} tight={ps.length > 2} />)}</Row>); };
+  const listRow = (ps: P[]) => { const show = Math.min(ps.length > 2 ? FEW : ps.length > 1 ? 5 : 10, Math.max(...ps.map(p => p.list.length))); rows.push(<Row key={ps[0].g} cols={ps.map(() => 1)}>{ps.map(p => <LinesPanel key={p.g} s={s} i={i} p={p} show={show} tight={ps.length > 2} />)}</Row>); };
   const facts = lists.filter(p => FACTS.includes(p.g)), late = lists.filter(p => !FACTS.includes(p.g));
   // one short list alone would leave the width empty, so the others come up beside it
   if (facts.length === 1 && late.length) facts.push(...late.splice(0, 2));

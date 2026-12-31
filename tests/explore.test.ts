@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
-import { explore, GROUPS, LISTS } from '@/lib/explore/model';
+import { explore, GROUPS, inTheme, LISTS } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
+import { whole } from '@/lib/explore/whole';
 
 const raw = (): Desk => JSON.parse(readFileSync('sample/desk/research.json', 'utf8')), x = explore(deskModel(raw(), true));
 
@@ -36,6 +37,13 @@ test('no item says what we decided about an idea', () => {
 test('the menu counts what the lists hold, and a theme never holds more than all of them', () => {
   for (const l of menu(x)) { const all = x.all[l.kind as keyof typeof x.all].length; assert.equal(l.n[''], all); for (const [t, n] of Object.entries(l.n)) assert.ok(n <= all, `${l.label} in ${t}`); }
   assert.ok(tabs(x).filter(t => t.top).length <= 8, 'no more themes across the top than fit');
+});
+
+test('the whole map holds every link between two of its items once, and a theme only its own items', () => {
+  const all = whole(scope(x, {})), ids = new Set(all.dots.map(d => d.id)); assert.ok(all.dots.length > 10 && all.lines.length > 10);
+  assert.ok(all.lines.every(l => ids.has(l.a) && ids.has(l.b)), 'a line ends at an item'); assert.ok(all.dots.every(d => all.lines.some(l => l.a === d.id || l.b === d.id)), 'no item hangs loose');
+  assert.equal(all.lines.length * 2, [...ids].reduce((n, id) => n + x.links.get(id)!.filter(l => ids.has(l.to)).length, 0));
+  for (const t of x.themes) assert.ok(whole(scope(x, { theme: t.id })).dots.every(d => inTheme(x.item.get(d.id)!, t.id)), t.id);
 });
 
 test('an address keeps the theme and the way of looking, and drops what is not known', () => {

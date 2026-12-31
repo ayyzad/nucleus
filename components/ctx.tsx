@@ -18,7 +18,7 @@ export interface IndustryCtx {
   focus: { name: string; slug: string } | null;
   sample: boolean;
 }
-export interface SearchItem { id: string; name: string; hint: string; href: string; kind: Kind | null; /** From the research: its own icon instead of the mark of its kind. */ icon?: IconName | MarkName; ticker: string | null; focus: boolean; deg: number }
+export interface SearchItem { id: string; name: string; hint: string; href: string; kind: Kind | null; /** From the research: its own icon instead of the mark of its kind. */ icon?: IconName | MarkName; ticker: string | null; focus: boolean; deg: number; /** From another part of the site than the one being read. */ away?: boolean }
 
 const Ctx = createContext<IndustryCtx | null>(null);
 export const IndustryProvider = Ctx.Provider;

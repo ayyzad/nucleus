@@ -74,8 +74,6 @@ test('visitors get no links to pages that only their owner can open', () => {
 test('the pages find what belongs to a thing, and every date comes in order', () => {
   const m = deskModel(raw(), true), i = m.d.ideas.ideas.find(x => x.company)!;
   assert.ok(m.ideas.get(i.company!)!.some(x => x.id === i.id)); i.needs.forEach(n => assert.ok(m.ideas.get(n)!.some(x => x.id === i.id)));
-  assert.ok(m.edges.every(e => m.node.has(e.from) && m.node.has(e.to)));
-  assert.ok(m.edges.every(e => e.verb), 'the maps use the words of the file, not the name of the link type');
   assert.deepEqual(m.dates.map(d => d.on), m.dates.map(d => d.on).sort()); assert.ok(m.dates.some(d => d.kind === 'idea' && d.idea === i.id));
   assert.ok(i.decide && !m.dates.some(d => d.on === i.decide && d.idea), 'the day to decide by is on no page');
   assert.ok(!m.dates.some(d => d.idea && m.idea.get(d.idea)!.verdict === 'rejected'), 'an idea that was turned down has no dates left');
