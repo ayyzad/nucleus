@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { IconName, MarkName } from '@/lib/explore/icons';
 import { maker, FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
+import { count } from '@/lib/explore/sides';
 import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, pointOf, pointWords, type Joined } from './build';
 import { Card, Cards, Chip, cx, Fill, Foot, Fx, Head, Ico, Line, Lines, Panel, Row, Strip, Ticks, Tile } from './parts';
 
@@ -21,12 +22,13 @@ export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key,
   const heads = new Set(links.map(l => l.head));
   if (heads.size === 1 && links[0]?.head && g !== 'ideas') return links[0].head;
   if (i.kind === 'topic') { if (g === 'supply') return `Who supplies ${i.name}`; if (g === 'also') return `Also linked to ${i.name}`; if (g === 'facts') return 'Facts'; if (g === 'ideas') return 'Ideas and beliefs'; }
-  if (i.kind === 'belief') { if (g === 'ideas') return 'Ideas, topics and other beliefs'; }
+  if (i.kind === 'belief') { if (g === 'agree') return 'Who and what agrees'; if (g === 'disagree') return 'Who and what conflicts'; if (g === 'ideas') return 'Ideas, topics and other beliefs'; }
   if (i.kind === 'person') { if (g === 'agree') return `Beliefs ${i.name} shares`; if (g === 'disagree') return `Beliefs ${i.name} disputes`; if (g === 'quotes') return `What ${i.name} said`; if (g === 'comp') return `Where ${i.name} works`; if (g === 'forecasts') return `What ${i.name} predicts`; }
   if (i.kind === 'idea') { if (g === 'comp') return 'The stock behind this idea'; if (g === 'ideas') return 'Topics and beliefs'; }
   if (i.kind === 'lead' && g === 'comp') return 'Companies it points to';
   if (i.kind === 'forecast' && g === 'comp') return 'Who says it';
   if (i.kind === 'date' && g === 'mentions') return 'What this date is about';
+  if (g === 'agree') return 'Beliefs it agrees with'; if (g === 'disagree') return 'Beliefs it conflicts with';
   return GROUPS[g].title;
 }
 
@@ -36,9 +38,9 @@ export function boxesFor(s: Scope, i: Item): Box[] {
   const open = (it: Item, label: string): Box => ({ icon: it.icon, label, value: it.name, href: go(s, it) });
   if (i.kind === 'idea') { const co = linksOf(x, i.key, 'comp')[0]; if (co) out.push(open(itemAt(s, co.to), 'The stock behind this idea')); }
   if (i.kind === 'belief') {
-    const g = x.d.grades.find(o => o.id === i.id)!, yes = g.parts.filter(p => p.got === 'yes').length, a = joined(s, linksOf(x, i.key, 'agree')).length, b = joined(s, linksOf(x, i.key, 'disagree')).length;
+    const g = x.d.grades.find(o => o.id === i.id)!, yes = g.parts.filter(p => p.got === 'yes').length, { agree: a, disagree: b } = count(x, i);
     out.push({ icon: 'calculator', label: 'Grade from the numbers', value: g.opinion ? 'An opinion, no numbers looked up' : g.grade ? `${GRADES[g.grade]}, ${yes} of ${plural(g.parts.filter(p => p.got !== 'unknown').length, 'test')} passed` : 'Not tested yet' });
-    out.push({ icon: 'person', label: 'People we found', value: a + b ? `${a} ${a === 1 ? 'agrees' : 'agree'}, ${b} ${b === 1 ? 'disagrees' : 'disagree'}` : 'Nobody yet' });
+    out.push({ icon: 'person', label: g.stand === 'contested' ? 'Contested' : 'Both sides', value: a + b ? sidesOf(a, b) : 'Nobody yet' });
   }
   if (i.kind === 'person') {
     const yes = linksOf(x, i.key, 'agree'), qs = x.d.voices.quotes.filter(q => q.who === i.id && q.turned && q.turned !== 'open');
@@ -57,6 +59,8 @@ export function boxesFor(s: Scope, i: Item): Box[] {
   if (out.length < 2) { const l = linksOf(x, i.key).filter(o => !/^(fact|date|quote|cause):/.test(o.to) && o.group !== 'where').sort((a, b) => linkCount(x, b.to) - linkCount(x, a.to))[0]; if (l) out.push(open(itemAt(s, l.to), `${l.back.replace(/^./, c => c.toUpperCase())} ${i.name}`)); }
   return out.slice(0, 2);
 }
+/** How many are on each side, in words. */
+export const sidesOf = (a: number, b: number) => `${a} ${a === 1 ? 'agrees' : 'agree'}, ${b} ${b === 1 ? 'conflicts' : 'conflict'}`;
 export const GRADES = { strong: 'Strong', building: 'Growing', thin: 'Weak' } as const;
 export const TURNS = [['right', 'right'], ['late', 'late'], ['mixed', 'partly right'], ['wrong', 'wrong']] as const;
 

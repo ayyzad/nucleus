@@ -15,7 +15,7 @@ type Side = 'agree' | 'disagree';
 const COMMON = new Set(['President', 'Both', 'They', 'That', 'This', 'While', 'These', 'Three']);
 
 export function People({ s }: { s: Scope }) {
-  const { x } = s, { quotes } = x.d.voices, sides = (k: string, side: Side) => [...new Set(linksOf(x, k, side).map(l => l.to))];
+  const { x } = s, { quotes } = x.d.voices, sides = (k: string, side: Side) => [...new Set(linksOf(x, k, side).map(l => l.to).filter(o => /^(person|belief):/.test(o) && !(k.startsWith('belief:') && o.startsWith('belief:'))))];
   const beliefs = x.all.belief.map(i => ({ i, g: x.d.grades.find(g => g.id === i.id)!, agree: sides(i.key, 'agree'), disagree: sides(i.key, 'disagree') })).filter(b => b.agree.length + b.disagree.length).sort((a, b) => b.agree.length + b.disagree.length - a.agree.length - a.disagree.length);
   const yes = beliefs.reduce((n, b) => n + b.agree.length, 0), no = beliefs.reduce((n, b) => n + b.disagree.length, 0), who = new Set(beliefs.flatMap(b => [...b.agree, ...b.disagree])), top = [...beliefs].sort((a, b) => b.agree.length - a.agree.length)[0], checked = quotes.filter(q => q.turned && q.turned !== 'open');
   const boxes: Box[] = [];

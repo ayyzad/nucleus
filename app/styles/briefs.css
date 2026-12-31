@@ -1,5 +1,9 @@
-/* The brief of a day: each piece of news with what it concerns and where it was read. */
-.x-pieces > li { display: grid; justify-items: start; gap: var(--sp-8); padding: var(--sp-4) var(--sp-11); border-bottom: 1px solid var(--line); }
+/* The brief of a day: the text to read, and beside it in short what it was written from. */
+.x-story { padding: var(--sp-6) var(--sp-6) var(--sp-7); font-size: var(--t-card); line-height: 26px; }
+.x-story > * { max-width: 68ch; } .x-story > * + * { margin-top: var(--sp-5); } .x-story p { text-wrap: pretty; }
+.x-story h1 { font-size: var(--t-key); font-weight: 600; line-height: 36px; letter-spacing: -.01em; text-wrap: balance; }
+.x-story h2 { margin-bottom: var(--sp-1); font-size: var(--t-card); font-weight: 600; line-height: 26px; letter-spacing: 0; }
+.x-days { display: flex; gap: var(--sp-4); } .x-days > a { display: inline-flex; align-items: center; gap: var(--sp-1); } .x-days > a:hover { color: var(--text); } .x-days .back { transform: scaleX(-1); }
+.x-pieces > li { display: grid; justify-items: start; gap: var(--sp-8); padding: var(--sp-3) var(--sp-11); border-bottom: 1px solid var(--line); } .x-pieces > li > * { max-width: 100%; }
 .x-pieces h3 { font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; text-wrap: pretty; } .x-pieces h3 > a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.x-pieces p { max-width: 80ch; line-height: 20px; color: var(--muted); text-wrap: pretty; } .x-pieces .x-one { max-width: 100%; }
-.x-read { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--t-detail); line-height: 16px; color: var(--muted); } .x-read > .x-src { margin-left: 0; }
+@media (max-width: 820px) { .x-story { padding: var(--sp-5) var(--sp-4) var(--sp-6); } }

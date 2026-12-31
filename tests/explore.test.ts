@@ -9,6 +9,7 @@ import { pointOf } from '@/components/explore/build';
 import { explore, GROUPS, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
+import { contested, count, holders, stands } from '@/lib/explore/sides';
 import { whole } from '@/lib/explore/whole';
 
 const raw = (): Desk => JSON.parse(readFileSync('sample/desk/research.json', 'utf8')), x = explore(deskModel(raw(), true));
@@ -127,4 +128,19 @@ test('every item a brief names has a page, and says what the news does to it', a
   assert.equal(itemOf(x, 'nobody'), undefined);
   // a fact speaks for the idea and for the stock behind it
   const i = x.d.ideas.ideas.find(o => o.company && o.for.length)!; for (const k of [`idea:${i.id}`, `company:${i.company}`]) assert.equal(effectOf(x, [i.for[0]], k)?.word, 'Bullish');
+});
+
+test('a belief shows both sides, each holder once, and every holder shows the belief', () => {
+  const d = raw(), c = d.calls[0], b1 = d.grades.find(g => g.id === 'b1')!, slow = d.grades.find(g => g.id === 'slow-boats')!, firm = d.world.things.find(t => t.type === 'company')!;
+  c.who = firm.id; delete c.n;
+  b1.takes = [{ side: 'disagree', on: c.id, why: 'Expects more space' }, { side: 'disagree', on: 'slow-boats' }, { side: 'agree', says: 'A bank expects higher rents.', src: [{ url: 'https://example.com/a', host: 'example.com' }] }] as typeof b1.takes;
+  b1.stand = slow.stand = 'contested';
+  const y = explore(deskModel(d, true)), at = (k: string) => y.item.get(k)!, sides = holders(y, 'b1');
+  const keys = sides.flatMap(h => (h.k ? [h.k] : [])); assert.equal(new Set(keys).size, keys.length);
+  assert.deepEqual(count(y, at('belief:b1')), { agree: sides.filter(h => h.side === 'agree').length, disagree: sides.filter(h => h.side === 'disagree').length });
+  assert.ok(sides.some(h => h.k === `forecast:${c.id}` && h.side === 'disagree') && sides.some(h => !h.k && h.says));
+  assert.ok(holders(y, 'slow-boats').some(h => h.k === 'belief:b1' && h.side === 'disagree'), 'a conflict between two beliefs holds both ways');
+  for (const k of [`forecast:${c.id}`, maker(y, firm.id), 'belief:slow-boats']) assert.ok(stands(y, at(k)).some(o => o.k === 'belief:b1' && o.view === 'disagree'), k);
+  assert.deepEqual(contested(y, y.all.belief).map(o => o.i.id), ['b1', 'slow-boats'], 'our own beliefs come first');
+  assert.equal(contested(x, x.all.belief).length, 0);
 });

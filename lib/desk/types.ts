@@ -121,7 +121,12 @@ export interface Grade {
   /** Each question with the bar that was set before the numbers were looked up. */
   parts: { asks: string; bar?: string; got: 'yes' | 'no' | 'unknown'; why?: string; facts: string[] }[];
   for: string[]; against: string[]; /** Beliefs it is built from. */ from: string[]; themes?: Near;
+  /** What else takes a side. Quotes and facts have their own places. */ takes?: Take[];
+  /** What the two sides disagree about, and what would settle it. */ question?: string; settles?: string; state?: 'open' | 'settled'; settled_on?: string; /** The fact that settled it. */ settled_by?: string;
+  /** Missing while too little is known to say. */ stand?: 'agreed' | 'contested';
 }
+/** A forecast, an idea or another belief in `on`, or else a sentence with its source. Between two beliefs it holds both ways. */
+export interface Take { side: 'agree' | 'disagree'; on?: string; says?: string; why?: string; src?: Src[] }
 /** A person's work, never their private life. */
 export interface Profile { id: string; role?: string; /** What they gain if they are right. */ stake?: string; background?: string[]; /** Places of work that are not in `world`. */ at?: { name: string; about?: string; past?: boolean }[]; src?: Src[] }
 export type Turned = 'right' | 'wrong' | 'mixed' | 'late' | 'open';
@@ -136,17 +141,20 @@ export interface Voices { people: Profile[]; quotes: Quote[] }
 
 export interface Report { title: string; what: string; url: string; group: string }
 
-/** One piece of news in a brief. */
+/** One piece of news behind a brief, in one line. */
 export interface Note {
-  title: string; /** One or two sentences. */ say: string;
+  title: string; /** Only in briefs without a text of their own. */ say?: string;
   /** What it concerns: ids of ideas, leads, beliefs, forecasts and things. */ on: string[];
   /** The facts it was written from. */ facts: string[];
 }
+/** One subject in the text of a brief. */
+export interface Passage { head: string; say: string }
 /** The news of a day in at most BRIEF_WORDS words. */
-export interface Brief { on: string; /** The day the news is from, where that is not the day of the brief. */ news?: string; title: string; lead?: string; /** Changes in what was followed already. */ updates: Note[]; /** Seen for the first time. */ fresh: Note[] }
+export interface Brief { on: string; /** The day the news is from, where that is not the day of the brief. */ news?: string; title: string; lead?: string; /** The brief itself, to be read from top to bottom. */ text?: Passage[]; /** Changes in what was followed already. */ updates: Note[]; /** Seen for the first time. */ fresh: Note[] }
 export const BRIEF_WORDS = 500;
-/** Everything there is to read in a brief. */
-export const wordsIn = (b: Brief) => [b.title, b.lead ?? '', ...[...b.updates, ...b.fresh].flatMap(n => [n.title, n.say])].join(' ').split(/\s+/).filter(Boolean).length;
+/** What there is to read. The first briefs had no text, only a sentence or two for each piece of news. */
+export const textOf = (b: Brief): Passage[] => b.text ?? [...b.updates, ...b.fresh].flatMap(n => (n.say ? [{ head: n.title, say: n.say }] : []));
+export const wordsIn = (b: Brief) => [b.title, b.lead ?? '', ...textOf(b).flatMap(p => [p.head, p.say])].join(' ').split(/\s+/).filter(Boolean).length;
 
 /** Each key is a part. */
 export interface Desk {

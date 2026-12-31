@@ -98,8 +98,9 @@ Under `/research`: an explorer of how the research hangs together. Every idea, b
 | --- | --- |
 | All research | What is linked most, the latest news and what it does to each topic, which topics are under pressure, and the next dates |
 | A theme, such as Power | The same, for the items of one theme. A few broad themes stand in the header, and the themes inside the open one stand below it. The themes in the header keep their choice on every list |
-| Briefs | The news of one day in at most 500 words: what changed in things you follow, and what is new. Each piece leads to the facts it was written from |
+| Briefs | The news of one day as a text of at most 500 words. Beside it, in one line each, what changed in things you follow and what is new, each leading to the fact it was written from |
 | Themes, Ideas, Beliefs, Companies, Topics, News and facts, Signals, Dates, Government, Places, Forecasts | Every item of that kind in one table. A row shows its effect, what it mentions and where it leads. Click a row to open it, click **Explore** for the page of the item |
+| Page of a belief | Who and what agrees next to who and what conflicts, and the open question with what would settle it. Both appear only once the data has them, and so do the tabs **Mostly agreed** and **Contested** on the list. People, companies, forecasts and ideas show which side they are on |
 | The page of an item | Everything linked to it, in three ways: a grid of cards, a map with the item in the middle, and one long page to read |
 | People | Who shares which belief, who said it first, who changed their mind, and everyone in one table |
 | Whole map | Every item and every link on one canvas, for everything or for one theme |

@@ -32,7 +32,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => <a cl
 
 const LABELS: [[string, MarkName, Group][], string][] = [
   [[['Bullish', 'bull', 'bull']], 'Good for the stock behind an idea'], [[['Bearish', 'bear', 'bear']], 'Bad for the stock behind an idea'],
-  [[['Supports', 'supports', 'supports'], ['Contradicts', 'contradicts', 'contradicts']], 'What a fact does to a belief or a forecast'], [[['Agrees', 'supports', 'agree'], ['Disagrees', 'contradicts', 'disagree']], 'What a person thinks of a belief'],
+  [[['Supports', 'supports', 'supports'], ['Contradicts', 'contradicts', 'contradicts']], 'What a fact does to a belief or a forecast'], [[['Agrees', 'supports', 'agree'], ['Disagrees', 'contradicts', 'disagree']], 'What a person, a forecast, an idea or another belief says about a belief'],
   [[['Supply down', 'down', 'more'], ['Shortage', 'shortage', 'more']], 'There is less of it'], [[['Supply risk', 'risk', 'more'], ['Risk up', 'risk', 'more']], 'There may be less of it, or more danger'], [[['Demand up', 'up', 'more'], ['Price up', 'up', 'more']], 'More people want the same supply'],
   [[['Supply up', 'up', 'less'], ['Progress', 'progress', 'less']], 'There is more of it, or it works better'], [[['Demand down', 'down', 'less'], ['Risk down', 'down', 'less']], 'Fewer people want it, or there is less danger'],
 ];
