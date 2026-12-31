@@ -1,6 +1,6 @@
 # Publishes the site after every merge to main. Vercel cannot follow this repository by itself,
 # because its project is on another account than the repository.
-# VERCEL_TOKEN is a secret of the production environment, which only main can use. It opens this one project.
+# VERCEL_TOKEN is a secret of the production environment, which only main can use.
 name: Publish
 
 on:
