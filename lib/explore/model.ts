@@ -5,6 +5,7 @@
 import { ahead, hostOf, type Dated, type DeskModel } from '@/lib/desk/model';
 import type { Desk, Fact, Near, Profile, Src, Theme, Thing } from '@/lib/desk/types';
 import type { IconName, MarkName } from './icons';
+import { holds, noteOf, wordsOf } from './ties';
 
 export type Kind = 'theme' | 'idea' | 'belief' | 'company' | 'topic' | 'fact' | 'signal' | 'date' | 'gov' | 'place' | 'person' | 'forecast' | 'lead' | 'quote' | 'cause';
 export interface Item {
@@ -136,8 +137,8 @@ function build(m: DeskModel): Explore {
     const a = at(t.from), b = at(t.to), v = verbs[t.type];
     // whoever supplies something also works on it, so that says nothing new
     if (!a || !b || (t.type === 'WORKS_ON' && meets.has(`${t.from} ${t.to}`))) continue;
-    const [say, back] = v.short ?? [v.say, v.back];
-    tie(a, b, say, back, groupFor(kindOf(a), kindOf(b), t.type, true), groupFor(kindOf(b), kindOf(a), t.type, false), { heads: v.heads, note: t.note, when: t.state === 'historical' ? 'past' : t.state === 'confirmed' ? undefined : 'plan' });
+    const [say, back] = wordsOf(t, v);
+    tie(a, b, say, back, groupFor(kindOf(a), kindOf(b), t.type, true), groupFor(kindOf(b), kindOf(a), t.type, false), { /* a heading such as “Investors in” would claim what is only planned */ heads: holds(t) ? v.heads : undefined, note: noteOf(t), when: t.state === 'historical' ? 'past' : t.state === 'confirmed' ? undefined : 'plan' });
   }
   for (const i of m.idea.values()) {
     const k = key('idea', i.id);

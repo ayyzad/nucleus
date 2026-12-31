@@ -60,3 +60,15 @@ test('the Library shows only what there is something on', () => {
   const d = raw(), all = shelves(d); assert.ok(all.length > 5); assert.ok(all.every(b => b.n > 0 && b.holds.length > 0));
   assert.ok(!shelves({ ...d, videos: [], reports: [] }).some(b => b.path === 'videos' || b.path === 'reports'));
 });
+
+test('a link that is planned or uncertain never reads as a fact', async () => {
+  const { wordsOf, noteOf } = await import('../lib/explore/ties');
+  const v = { say: 'invests in', back: 'has money from', cat: 'funding', out: 'holdings', in: 'backers', short: ['invests in', 'has money from'] } as unknown as Parameters<typeof wordsOf>[1];
+  assert.deepEqual(wordsOf({ type: 'INVESTS_IN', state: 'confirmed', usd: 5e9 }, v), ['invests in', 'has money from']);
+  assert.deepEqual(wordsOf({ type: 'INVESTS_IN', state: 'planned', usd: 5e9 }, v), ['plans to invest up to $5B in', 'may get up to $5B from']);
+  assert.deepEqual(wordsOf({ type: 'INVESTS_IN', state: 'potential' }, v), ['may invest in', 'may get money from']);
+  for (const state of ['planned', 'conditional', 'considering', 'potential'] as const) assert.notEqual(wordsOf({ type: 'SOMETHING_NEW', state }, v)[0], v.say);
+  assert.equal(noteOf({ type: 'FUNDS', state: 'confirmed', usd: 9e8 }), '$900M');
+  assert.equal(noteOf({ type: 'BUILDS_FOR', state: 'confirmed', usd: 9e8, note: 'Up to $900M' }), 'Up to $900M');
+  assert.equal(noteOf({ type: 'OWNS_PLANNED', state: 'planned', usd: 6.3e9, note: '$49.75 a share in cash' }), '$6.3B. $49.75 a share in cash');
+});

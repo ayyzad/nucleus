@@ -7,6 +7,7 @@ import { go, type Scope } from '@/lib/explore/scope';
 import { day, joined, linkWord, nameOf, type Joined } from './build';
 import { counts, titleOf } from './Item';
 import { cx, Head, Ico, Leg, Line, type Name } from './parts';
+import { OPEN_HEAD } from '@/lib/explore/ties';
 
 /** One group of links. Rows are plain names where the title says how they are linked, and else each row says it. */
 export interface Box { id: string; tone: Group; mark: IconName | MarkName; title: string; n: number; href?: string; rows: { icon: IconName; name: string; href: string; right?: string; leg?: { say: string; i: Name; past?: boolean; more: number } }[] }
@@ -70,7 +71,7 @@ function boxesOf(s: Scope, i: Item): { boxes: Box[]; above?: Box; below?: Box } 
     if (['bull', 'bear', 'supports', 'contradicts', 'more', 'less', 'agree', 'disagree', 'forecasts', 'quotes', 'dates'].includes(g)) { const mixed = g === 'forecasts' && (i.kind === 'idea' || i.kind === 'belief'); out.push(box(g, g === 'dates' && links.length === 1 ? 'Next date' : titleOf(s, i, g), links, !mixed)); continue; }
     if (g === 'ideas') { for (const [kind, ls] of by(l => x.item.get(l.to)!.kind)) { const heads = new Set(ls.map(l => l.head)), t = exact(i, kind) ?? (heads.size === 1 ? ls[0].head : undefined); out.push(box(g, t ?? { topic: 'Topics', idea: 'Ideas', belief: 'Beliefs', lead: 'Leads' }[kind as string] ?? titleOf(s, i, g), ls, !!t, ICON[kind], MOST, `${g}-${kind}`)); } continue; }
     const heads = by(l => l.head), exactly = heads.size === 1 && links[0].head;
-    if (g === 'supply' && !exactly && heads.size <= 4 && i.kind !== 'topic') { for (const [h, ls] of heads) out.push(box(g, h ?? titleOf(s, i, g), ls, !!h, undefined, MOST, `${g}-${h}`)); continue; }
+    if (g === 'supply' && !exactly && heads.size <= 4 && i.kind !== 'topic') { for (const [h, ls] of heads) out.push(box(g, h ?? (ls.every(l => l.when === 'plan') ? OPEN_HEAD : titleOf(s, i, g)), ls, !!h, undefined, MOST, `${g}-${h}`)); continue; }
     out.push(box(g, titleOf(s, i, g), links, !!exactly));
   }
   return { boxes: out, above: top && one(top), below: end && one(end) };
