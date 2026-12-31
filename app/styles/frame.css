@@ -9,7 +9,7 @@
 .x-brand b { display: block; font-size: var(--t-card); font-weight: 600; line-height: 20px; } .x-brand span { display: block; font-size: var(--t-detail); line-height: 16px; color: var(--muted); }
 .x-menu :is(a:not(.x-brand), button) { flex: none; width: 100%; height: 36px; display: flex; align-items: center; gap: var(--sp-9); padding: 0 var(--sp-4); background: none; border: 0; color: var(--muted); font-size: var(--t-body); line-height: 20px; text-align: left; }
 .x-menu :is(a:not(.x-brand), button):hover { color: var(--text); background: var(--surface-2); }
-.x-menu a[aria-current='page'] { color: var(--text); background: var(--surface-3); }
+.x-menu a[aria-current] { color: var(--text); background: var(--surface-3); }
 /* the page says what kind of item it shows, and the menu marks that kind */
 :is(.x-app:has(.x-grid[data-kind='theme']) .x-menu a[data-kind='theme'], .x-app:has(.x-grid[data-kind='idea']) .x-menu a[data-kind='idea'], .x-app:has(.x-grid[data-kind='belief']) .x-menu a[data-kind='belief'], .x-app:has(.x-grid[data-kind='company']) .x-menu a[data-kind='company'], .x-app:has(.x-grid[data-kind='topic']) .x-menu a[data-kind='topic'], .x-app:has(.x-grid[data-kind='fact']) .x-menu a[data-kind='fact'], .x-app:has(.x-grid[data-kind='signal']) .x-menu a[data-kind='signal'], .x-app:has(.x-grid[data-kind='date']) .x-menu a[data-kind='date'], .x-app:has(.x-grid[data-kind='gov']) .x-menu a[data-kind='gov'], .x-app:has(.x-grid[data-kind='place']) .x-menu a[data-kind='place'], .x-app:has(.x-grid[data-kind='person']) .x-menu a[data-kind='person'], .x-app:has(.x-grid[data-kind='forecast']) .x-menu a[data-kind='forecast']) { color: var(--text); background: var(--surface-3); }
 .x-menu .n { margin-left: auto; font: var(--t-detail) var(--font-mono); font-variant-numeric: tabular-nums; } .x-menu a.none:not([aria-current]) { color: var(--faint); }
@@ -27,7 +27,7 @@
 .x-views a:hover { color: var(--text); } .x-views a[aria-current] { background: var(--text); color: var(--bg); }
 .x-phone { display: none; }
 .x-main { padding: var(--sp-5); } .x-main > * { max-width: 1520px; margin-inline: auto; }
-.x-main:has(> .page, > .net) { padding: 0; } .x-main:has(> .page, > .net) > * { max-width: none; }
+.x-main:has(> .net) { padding: 0; } .x-main:has(> .net) > * { max-width: none; }
 
 @media (max-width: 1180px) { .x-themes { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
 @media (max-width: 820px) {

@@ -1,7 +1,7 @@
 /** One item in Explore: what it is, how much is linked to it, and then every group of links as a panel of its own. */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { IconName } from '@/lib/explore/icons';
+import type { IconName, MarkName } from '@/lib/explore/icons';
 import { FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, type Joined } from './build';
@@ -68,17 +68,17 @@ export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   );
 }
 /** The first row of any page: what it is on the left, numbers on the right. */
-export const Hero = ({ icon, word, side, title, about, boxes, sum, children }: { icon: IconName; word: ReactNode; side?: ReactNode; title: string; about?: string; boxes: Box[]; sum: string; children: ReactNode }) => (
+export const Hero = ({ icon, word, side, title, about, boxes, sum, mark, children }: { icon: IconName; word: ReactNode; side?: ReactNode; title: string; about?: string; boxes: Box[]; sum: string; /** Its icon, where the numbers are not links. */ mark?: IconName; children: ReactNode }) => (
   <Row cols={[2, 1]} className="x-top">
     <div className="x-id">
       <div className="x-kind"><Ico n={icon} />{typeof word === 'string' ? <span>{word}</span> : word}{side && <span className="x-side">{side}</span>}</div>
       <div className="x-title"><h1>{title}</h1>{about && <p>{about}</p>}</div>
       {boxes.length > 0 && <Boxes boxes={boxes} />}
     </div>
-    <div className="x-sum"><div className="x-ph"><Tile n="link" tone="link" /><h2>{sum}</h2></div>{children}<Fill /></div>
+    <div className="x-sum"><div className="x-ph"><Tile n={mark ?? 'link'} tone={mark ? undefined : 'link'} /><h2>{sum}</h2></div>{children}<Fill /></div>
   </Row>
 );
-export const Counts = ({ list }: { list: { tone?: Group; icon?: IconName; label: string; n: number | string; href?: string }[] }) => (
+export const Counts = ({ list }: { list: { tone?: Group; icon?: IconName | MarkName; label: string; n: number | string; href?: string }[] }) => (
   <ul className={cx('x-counts', list.length > 4 && 'two')}>{list.map(c => <li key={c.label}>{c.icon ? <Ico n={c.icon} /> : <i className={`t-${c.tone}`} />}{c.href?.startsWith('/') ? <Link href={c.href} prefetch={false}>{c.label}</Link> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}<b>{c.n}</b></li>)}{list.length > 4 && list.length % 2 === 1 && <li className="x-fill" aria-hidden="true" />}</ul>
 );
 

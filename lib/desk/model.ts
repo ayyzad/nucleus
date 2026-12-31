@@ -72,9 +72,6 @@ export const forVisitors = (d: Desk): Desk => ({
 });
 
 /** What the <Ent> link needs. */
-export const entOf = (m: DeskModel, id: string) => { const n = m.node.get(id)!; return { id, name: n.name, kind: n.kind, ticker: n.ticker, focus: false }; };
-/** The words for a link, read from one end. */
-export const tieWords = (m: DeskModel, t: Tie, from: string) => { const v = m.d.world.verbs[t.type]; return t.from === from ? v.say : v.back; };
 /** Not over yet on the day of the data. A date known only to the month counts until the month is over. */
 export const ahead = (m: DeskModel, x: { on: string }) => x.on >= m.asOf.slice(0, x.on.length);
 export const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };

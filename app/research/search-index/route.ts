@@ -1,21 +1,24 @@
 import type { SearchItem } from '@/components/ctx';
-import { VERDICTS } from '@/components/desk/bits';
 import { readable } from '@/lib/desk/page';
-import { human } from '@/lib/format';
-import { DESK, deskNav } from '@/lib/nav';
+import { explore, linkCount, LISTS, type Kind } from '@/lib/explore/model';
+import { to } from '@/lib/explore/scope';
+import { shelves } from '@/lib/explore/shelf';
 
 export const dynamic = 'force-dynamic';
 
+/** A signal is found by its topic, so it is not in here twice. */
+const KINDS: Kind[] = ['theme', 'idea', 'company', 'topic', 'person', 'belief', 'gov', 'place', 'lead', 'forecast', 'date', 'cause', 'fact', 'quote'];
 export async function GET() {
   const m = await readable();
   if (!m) return Response.json({ error: 'Sign in first.' }, { status: 401 });
-  const { d } = m, plain = { kind: null, ticker: null, focus: false, deg: 0 };
+  const x = explore(m), plain = { kind: null, ticker: null, focus: false, deg: 0 }, page = (path: string, name: string, icon: SearchItem['icon']): SearchItem => ({ ...plain, id: `p:${path}`, name, hint: 'Page', href: to(path), icon });
   const items: SearchItem[] = [
-    ...deskNav(d).flatMap(g => g.items).map(i => ({ ...plain, id: i.href, name: i.label, hint: 'Page', href: i.href })),
-    ...m.nodes.map(n => ({ id: n.id, name: n.name, hint: n.kind === 'idea' ? `Idea, ${VERDICTS[m.idea.get(n.id)!.verdict].name.toLowerCase()}` : human(n.type), href: n.kind === 'idea' ? `${DESK}/ideas/${n.id}` : `${DESK}/entities/${n.id}`, kind: n.kind, ticker: n.kind === 'idea' ? m.idea.get(n.id)!.ticker ?? null : n.ticker, focus: false, deg: n.deg })),
-    ...d.calls.map(c => ({ ...plain, id: `f:${c.id}`, name: c.says, hint: `Forecast by ${m.thing.get(c.who)!.name}`, href: `${DESK}/forecasts/${c.id}` })),
-    ...d.methods.map(x => ({ ...plain, id: `m:${x.id}`, name: x.name, hint: 'Method', href: `${DESK}/methods/${x.id}` })),
-    ...d.videos.map(v => ({ ...plain, id: `v:${v.id}`, name: v.title, hint: 'Video', href: `${DESK}/videos?q=${encodeURIComponent(v.title)}` })),
+    ...LISTS.filter(l => x.all[l.kind].length).map(l => page(l.path, l.label, l.icon)),
+    page('library', 'Library', 'library'), page('network', 'Whole map', 'map'), page('how-it-works', 'How This All Works', 'help'),
+    ...shelves(m.d).map(b => page(b.path, b.name, b.icon)),
+    ...KINDS.flatMap(k => x.all[k]).map(i => ({ ...plain, id: i.key, name: i.name, hint: i.word, href: to(i.path), icon: i.icon, ticker: i.ticker ?? null, deg: linkCount(x, i.key) })),
+    ...m.d.methods.map(o => ({ ...plain, id: `m:${o.id}`, name: o.name, hint: 'Method', href: to(`methods/${o.id}`), icon: 'flask' as const })),
+    ...m.d.videos.map(v => ({ ...plain, id: `v:${v.id}`, name: v.title, hint: 'Video', href: to(`videos?q=${encodeURIComponent(v.title)}`), icon: 'play' as const })),
   ];
   return Response.json(items, { headers: { 'cache-control': 'private, no-store' } });
 }

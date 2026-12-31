@@ -11,7 +11,7 @@ import { Command, flipTheme, Logo } from '@/components/Shell';
 import { Icon } from '@/components/ui';
 import type { IconName } from '@/lib/explore/icons';
 import { to } from '@/lib/explore/scope';
-import { DESK } from '@/lib/nav';
+import { DESK, SHELVES } from '@/lib/nav';
 import { HINT } from '@/lib/updates/session';
 import { cx, Ico, Sprite } from './parts';
 
@@ -33,7 +33,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
     return () => window.removeEventListener('keydown', key);
   }, []);
   const known = themes.find(t => t.id === theme), shown = themes.filter(t => t.top || t.id === theme);
-  const at = (p: string) => (path === `/${p}` ? 'page' as const : undefined);
+  const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
     <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n}</span>}</Link>
   );

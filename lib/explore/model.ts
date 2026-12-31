@@ -50,7 +50,7 @@ export const LISTS: { kind: Kind; path: string; label: string; icon: IconName; /
   { kind: 'forecast', path: 'forecasts', label: 'Forecasts', icon: 'forecast', what: 'What somebody else expects by a certain day. Not our view' },
 ];
 
-const OF: Record<Thing['type'], [Kind, IconName, string]> = {
+export const OF: Record<Thing['type'], [Kind, IconName, string]> = {
   company: ['company', 'company', 'Company'], topic: ['topic', 'topic', 'Topic'], person: ['person', 'person', 'Person'], facility: ['place', 'place', 'Place'],
   agency: ['gov', 'gov', 'Public agency'], program: ['gov', 'gov', 'Government program'], country: ['gov', 'gov', 'Country'], law: ['gov', 'law', 'Law'],
 };

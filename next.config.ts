@@ -6,6 +6,8 @@ const config: NextConfig = {
   basePath: BASE_PATH,
   // the site used to be at the top of its address, so links to a page there still lead to it
   redirects: async () => [
+    // three lists of the research were renamed
+    ...[['needs', 'signals'], ['evidence', 'facts'], ['entities', 'companies']].map(([was, is]) => ({ source: `/research/${was}`, destination: `/research/${is}`, permanent: false })),
     { source: '/', destination: BASE_PATH, basePath: false, permanent: false },
     { source: `/:path((?!${BASE_PATH.slice(1)}(?:/|$)|_next/).+)`, destination: `${BASE_PATH}/:path`, basePath: false, permanent: false },
   ],

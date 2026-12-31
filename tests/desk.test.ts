@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { loose, merged, parseDesk } from '@/lib/desk/check';
-import { ahead, deskModel, entOf, finder, forVisitors, hostOf, tieWords } from '@/lib/desk/model';
+import { ahead, deskModel, finder, forVisitors, hostOf } from '@/lib/desk/model';
 import { deskFiles } from '@/lib/desk/store';
 import { EMPTY, PARTS, type Desk } from '@/lib/desk/types';
-import { deskNav } from '@/lib/nav';
+import { shelves } from '@/lib/explore/shelf';
 import { ChangesetError } from '@/lib/updates/apply';
 import { fileStore } from '@/lib/updates/store';
 
@@ -68,14 +68,13 @@ test('visitors get no links to pages that only their owner can open', () => {
   d.reports.push({ ...d.reports[0], url: shut }); d.studies[0].page = shut; d.studies[1].page = open; d.programs[0].pages = [{ title: 'Shut', url: shut }, { title: 'Open', url: open }]; d.facts[0].src = [{ url: shut }, { url: open }];
   const seen = forVisitors(d); assert.ok(JSON.stringify(d).includes('claude.ai')); assert.ok(!JSON.stringify(seen).includes('claude.ai'));
   assert.equal(seen.reports.length, d.reports.length - 1); assert.equal(seen.studies[1].page, open); assert.deepEqual(seen.programs[0].pages.map(p => p.title), ['Open']); assert.deepEqual(seen.facts[0].src, [{ url: open }]);
-  assert.deepEqual(problems(() => parseDesk(seen)), ''); assert.ok(deskNav(d).some(g => g.items.some(x => x.label === 'Reports'))); assert.ok(!deskNav({ ...d, reports: [] }).some(g => g.items.some(x => x.label === 'Reports')));
+  assert.deepEqual(problems(() => parseDesk(seen)), ''); assert.ok(shelves(d).some(b => b.path === 'reports')); assert.ok(!shelves({ ...d, reports: [] }).some(b => b.path === 'reports'), 'no page in the Library that would be empty');
 });
 
 test('the pages find what belongs to a thing, and every date comes in order', () => {
   const m = deskModel(raw(), true), i = m.d.ideas.ideas.find(x => x.company)!;
   assert.ok(m.ideas.get(i.company!)!.some(x => x.id === i.id)); i.needs.forEach(n => assert.ok(m.ideas.get(n)!.some(x => x.id === i.id)));
-  assert.ok(m.edges.every(e => m.node.has(e.from) && m.node.has(e.to))); assert.equal(entOf(m, i.company!).kind, m.thing.get(i.company!)!.ticker ? 'listed' : 'private');
-  const t = m.d.world.ties[0], v = m.d.world.verbs[t.type]; assert.equal(tieWords(m, t, t.from), v.say); assert.equal(tieWords(m, t, t.to), v.back);
+  assert.ok(m.edges.every(e => m.node.has(e.from) && m.node.has(e.to)));
   assert.ok(m.edges.every(e => e.verb), 'the maps use the words of the file, not the name of the link type');
   assert.deepEqual(m.dates.map(d => d.on), m.dates.map(d => d.on).sort()); assert.ok(m.dates.some(d => d.kind === 'idea' && d.idea === i.id));
   assert.ok(i.decide && !m.dates.some(d => d.on === i.decide && d.idea), 'the day to decide by is on no page');

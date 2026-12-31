@@ -1,4 +1,4 @@
-/* The research that is not about one industry: charts over time, pushes on needs, quotes. */
+/* The research that is not about one industry: charts over time, sources and sums. */
 .time { display: grid; gap: var(--sp-2); }
 .time-at { position: relative; }
 .time svg { display: block; touch-action: pan-y; } .time text { font: var(--t-detail) var(--font-mono); fill: var(--faint); }
@@ -7,14 +7,6 @@
 .time .run { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; } .time .run.part { stroke-dasharray: 3 4; }
 .time circle { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
 .time-tip { position: absolute; top: var(--sp-3); display: grid; pointer-events: none; white-space: nowrap; }
-.pushes > li { grid-template-columns: minmax(0, 1fr) 96px 72px; align-items: center; } .pushes > li > :last-child { text-align: right; }
-.beliefs > li { padding: var(--sp-3) var(--sp-4); }
-.push { position: relative; display: block; height: 12px; min-width: 72px; background: linear-gradient(var(--line-strong), var(--line-strong)) 50% 0 / 1px 100% no-repeat; }
-.push i { position: absolute; top: 1px; bottom: 1px; left: calc(50% + 1px); width: var(--w); background: var(--s-3); } .push i.less { left: auto; right: calc(50% + 1px); background: var(--s-1); }
-.said { margin: 0; padding-left: var(--sp-3); border-left: 2px solid var(--line-strong); color: var(--muted); }
-.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
 .even > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.refs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); } .ev .refs > a:first-child { color: var(--accent); font-weight: 400; }
 .cites { display: inline-flex; flex-wrap: wrap; gap: 0 var(--sp-1); }
 .sum { font: var(--t-detail) var(--font-mono); overflow-wrap: anywhere; }
-@media (max-width: 760px) { .pushes > li { grid-template-columns: minmax(0, 1fr) 72px; } .pushes > li > :last-child { display: none; } }

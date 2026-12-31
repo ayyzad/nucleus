@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext } from 'react';
 import type { EdgeCategory, LensGroup } from '@/industries/types';
-import type { IconName } from '@/lib/explore/icons';
+import type { IconName, MarkName } from '@/lib/explore/icons';
 import type { Kind } from '@/lib/types';
 
 export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'support' | 'band' }
@@ -18,7 +18,7 @@ export interface IndustryCtx {
   focus: { name: string; slug: string } | null;
   sample: boolean;
 }
-export interface SearchItem { id: string; name: string; hint: string; href: string; kind: Kind | null; /** From the research: its own icon instead of the mark of its kind. */ icon?: IconName; ticker: string | null; focus: boolean; deg: number }
+export interface SearchItem { id: string; name: string; hint: string; href: string; kind: Kind | null; /** From the research: its own icon instead of the mark of its kind. */ icon?: IconName | MarkName; ticker: string | null; focus: boolean; deg: number }
 
 const Ctx = createContext<IndustryCtx | null>(null);
 export const IndustryProvider = Ctx.Provider;

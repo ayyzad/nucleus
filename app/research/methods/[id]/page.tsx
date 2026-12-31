@@ -1,22 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Cites, Result } from '@/components/desk/bits';
-import { Cell, Grid, Head, Section } from '@/components/layout';
+import { Top } from '@/components/explore/Library';
+import { Cell, Grid, Section } from '@/components/layout';
 import { desk } from '@/lib/desk/page';
 import { fmtDate } from '@/lib/format';
-import { DESK } from '@/lib/nav';
 
 type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> { const { id } = await params; return { title: (await desk(`/methods/${id}`)).d.methods.find(s => s.id === id)?.name }; }
 
 export default async function One({ params }: P) {
-  const { id } = await params, { d } = await desk(`/methods/${id}`), x = d.methods.find(s => s.id === id);
+  const { id } = await params, m = await desk(`/methods/${id}`), { d } = m, x = d.methods.find(s => s.id === id);
   if (!x) notFound();
   const videos = d.videos.filter(v => x.videos.includes(v.id));
   return (
     <div className="page">
-      <Head title={x.name} crumb={<><Link href={`${DESK}/methods`}>Methods</Link><span>{x.topic}</span>{x.result && <Result v={x.result} />}</>}>{x.use}</Head>
+      <Top m={m} at="methods" title={x.name} crumb={<><span>{x.topic}</span>{x.result && <Result v={x.result} />}</>}>{x.use}</Top>
       <Grid cols={2} className="even">
         {x.formulas.length > 0 && <Cell title="Formula">{x.formulas.map((f, i) => <p className="sum" key={i}>{f}</p>)}</Cell>}
         {(x.rule || x.checks?.length) && <Cell title="What our test found">{x.rule && <p>{x.rule}</p>}{x.checks && <ul className="plain">{x.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>}</Cell>}

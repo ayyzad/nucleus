@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Result } from '@/components/desk/bits';
-import { Cell, Grid, Head, Section } from '@/components/layout';
+import { Top } from '@/components/explore/Library';
+import { Cell, Grid, Section } from '@/components/layout';
 import { Markdown } from '@/components/Markdown';
 import { HeadRow, Row, Table } from '@/components/Table';
 import { desk } from '@/lib/desk/page';
@@ -11,11 +12,11 @@ type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> { const { id } = await params; return { title: (await desk(`/programs/${id}`)).d.programs.find(s => s.id === id)?.name }; }
 
 export default async function One({ params }: P) {
-  const { id } = await params, { d } = await desk(`/programs/${id}`), p = d.programs.find(x => x.id === id);
+  const { id } = await params, m = await desk(`/programs/${id}`), p = m.d.programs.find(x => x.id === id);
   if (!p) notFound();
   return (
     <div className="page">
-      <Head title={p.title} crumb={<><span>{p.name}</span><span className="num">{fmtDate(p.on)}</span></>}>{p.state}</Head>
+      <Top m={m} at={`programs/${id}`} title={p.title} crumb={fmtDate(p.on)}>{p.state}</Top>
       <Section title="What held up and what did not"><Table><thead><HeadRow><th>Claim</th><th>Result</th><th>Why</th></HeadRow></thead>
         <tbody>{p.claims.map((c, i) => <Row key={i}><td className="subj wide">{c.says}</td><td><Result v={c.result} /></td><td className="wide muted">{c.why}</td></Row>)}</tbody></Table></Section>
       {p.body && <Markdown report text={p.body} />}
