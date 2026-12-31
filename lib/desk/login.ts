@@ -1,13 +1,16 @@
-/** A login of its own for a program that brings research. It reads and writes the table desk, and nothing else in the database. */
+/**
+ * A login of its own for a program that brings research. It reads and writes the table desk, and keeps tables of its own in
+ * the schema `research`, where that program can put every item in a row. It reaches nothing else in the database.
+ */
 import { randomBytes } from 'node:crypto';
 import { sql } from '@/lib/updates/pg';
 
-export const LOGIN = 'research_writer';
+export const LOGIN = 'research_writer', TABLES = 'research';
 /**
  * Makes the login, or gives it a new password so that the old one stops working. Returns its connection string.
  * It has to be made this way: a login from a host's own page may be allowed everything.
  */
-export async function researchLogin(url: string, login = LOGIN): Promise<string> {
+export async function researchLogin(url: string, login = LOGIN, tables = TABLES): Promise<string> {
   const db = sql(url), at = new URL(url), password = randomBytes(33).toString('base64url');
   await db.setup();
   await db.tx(async q => {
@@ -16,8 +19,9 @@ export async function researchLogin(url: string, login = LOGIN): Promise<string>
     await q(`${there ? 'alter' : 'create'} role ${login} with login password '${password}'`);
     await q(`grant usage on schema ${(await q<{ s: string }>('select quote_ident(current_schema()) as s'))[0].s} to ${login}`);
     await q(`grant select, insert, delete on desk to ${login}`);
+    await q(`create schema if not exists ${tables}`); await q(`grant usage, create on schema ${tables} to ${login}`);
     // what an extension brings along is open to every login and holds none of the data
-    const more = await q<{ name: string }>(`select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg\\_%' and c.relkind in ('r', 'p', 'v', 'm', 'f') and c.relname <> 'desk' and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e') and has_table_privilege('${login}', c.oid, 'select, insert, update, delete, truncate')`);
+    const more = await q<{ name: string }>(`select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg\\_%' and c.relkind in ('r', 'p', 'v', 'm', 'f') and c.relname <> 'desk' and n.nspname <> '${tables}' and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e') and has_table_privilege('${login}', c.oid, 'select, insert, update, delete, truncate')`);
     if (more.length) throw new Error(`${login} could also reach ${more.map(m => m.name).join(', ')}. Nothing was changed.`);
   });
   at.username = login; at.password = password;

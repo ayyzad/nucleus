@@ -127,15 +127,17 @@ test('research: old loads go, but never the only copy of a part', { skip }, asyn
 });
 
 test('the login for a program reads and writes the research and nothing else', { skip }, async () => {
-  const mine = new URL(url!), login = `${space}_writer`; mine.searchParams.set('options', `-c search_path=${space}`);
+  const mine = new URL(url!), login = `${space}_writer`, tables = `${space}_tables`; mine.searchParams.set('options', `-c search_path=${space}`);
   try {
-    const first = await researchLogin(mine.href, login), second = await researchLogin(mine.href, login);
+    const first = await researchLogin(mine.href, login, tables), second = await researchLogin(mine.href, login, tables);
     assert.notEqual(new URL(first).password, new URL(second).password, 'made again, it has a new password'); assert.ok(new URL(second).password.length > 40);
     const c = new Client({ connectionString: second.replace('sslmode=require', 'sslmode=verify-full') }); await c.connect();
     try {
       await c.query('begin'); await c.query('lock table desk in exclusive mode'); await c.query(`insert into desk (part, version, note, data) values ('about', 9999, 'x', '{}')`); await c.query('delete from desk where version = 9999'); await c.query('commit');
+      await c.query(`create table ${tables}.companies (id text)`); await c.query(`insert into ${tables}.companies values ('a')`);
+      await researchLogin(mine.href, login, tables); // its own tables do not stop a new password
       for (const q of ['select 1 from entities', 'select 1 from settings', 'delete from sources', `update desk set note = 'x'`, 'truncate desk', 'drop table desk', 'create table more (a int)', `create role other`]) await assert.rejects(c.query(q), /denied|must be owner/, q);
     } finally { await c.end(); }
-  } finally { await admin.query(`revoke all on ${space}.desk from ${login}`); await admin.query(`revoke all on schema ${space} from ${login}`); await admin.query(`drop role ${login}`); }
+  } finally { await admin.query(`drop schema if exists ${tables} cascade`); await admin.query(`revoke all on ${space}.desk from ${login}`); await admin.query(`revoke all on schema ${space} from ${login}`); await admin.query(`drop role ${login}`); }
   assert.equal(webAddress('postgresql://a:b@ep-cool-sun-123-pooler.c-2.eu-central-1.aws.neon.tech/db?sslmode=require'), 'api.c-2.eu-central-1.aws.neon.tech');
 });

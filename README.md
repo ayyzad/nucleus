@@ -128,6 +128,8 @@ npm run db -- research-login
 
 A login made on Neon's own page may do everything, so use this one. Run it again for a new password. A program that can only make web requests sends its SQL to `/sql` at the address the command names, with the connection string in the header `Neon-Connection-String`. Check the file first, the way `lib/desk/check.ts` does, because the database itself takes anything. The site shows what is new after the next daily job.
 
+The login can also make tables in the schema `research`, for instance with one row per company, person and fact, so that you can look through them on your database’s page. The site does not read those, only `desk`.
+
 **Who can see it.** The same people who can see the rest: everyone with `PUBLIC_SITE=1`, otherwise whoever has the password. Once research is loaded, the home page opens here. So keep private things out of the file. Two things are taken care of: the format has no place for what is said in someone else’s video, so a file with a transcript is refused, and links to pages on claude.ai show only while you are signed in, because those pages open only for people they are shared with.
 
 ## What is public and what is not
