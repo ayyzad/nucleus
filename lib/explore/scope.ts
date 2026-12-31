@@ -1,6 +1,6 @@
 /** Where the reader is: which theme is open and how items are shown. Every link on a page is made here, so the theme stays open from one item to the next. */
 import { DESK } from '@/lib/nav';
-import type { Explore, Item } from './model';
+import { themeAt, type Explore, type Item } from './model';
 
 export type ViewName = 'explore' | 'map' | 'page';
 export interface Scope { x: Explore; theme?: string; view: ViewName }
@@ -9,7 +9,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export function scope(x: Explore, params: Params, theme?: string): Scope {
   const t = theme ?? one(params.theme), v = one(params.view);
-  return { x, theme: x.themes.some(o => o.id === t) ? t : undefined, view: v === 'map' || v === 'page' ? v : 'explore' };
+  return { x, theme: themeAt(x, t) ? t : undefined, view: v === 'map' || v === 'page' ? v : 'explore' };
 }
 /** An address inside the research. `path` may bring a question mark of its own. */
 export function to(path: string, theme?: string, view: ViewName = 'explore') {

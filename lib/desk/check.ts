@@ -28,6 +28,7 @@ export function loose(d: Desk): string[] {
   for (const q of d.compass.questions) need(`question ${q.id}`, 'thing', things, q.about);
   const themes = new Set(d.themes.map(t => t.id)), views = new Set([...beliefs, ...d.grades.map(g => g.id)]);
   const near = (from: string, x: { themes?: Near }) => need(from, 'theme', themes, Object.keys(x.themes ?? {}));
+  for (const t of d.themes) need(`theme ${t.id}`, 'broad theme', new Set(d.themes.filter(o => o.broad).map(o => o.id)), t.in ? [t.in] : []);
   for (const t of d.world.things) near(`thing ${t.id}`, t);
   for (const f of d.facts) near(`fact ${f.id}`, f);
   for (const i of [...d.ideas.ideas, ...d.ideas.leads, ...d.calls]) near(i.id, i);
