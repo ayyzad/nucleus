@@ -45,8 +45,16 @@ create index finding_changes_finding on research.finding_changes (finding_id);
 
 -- a belief that people or numbers disagree on
 alter table research.beliefs
+  add column stand text check (stand in ('agreed', 'contested')),
   add column open_question text,
-  add column settled_by text,
-  add column question_state text check (question_state in ('open', 'settled'));
+  add column would_settle text,
+  add column question_state text check (question_state in ('open', 'settled')),
+  add column settled_on date,
+  add column settled_by text references research.facts deferrable initially deferred;
+comment on column research.beliefs.stand is 'agreed or contested, empty while too little is known to say';
 comment on column research.beliefs.open_question is 'What the two sides of this belief disagree on';
-comment on column research.beliefs.settled_by is 'What would answer the open question';
+comment on column research.beliefs.would_settle is 'What would answer the open question';
+comment on column research.beliefs.settled_by is 'The fact that answered it';
+
+create table research.outside_views (id text primary key references research.items deferrable initially deferred, says text not null);
+comment on table research.outside_views is 'Views of banks and others that agree or disagree with a belief and have no other place. The side is in links, the page in source_quotes';
