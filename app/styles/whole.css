@@ -1,0 +1,22 @@
+/* The map of everything: components/explore/Whole.tsx. The lines have the colours of the groups of links, as on every other page. */
+.x-whole { height: calc(100dvh - 72px - 2 * var(--sp-5)); min-height: 560px; background: var(--x-grid); }
+.x-whole { --c-supply: var(--x-supply); --c-own: var(--x-own); --c-fund: var(--x-fund); --c-also: var(--x-fund); --c-comp: var(--x-comp); --c-rules: var(--x-rules); --c-ideas: var(--x-ideas); --c-agree: var(--x-supports); --c-disagree: var(--x-contradicts); --c-supports: var(--x-supports); --c-contradicts: var(--x-contradicts); --c-forecasts: var(--x-own); --c-mentions: var(--x-tie); }
+.x-whole-b { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: var(--sp-8) var(--sp-9); border-bottom: 1px solid var(--line); } .x-whole-b .pick-in { flex: none; width: 216px; margin-left: auto; }
+.x-kinds { display: flex; flex-wrap: wrap; }
+.x-kinds button { flex: none; display: flex; align-items: center; gap: var(--sp-8); height: 32px; padding: 0 var(--sp-9); background: none; border: 0; font-size: var(--t-body); line-height: 20px; color: var(--text); white-space: nowrap; } .x-kinds button:hover { background: var(--surface-2); } .x-kinds button > span { font: var(--t-detail) var(--font-mono); color: var(--muted); } .x-kinds button[aria-pressed='false'], .x-kinds button[aria-pressed='false'] > span { color: var(--faint); } .x-kinds button[aria-pressed='false'] { text-decoration: line-through; }
+.x-whole-m { flex: 1; display: flex; min-height: 0; } .x-whole-c { flex: 1; min-width: 0; position: relative; } .x-whole-c { --bg: var(--x-grid); }
+/* a name lies over the squares near it */
+.x-whole-c .lb-on:not(.is-hl) { z-index: 2 !important; }
+.x-whole > .flow-read { height: 45px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 28px; }
+.x-spot { width: 100%; height: 100%; display: grid; place-items: center; background: var(--tone); color: var(--x-on); } .x-spot .x-i { width: 62%; height: 62%; } .is-sel .x-spot { outline: 3px solid var(--text); outline-offset: 3px; }
+.x-whole-p { width: 340px; flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--x-grid); }
+.x-whole-h { display: grid; grid-template-columns: 16px minmax(0, 1fr) 24px; align-items: center; gap: var(--sp-1) var(--sp-9); padding: var(--sp-10) var(--sp-4); border-bottom: 1px solid var(--line); } .x-whole-h h2 { font-size: var(--t-body); font-weight: 600; line-height: 20px; letter-spacing: 0; } .x-whole-h > .x-i { color: var(--muted); } .x-whole-h button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--muted); } .x-whole-h button:hover { color: var(--text); } .x-whole-h p { grid-column: 2 / -1; line-height: 20px; color: var(--muted); }
+.x-whole-l { flex: 1; overflow-y: auto; } .x-whole-l > div { border-bottom: 1px solid var(--line); padding: var(--sp-3) var(--sp-4) var(--sp-3); } .x-whole-l .x-legs { margin-top: var(--sp-1); padding-left: var(--sp-6); } .x-whole-l .x-leg { height: 30px; }
+.x-whole-g { display: flex; align-items: center; gap: var(--sp-9); } .x-whole-g h3 { flex: 1; font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; } .x-whole-g > span:last-child { color: var(--muted); }
+.x-whole-go { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-8); height: 44px; padding: 0 var(--sp-4); border-top: 1px solid var(--line); color: var(--muted); margin-top: -1px; } .x-whole-go:hover { color: var(--text); }
+.x-whole-k { flex: none; gap: 0; } .x-whole-k > :is(button, span) { padding: var(--sp-1) var(--sp-8); } .x-whole-k i { border-color: var(--tone); }
+@media (max-width: 1180px) { .x-whole-b { flex-wrap: wrap; } .x-whole-b .pick-in { margin-left: 0; } }
+@media (max-width: 820px) {
+  .x-whole { height: auto; min-height: 0; } .x-whole-m { flex-direction: column; } .x-whole-c { flex: none; height: 68dvh; } .x-whole-b .pick-in { width: 100%; order: -1; } .x-kinds { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .x-whole-p { width: auto; border-left: 0; border-top: 1px solid var(--line); } .x-whole-l { overflow: visible; }
+}

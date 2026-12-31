@@ -11,4 +11,4 @@ export function proxy(req: NextRequest) {
   to.pathname = '/login'; to.search = pathname === '/' ? '' : `?${new URLSearchParams({ next: pathname + search })}`;
   return NextResponse.redirect(to);
 }
-export const config = { matcher: ['/', '/((?!_next/static|_next/image|icon.svg).*)'] };
+export const config = { matcher: ['/', '/((?!_next/static|_next/image|icon.png|favicon.ico|apple-icon.png).*)'] };

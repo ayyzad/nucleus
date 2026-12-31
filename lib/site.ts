@@ -5,3 +5,7 @@
 export const BASE_PATH = '/investment-research';
 /** Links, the router and redirects add the path by themselves. Anything that goes around them, such as fetch, needs this. */
 export const full = (path: string) => BASE_PATH + path;
+
+/** What the site is called, in the two lines beside its logo. Change it here and it changes everywhere. */
+export const NAME = ['Neenan', 'Investment Research'] as const;
+export const SITE = NAME.join(' ');

@@ -76,8 +76,6 @@ export interface OverviewConfig {
 export interface IndustryConfig {
   /** URL segment: /[slug] */
   slug: string;
-  /** Product name in the header. */
-  name: string;
   /** Industry name, e.g. "Nuclear". */
   sector: string;
   headline: string;

@@ -30,6 +30,8 @@ export interface FlowProps {
   minimap?: boolean;
   /** Let the page scroll when the pointer is over a graph embedded in it. */
   embedded?: boolean;
+  /** The research's own map: lines without arrows, and nothing about how sure a link is. */
+  bare?: boolean;
   children?: ReactNode;
 }
 
@@ -51,7 +53,7 @@ const fit = (shape: Layout['shape']) => ({ padding: { top: '20px', bottom: shape
  */
 const OVER = 5;
 
-function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, labels = false, litLabels = false, trails, minimap = false, embedded = false, children }: FlowProps) {
+function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, labels = false, litLabels = false, trails, minimap = false, embedded = false, bare = false, children }: FlowProps) {
   const { categories, asOf } = useInd();
   const { fitView, getZoom, setViewport, setCenter, zoomIn, zoomOut } = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
@@ -135,7 +137,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
   return (
     <div ref={box} className={`flow${links.length < 70 ? ' sparse' : ''}${hover ? ' over' : ''}`} data-shape={layout.shape} data-lod={zoom < .5 ? 'low' : 'mid'} style={{ ['--inv' as string]: labelScale(zoom) }}>
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
-        {categories.map(c => <marker key={c.id} id={`ar-${c.id}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 .8 7 4 0 7.2z" style={{ fill: `var(${c.color})` }} /></marker>)}
+        {!bare && categories.map(c => <marker key={c.id} id={`ar-${c.id}`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 .8 7 4 0 7.2z" style={{ fill: `var(${c.color})` }} /></marker>)}
       </defs></svg>
       <ReactFlow<FlowNode, FlowEdge>
         nodes={shown} edges={shownLinks} onNodesChange={onNodesChange} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
@@ -155,7 +157,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
       {under && createPortal(
         <div className="flow-read" role="status">
           {h ? <><b>{h.name}</b>{h.ticker && <span className="tick"> {h.ticker}</span>} {h.type !== 'stage' && <span className="muted">{human(h.type)}, {h.deg} {h.deg === 1 ? 'link' : 'links'}{h.desc ? `. ${h.desc.length > 150 ? `${h.desc.slice(0, 150)}…` : h.desc}` : ''}</span>}</>
-            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {overEdge.say ? 'to' : relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b>{overEdge.say && ` ${overEdge.say}`} <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span></>}
+            : overEdge && <><b>{byId.get(overEdge.from)?.name}</b> {overEdge.say ? 'to' : overEdge.verb ?? relHuman(overEdge.type)} <b>{byId.get(overEdge.to)?.name}</b>{overEdge.say && ` ${overEdge.say}`} {!bare && <span className="muted">{human(overEdge.mod)}, {overEdge.conf} confidence{overEdge.note ? `. ${overEdge.note}` : ''}</span>}</>}
         </div>, under)}
       {children}
       <span className="sr">Data as of {fmtDate(asOf)}</span>

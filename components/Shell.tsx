@@ -7,20 +7,26 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { fmtDate } from '@/lib/format';
 import { adminNav, DESK, type NavItem } from '@/lib/nav';
-import { full } from '@/lib/site';
+import { full, NAME } from '@/lib/site';
 import { HINT } from '@/lib/updates/session';
 import { Choose, Press, Tip, TipPopup } from './controls';
 import { useInd, type SearchItem } from './ctx';
+import { Ico } from './explore/parts';
 import { FocusMark, Icon, KindMark } from './ui';
 
-const Logo = () => (
-  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <circle cx="16" cy="16" r="14" /><circle cx="16" cy="16" r="10" stroke="var(--accent)" strokeWidth="2.4" /><circle cx="16" cy="16" r="6.5" /><circle cx="16" cy="16" r="2.8" fill="var(--accent)" stroke="none" />
-  </svg>
-);
+/** Seven pieces that lock together. */
+const PIECES = 'M0-50V0l-43.3 25M0 0l43.3 25M0-150v50l-43.3 25M0-100l43.3 25M0 50v50l-43.3 25M0 100l43.3 25M-86.6-100v50l-43.3 25M-86.6-50l43.3 25M86.6-100v50l-43.3 25M86.6-50l43.3 25M-86.6 0v50l-43.3 25M-86.6 50l43.3 25M86.6 0v50l-43.3 25M86.6 50l43.3 25';
+export const Logo = () => <svg viewBox="-160 -172.5 320 320" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="33" strokeLinecap="round" strokeLinejoin="round"><path d={PIECES} /></svg>;
+export const Brand = ({ className, href }: { className: string; href: string }) => <Link className={className} href={href}><Logo /><div><b>{NAME[0]}</b><span>{NAME[1]}</span></div></Link>;
+
+export function flipTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('nucleus.theme', t); } catch { /* storage blocked */ }
+}
 
 export function Shell({ nav, industries, research, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; /** Who sees the way to all research: everyone once there is some, before that only whoever is signed in. */ research: 'open' | 'owner'; children: ReactNode }) {
-  const { name, slug, base, line, asOf, focus, sample } = useInd();
+  const { slug, base, asOf, focus, sample } = useInd();
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -45,16 +51,11 @@ export function Shell({ nav, industries, research, children }: { nav: { group: s
     window.addEventListener('keydown', key); window.addEventListener('nucleus:find', ask);
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('nucleus:find', ask); };
   }, []);
-  const flipTheme = () => {
-    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('nucleus.theme', t); } catch { /* storage blocked */ }
-  };
   // pages are the same for everyone, so the browser adds the admin links itself. A plain cookie says to; it opens nothing
   const [owner, setOwner] = useState(false), inside = path === `${base}/admin` || path.startsWith(`${base}/admin/`), at = base === DESK ? nav.length : nav.length - 1, groups = owner || inside ? [...nav.slice(0, at), adminNav(slug), ...nav.slice(at)] : nav;
   useEffect(() => { setOwner(document.cookie.split('; ').includes(`${HINT}=1`)); }, [path]);
   const on = (href: string) => (href === base || href === `${base}/admin` ? path === href : path === href || path.startsWith(`${href}/`));
-  const brand = <Link className="brand" href="/"><Logo /><div><b>{name}</b><span>{line}</span></div></Link>;
+  const brand = <Brand className="brand" href="/" />;
   const areas = [...(research === 'open' || owner || base === DESK ? [[DESK.slice(1), 'All research'] as [string, string]] : []), ...industries.map(i => [i.slug, i.sector] as [string, string])];
 
   const menu = <>
@@ -100,7 +101,7 @@ function score(i: SearchItem, q: string): number {
 }
 
 /** Finds things in every part of the site this reader can open, the current one first. */
-function Command({ areas, close }: { areas: [string, string][]; close: () => void }) {
+export function Command({ areas, close }: { areas: [string, string][]; close: () => void }) {
   const { slug, find } = useInd(), others = areas.filter(a => a[0] !== slug).map(a => a.join('|')).join('\n');
   const router = useRouter();
   const [items, setItems] = useState<SearchItem[] | null>(null);
@@ -112,20 +113,20 @@ function Command({ areas, close }: { areas: [string, string][]; close: () => voi
     const add = (more: SearchItem[]) => { if (live) setItems(had => [...had ?? [], ...more]); };
     get(slug).then(add).catch(() => setFailed(true));
     // the other parts only add to it, so one that does not answer is left out
-    others.split('\n').filter(Boolean).forEach(o => { const [s, name] = o.split('|'); get(s).then(list => add(list.map(i => ({ ...i, id: `${s}:${i.id}`, hint: `${name}: ${i.hint.toLowerCase()}`, focus: false })))).catch(() => {}); });
+    others.split('\n').filter(Boolean).forEach(o => { const [s, name] = o.split('|'); get(s).then(list => add(list.map(i => ({ ...i, id: `${s}:${i.id}`, hint: `${name}: ${i.hint.toLowerCase()}`, focus: false, away: true })))).catch(() => {}); });
     return () => { live = false; };
   }, [slug, others]);
   const hits = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
     if (!s) return items.filter(i => i.focus || i.hint === 'Page').sort((a, b) => b.deg - a.deg).slice(0, 12);
-    return items.map(i => ({ i, s: score(i, s) })).filter(x => x.s).sort((a, b) => b.s - a.s || b.i.deg - a.i.deg).slice(0, 30).map(x => x.i);
+    return items.map(i => ({ i, s: score(i, s) })).filter(x => x.s).map(x => (x.i.away ? { ...x, s: x.s - 25 } : x)).sort((a, b) => b.s - a.s || b.i.deg - a.i.deg).slice(0, 30).map(x => x.i);
   }, [items, q]);
   return (
     <Autocomplete.Root inline open items={hits} filteredItems={hits} mode="none" value={q} onValueChange={(v, e) => { if (e.reason === 'input-change') setQ(v); }} itemToStringValue={(i: SearchItem) => i.name} autoHighlight="always" keepHighlight>
       <Autocomplete.Input autoFocus aria-label="Search" placeholder={find} />
       <Autocomplete.Empty><p className="empty">{failed ? 'Search could not load. Check your connection and reopen it.' : items ? 'No match. Try a ticker or a shorter word.' : 'Loading…'}</p></Autocomplete.Empty>
-      <Autocomplete.List className="cmd-list">{(i: SearchItem) => <Autocomplete.Item key={i.id} value={i} className="cmd-one" onClick={() => { router.push(i.href); close(); }}>{i.kind ? <KindMark kind={i.kind} /> : <span className="k" />}<span className="nm">{i.name}</span>{i.ticker && <span className="tick">{i.ticker}</span>}{i.focus && <FocusMark />}<span className="t">{i.hint}</span></Autocomplete.Item>}</Autocomplete.List>
+      <Autocomplete.List className="cmd-list">{(i: SearchItem) => <Autocomplete.Item key={i.id} value={i} className="cmd-one" onClick={() => { router.push(i.href); close(); }}>{i.icon ? <Ico n={i.icon} /> : i.kind ? <KindMark kind={i.kind} /> : <span className="k" />}<span className="nm">{i.name}</span>{i.ticker && <span className="tick">{i.ticker}</span>}{i.focus && <FocusMark />}<span className="t">{i.hint}</span></Autocomplete.Item>}</Autocomplete.List>
     </Autocomplete.Root>
   );
 }

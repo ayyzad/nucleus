@@ -6,12 +6,13 @@ import { lines } from '@/lib/coverage';
 import { deals } from '@/lib/invest';
 import { headlines } from '@/lib/news';
 import { load, type PageProps } from '@/lib/page';
+import { SITE } from '@/lib/site';
 import { Head, Split } from '@/components/layout';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { ind } = await load(params), name = ind.sector.toLowerCase();
   return {
-    title: { absolute: `${ind.name}: ${(ind.overview?.headline ?? ind.headline).replace(/^./, c => c.toLowerCase())}` },
+    title: { absolute: `${SITE}: ${(ind.overview?.headline ?? ind.headline).replace(/^./, c => c.toLowerCase())}` },
     description: `See how the ${name} industry connects: companies, investors, people, deals and what is due next, with a source for every fact.`,
   };
 }

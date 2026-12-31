@@ -15,7 +15,6 @@ const always = (k: KnowledgeBase) =>
 
 export const nuclear: IndustryConfig = {
   slug: 'nuclear',
-  name: 'Nucleus',
   sector: 'Nuclear',
   headline: 'The nuclear fuel economy',
   description: 'Mining to megawatts: who makes, funds, licenses and buys each step, and what is due next.',

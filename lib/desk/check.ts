@@ -1,7 +1,7 @@
 /** The gate a research file must pass before it is kept: its format, then every id it mentions. */
 import { deskSchema } from '@/lib/schemas';
 import { ChangesetError } from '@/lib/updates/apply';
-import { EMPTY, PARTS, type Desk } from './types';
+import { EMPTY, PARTS, type Desk, type Near } from './types';
 
 const twice = (what: string, ids: string[]) => { const seen = new Set<string>(); return ids.filter(id => seen.has(id) || !seen.add(id)).map(id => `${what}: ${id} is there twice`); };
 
@@ -26,8 +26,18 @@ export function loose(d: Desk): string[] {
   for (const b of d.compass.beliefs) need(`belief ${b.id}`, 'thing', things, b.needs);
   for (const c of d.calls) { const at = `forecast ${c.id}`; need(at, 'thing', things, [c.who, ...c.about]); need(at, 'fact', facts, [...c.for, ...c.against, ...c.checks.map(x => x.fact)]); need(at, 'idea', ideas, c.would.map(w => w.idea)); need(at, 'belief', beliefs, c.would.map(w => w.belief)); }
   for (const q of d.compass.questions) need(`question ${q.id}`, 'thing', things, q.about);
+  const themes = new Set(d.themes.map(t => t.id)), views = new Set([...beliefs, ...d.grades.map(g => g.id)]);
+  const near = (from: string, x: { themes?: Near }) => need(from, 'theme', themes, Object.keys(x.themes ?? {}));
+  for (const t of d.world.things) near(`thing ${t.id}`, t);
+  for (const f of d.facts) near(`fact ${f.id}`, f);
+  for (const i of [...d.ideas.ideas, ...d.ideas.leads, ...d.calls]) near(i.id, i);
+  for (const x of d.dates) near(`date ${x.on}`, x);
+  for (const g of d.grades) { const at = `grade ${g.id}`; near(at, g); need(at, 'thing', things, [g.first]); need(at, 'fact', facts, [...g.for, ...g.against, ...g.parts.flatMap(p => p.facts)]); need(at, 'belief', views, g.from); }
+  for (const p of d.voices.people) need(`person ${p.id}`, 'thing', things, [p.id]);
+  for (const q of d.voices.quotes) { const at = `quote ${q.id}`; near(at, q); need(at, 'thing', things, [q.who, ...q.about]); need(at, 'belief', views, q.sides.map(s => s.belief)); need(at, 'fact', facts, [q.changed?.fact, q.checked?.fact]); }
   return [...bad, ...twice('things', [...d.world.things.map(t => t.id), ...d.ideas.ideas.map(i => i.id)]), ...twice('facts', d.facts.map(f => f.id)), ...twice('leads', d.ideas.leads.map(l => l.id)), ...twice('needs', d.needs.map(n => n.thing)), ...twice('views', d.market.views.map(v => v.id)),
-    ...twice('studies', d.studies.map(s => s.id)), ...twice('methods', d.methods.map(m => m.id)), ...twice('videos', d.videos.map(v => v.id)), ...twice('beliefs', d.compass.beliefs.map(b => b.id)), ...twice('forecasts', d.calls.map(c => c.id)), ...twice('programs', d.programs.map(p => p.id)), ...twice('questions', d.compass.questions.map(q => q.id))];
+    ...twice('studies', d.studies.map(s => s.id)), ...twice('methods', d.methods.map(m => m.id)), ...twice('videos', d.videos.map(v => v.id)), ...twice('beliefs', d.compass.beliefs.map(b => b.id)), ...twice('forecasts', d.calls.map(c => c.id)), ...twice('programs', d.programs.map(p => p.id)), ...twice('questions', d.compass.questions.map(q => q.id)),
+    ...twice('themes', d.themes.map(t => t.id)), ...twice('grades', d.grades.map(g => g.id)), ...twice('people', d.voices.people.map(p => p.id)), ...twice('quotes', d.voices.quotes.map(q => q.id))];
 }
 
 /** Reads a file someone hands in: any of the parts, checked for format only. */

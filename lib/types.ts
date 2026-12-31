@@ -1,4 +1,6 @@
 /** TypeScript view of schemas/research_knowledge_base.core.schema.json. Industry-agnostic. */
+import type { IconName } from './explore/icons';
+import type { Group } from './explore/model';
 
 export type EntityType =
   | 'company' | 'investor' | 'person' | 'agency' | 'institution' | 'program' | 'facility'
@@ -149,6 +151,9 @@ export interface GNode {
   short: string;
   type: EntityType;
   kind: Kind;
+  /** On the map of the research: its icon and the group whose colour it has. */
+  icon?: IconName;
+  tone?: Group;
   ticker: string | null;
   /** Lane id in the supply chain map (a stage id, an extra lane id, or a band id). */
   lane: string;
@@ -170,6 +175,8 @@ export interface GEdge {
   from: string;
   to: string;
   type: string;
+  /** The words for it from `from` to `to`, where the data brings its own. Otherwise they are made from the type. */
+  verb?: string;
   cat: string;
   conf: Confidence;
   mod: Modality;

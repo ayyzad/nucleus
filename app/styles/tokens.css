@@ -9,16 +9,21 @@
   --rail: 216px;
   /* The only distances between things. tests/spacing.test.ts fails on any other. 1px and 2px stay for rules and hairline gaps. */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  /* The research pages line up on rows of 44 and badges of 24, which needs these steps in between. */
+  --sp-8: 6px; --sp-9: 10px; --sp-10: 14px; --sp-11: 20px;
   /* What covers what, for things that float over the page. Inside one picture, small numbers do. */
   --z-top: 40; --z-list: 50; --z-scrim: 55; --z-menu: 60; --z-search: 100; --z-tip: 110;
   --scrim: rgba(0, 0, 0, .55);
+  /* What a colour means on the research pages, the same in the dark and in the light. Green and red only ever say good or bad for a stock. */
+  --x-bull: #24824d; --x-bear: #d62d1e; --x-supports: #7c4ff0; --x-contradicts: #a8368a; --x-more: #d9962c; --x-less: #0f6fb4;
+  --x-supply: #56728c; --x-own: #587a66; --x-fund: #7d6c4e; --x-comp: #75648a; --x-rules: #8a6072; --x-tie: #5c6b75; --x-ideas: #4a7780; --x-on: #ffffff; --x-on-more: #140d00;
   /* CSS cannot use a constant for a screen width. The steps are 1180 (columns stack), 820 (the menu folds away) and 760 (phone). */
 }
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #0a0d0f; --surface: #0f1417; --surface-2: #151b1f; --surface-3: #1d252a;
   --line: #263037; --line-strong: #3a4750;
-  --text: #e6ebee; --muted: #9aa7af; --faint: #74828b;
+  --text: #e6ebee; --muted: #9aa7af; --faint: #7d8b94; --x-grid: #0a0d0f;
   --accent: #4cc3ff; --accent-soft: rgba(76, 195, 255, .13); --on-accent: #04131c;
   --pos: #5fcf86; --warn: #e9b14c; --neg: #f07a6a;
   --c-supply: #3b72ff; --c-demand: #cc3616; --c-ownership: #14a39b; --c-funding: #ca8f1b; --c-regulatory: #a545b8; --c-other: #7b8992;
@@ -33,7 +38,7 @@
   color-scheme: light;
   --bg: #f1f3f4; --surface: #ffffff; --surface-2: #f6f8f8; --surface-3: #e9edef;
   --line: #d5dbdf; --line-strong: #aeb9c0;
-  --text: #172026; --muted: #51606a; --faint: #6b7982;
+  --text: #172026; --muted: #51606a; --faint: #6b7982; --x-grid: #ffffff;
   --accent: #0a6fa8; --accent-soft: rgba(10, 111, 168, .1); --on-accent: #ffffff;
   --pos: #23793f; --warn: #8f5800; --neg: #b3382a;
   --c-supply: #2450e0; --c-demand: #a8260f; --c-ownership: #0b8f80; --c-funding: #e39a0c; --c-regulatory: #c566d8; --c-other: #7f8c94;

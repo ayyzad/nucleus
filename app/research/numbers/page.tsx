@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { TimeChart } from '@/components/desk/TimeChart';
-import { Cell, Grid, Head, Section } from '@/components/layout';
+import { Top } from '@/components/explore/Library';
+import { Cell, Grid, Section } from '@/components/layout';
 import { HeadRow, Row, Table } from '@/components/Table';
 import { desk } from '@/lib/desk/page';
 import { amount, fmtDate } from '@/lib/format';
@@ -9,10 +10,10 @@ export const metadata: Metadata = { title: 'Numbers' };
 const From = ({ src }: { src: { name: string; url?: string }[] }) => <p className="xs muted">Source: {src.map((s, i) => <span key={i}>{i > 0 && ', '}{s.url ? <a className="link" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a> : s.name}</span>)}</p>;
 
 export default async function Figures() {
-  const { d: { numbers: n } } = await desk('/numbers'), groups = [...new Set([...n.charts, ...n.tables].map(x => x.group))];
+  const m = await desk('/numbers'), n = m.d.numbers, groups = [...new Set([...n.charts, ...n.tables].map(x => x.group))];
   return (
     <div className="page">
-      <Head title="Numbers">Figures we keep up to date ourselves, from public records. Last updated {fmtDate(n.on)}.</Head>
+      <Top m={m} at="numbers" title="Numbers" crumb={`Updated ${fmtDate(n.on)}`}>Figures we keep up to date ourselves, from public records.</Top>
       {groups.map(g => { const charts = n.charts.filter(c => c.group === g), tables = n.tables.filter(t => t.group === g); return (
         <Section key={g} title={g}>
           {charts.length > 0 && <Grid cols={2} className="even">{charts.map(c => <Cell key={c.id} title={c.title} note={c.note}><TimeChart chart={c} /><From src={c.src} /></Cell>)}</Grid>}

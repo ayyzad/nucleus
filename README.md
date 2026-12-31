@@ -5,7 +5,7 @@ Investment research on a graph. Map an industry as companies, investors, people,
 - **See it:** a page for every company, person, investor and step of the supply chain, and one graph that connects them all.
 - **Ask it:** an analyst that knows your data, searches the web and proposes what to add.
 - **Keep it current:** checks against public registers, and automatic research that finds news, checks it and adds what it can prove.
-- **Weigh it:** a second area for research across industries: ideas with the evidence on both sides, what the market expects, and what your own tests say. See [All research](#all-research).
+- **Weigh it:** a second area for research across industries: ideas with the evidence on both sides, and what the market expects. See [All research](#all-research).
 
 Nuclear energy is the example that comes with it, with TRISO fuel as a theme that has a page of its own. The schemas, pages and research work the same for any industry: see [Add another industry](#add-another-industry).
 
@@ -24,6 +24,8 @@ npm run dev
 ```
 
 Open http://localhost:3000, which leads to `/investment-research`, where the site lives. You see the sample until you add data of your own.
+
+The name on every page is `NAME` in `lib/site.ts`. The logo is `Logo` in `components/Shell.tsx`. The icons of the browser tab and the home screen are in `app/`: `icon.png`, `favicon.ico` and `apple-icon.png`.
 
 To see it with real names, load the small example: about 30 links from the TRISO and HALEU supply chain, taken only from SEC filings and US Department of Energy pages. It is an excerpt and not investment advice.
 
@@ -81,22 +83,22 @@ And one about people: a person counts as acting for a firm when they work there 
 
 ## All research
 
-Under `/research`: ideas from any industry, what they rest on, and how they have done. It is loaded as one file and never edited on the site.
+Under `/research`: an explorer of how the research hangs together. Every idea, belief, company, topic, piece of news, date, person and place is an item with a page of its own, and every link between two items can be followed from both ends.
 
 | Page | Answers |
 | --- | --- |
-| Overview | What waits for a decision, which needs are getting tighter, the next dates, what the tests say so far |
-| Ideas | Every idea that passed, is on watch or was turned down. Each has the evidence for and against, what the market expects, what it is worth, what would break it, and when to check |
-| Needs | What the world is short of, by the events that made it tighter or looser, and who supplies it |
-| Dates ahead, News, Numbers | What is due, what was reported, and series to follow, as charts and tables |
-| Us and the market | Where your view differs from the forecasts in the price |
-| Others’ forecasts | What other people predict, apart from your own views: when it would be true or false, the facts on both sides, and which of the claims in it held up |
-| Track record | Every pick against the market and against similar stocks, with the date from which the result counts |
-| Tests, Methods, Videos | What was tested and how it came out, the methods used, and links to the videos they came from |
-| Companies & topics, Network, Evidence | Everything known about one name, how it all hangs together, and every fact with its source |
-| Bigger picture | Longer studies, principles and beliefs, and reports |
+| All research | What is linked most, the latest news and what it does to each topic, which topics are under pressure, and the next dates |
+| A theme, such as Power | The same, for the items of one theme. The themes in the header keep their choice on every list |
+| Themes, Ideas, Beliefs, Companies, Topics, News and facts, Signals, Dates, Government, Places, Forecasts | Every item of that kind in one table. A row shows its effect, what it mentions and where it leads. Click a row to open it, click **Explore** for the page of the item |
+| The page of an item | Everything linked to it, in three ways: a grid of cards, a map with the item in the middle, and one long page to read |
+| People | Who shares which belief, who said it first, who changed their mind, and everyone in one table |
+| Whole map | Every item and every link on one canvas, for everything or for one theme |
+| Library | Numbers, headlines, where your view differs from the market, the track record, methods, videos, principles and reports |
+| How This All Works | What each kind of item is, what can be linked to what, and which parts are counted and which are judged |
 
-**The file** is JSON with 17 parts, described in `schemas/desk.schema.json` and `lib/desk/types.ts`. `sample/desk/research.json` shows each one, all of it made up. A file may hold only some of the parts; the others stay as they are. Before anything is saved, the format is checked and every id has to lead somewhere.
+**One look for one thing.** Each kind of item has its own icon. A solid box is an item, a dashed box is where a link leads, and the words between them say how the two are linked. Green and red say good or bad for a stock, violet and plum say supports or contradicts a belief, amber and blue say more or less pressure on a topic. Color never stands alone: an icon and a word say the same. The links and their words are put together in `lib/explore/model.ts`, the pages in `components/explore/`.
+
+**The file** is JSON with 20 parts, described in `schemas/desk.schema.json` and `lib/desk/types.ts`. `sample/desk/research.json` shows each one, all of it made up. A file may hold only some of the parts; the others stay as they are. Before anything is saved, the format is checked and every id has to lead somewhere.
 
 **Load it** on the page `/research/admin`, or from your own machine with `DATABASE_URL` in `.env.local`:
 
@@ -149,7 +151,9 @@ lib/                                         everything derived from the data
   updates/                                   checks, the Ask analyst, and the one path that writes data
   research/                                  finding pages, reading them, and the rules for what may be saved
   desk/                                      All research: its format, checks and storage
+  explore/                                   All research: every item, its links, the menu and the maps
 components/layout.tsx                        Page layout: Head, Section, Grid, Cell, Bar, Split, Stack
+components/explore/                          the pages of All research: rows, cards, badges, maps
 components/graph/                            React Flow layouts, nodes and explorer
 data/                                        your own files, if you keep any. Git ignores this folder
 ```

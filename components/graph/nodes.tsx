@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, Handle, Position, useInternalNode, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react';
 import { relHuman } from '@/lib/format';
 import type { GEdge, GNode } from '@/lib/types';
+import { Ico } from '../explore/parts';
 import { FocusMark, KindMark } from '../ui';
 
 export type CardNode = Node<{ n: GNode }, 'card'>;
@@ -30,7 +31,7 @@ const Dot = memo(function Dot({ data: { n } }: NodeProps<DotNode>) {
   return (
     <>
       <div className={`dot-n${n.focus ? ' focus' : ''}`}>
-        <span className={`k k-${n.kind}`} /><span className="lb">{n.short}{n.ticker && <> <span className="tick">{n.ticker}</span></>}</span>
+        {n.icon ? <span className={`x-spot t-${n.tone}`}><Ico n={n.icon} /></span> : <span className={`k k-${n.kind}`} />}<span className="lb">{n.short}{n.ticker && <> <span className="tick">{n.ticker}</span></>}</span>
       </div>
       <Ports />
     </>
@@ -89,7 +90,7 @@ const Link = memo(function Link({ source, target, data }: EdgeProps<FlowEdge>) {
   return (
     <>
       <BaseEdge path={d} className={`e${e.fwd ? ' fwd' : ''}`} style={{ stroke: `var(--c-${e.cat})` }} markerEnd={`url(#ar-${e.cat})`} interactionWidth={14} />
-      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{e.say ?? relHuman(e.type)}</div></EdgeLabelRenderer>}
+      {data.label && <EdgeLabelRenderer><div className="e-l" style={{ transform: `translate(-50%,-50%) translate(${lx}px,${ly}px)` }}>{e.say ?? e.verb ?? relHuman(e.type)}</div></EdgeLabelRenderer>}
     </>
   );
 });

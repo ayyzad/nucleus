@@ -1,4 +1,5 @@
 @layer xyflow;
+@import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
 /* Only the list. The order matters: a later file wins over an earlier one. A class is styled in one file (tests/styles.test.ts). */
@@ -23,3 +24,7 @@
 @import './styles/coverage.css';
 @import './styles/investors.css';
 @import './styles/desk.css';
+@import './styles/frame.css';
+@import './styles/explore.css';
+@import './styles/library.css';
+@import './styles/whole.css';
