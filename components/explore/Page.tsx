@@ -9,6 +9,7 @@ import { FactCard, GRADES, LinkCard, titleOf } from './Item';
 import { Rows, type RowOf } from './live';
 import { Card, Cards, Chip, Head, Ico, Line, Lines, Panel, Row, Steps, Strip, Ticks } from './parts';
 import { FactTable, LinkTable, QuoteTable } from './tables';
+import { OPEN_HEAD } from '@/lib/explore/ties';
 
 export const Bands = ({ rows }: { rows: (ReactNode | false | null | undefined)[] }) => <>{rows.filter(Boolean).map((r, n) => <div key={n} className="x-band"><Strip />{r}</div>)}</>;
 /** One panel over the whole width. */
@@ -53,7 +54,7 @@ function linkBands(s: Scope, i: Item, groups: Group[]): ReactNode[] {
     if (!links.length) continue;
     if (g !== 'supply' && joined(s, links).length <= TABLED) { small.push(g); continue; }
     const by = new Map<string, L[]>();
-    for (const l of links) { const h = g === 'supply' && i.kind !== 'topic' ? l.head ?? titleOf(s, i, g) : titleOf(s, i, g); by.set(h, [...(by.get(h) ?? []), l]); }
+    for (const l of links) { const h = g === 'supply' && i.kind !== 'topic' ? l.head ?? (l.when === 'plan' ? OPEN_HEAD : titleOf(s, i, g)) : titleOf(s, i, g); by.set(h, [...(by.get(h) ?? []), l]); }
     // one or two of a kind are not worth a table each
     const few = by.size > 2 ? [...by].filter(([, ls]) => ls.length < 2) : [];
     if (few.length > 1) { few.forEach(([h]) => by.delete(h)); by.set(by.size ? `Other ${lower(titleOf(s, i, g))}` : titleOf(s, i, g), few.flatMap(([, ls]) => ls)); }

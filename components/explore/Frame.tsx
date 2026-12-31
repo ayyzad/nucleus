@@ -66,7 +66,6 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
           <nav className="x-themes" aria-label="Themes">
             <Link href={tab()} aria-current={!known && path !== '/themes' ? 'true' : undefined}>All</Link>
             {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t.id === theme ? 'true' : undefined}>{t.name}</Link>)}
-            {themes.length > 0 && <><span className="bar" /><Link href={to('themes')} aria-current={path === '/themes' ? 'true' : undefined}>All {themes.length} themes</Link></>}
           </nav>
           {views.length > 0 && <nav className="x-views" aria-label="Ways to look at it">{views.map(v => <Tip key={v} href={to(here, onTheme ? undefined : known?.id, v)} text={LOOK[v][1]} aria-label={LOOK[v][1]} aria-current={v === view ? 'true' : undefined}><Ico n={LOOK[v][0]} /></Tip>)}</nav>}
         </header>

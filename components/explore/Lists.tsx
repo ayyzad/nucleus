@@ -32,7 +32,7 @@ function news(s: Scope, id: string): Cell {
 function SignalTable({ s, items }: { s: Scope; items: Item[] }) {
   const book = new Book(s), rows = items.map((i): RowOf => {
     const n = s.x.m.need.get(i.id)!, p = pressure(n), topic = itemAt(s, `topic:${i.id}`) ?? i, causes = n.causes.map(c => `cause:${slug(c)}`).filter(k => s.x.item.has(k));
-    return { id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), about: n.note ?? topic.about }, news(s, i.id), { t: 'text', v: p.more >= p.less ? `${p.more} of ${p.all}` : `${p.less} of ${p.all}`, soft: 1 }, { t: 'chips', v: causes.map(k => book.add(k)) }, linksCell(book, topic.key)] };
+    return { id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), about: n.note ?? topic.about }, { ...news(s, i.id), more: undefined } as Cell, { t: 'text', v: p.more >= p.less ? `${p.more} of ${p.all}` : `${p.less} of ${p.all}`, soft: 1 }, { t: 'chips', v: causes.map(k => book.add(k)) }, linksCell(book, topic.key)] };
   });
   return <Rows label="Signals" cols={[{ name: 'Topic', w: 290 }, { name: 'News points to', w: 180 }, { name: 'News items', w: 150, late: true }, { name: 'Causes', w: 240, late: true }, { name: 'Links', w: 316, late: true }]} rows={rows} names={book.names} />;
 }

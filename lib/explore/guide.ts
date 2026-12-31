@@ -1,4 +1,5 @@
 /** What the page about how it all works shows: examples picked from the research itself, and how many links there are of each sort today. */
+import { wordsOf } from './ties';
 import type { Idea, Need } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
 import { inTheme, linkCount, themesOf, type Explore, type Item } from './model';
@@ -36,7 +37,7 @@ export function loop(x: Explore): Loop | null {
   for (const t of x.d.world.ties) {
     const a = key(t.from), b = key(t.to), url = t.src?.[0]?.url, v = x.d.world.verbs[t.type];
     if (!a || !b || a === b || !url || t.state !== 'confirmed' || t.end) continue;
-    const [say, back] = v.short ?? [v.say, v.back];
+    const [say, back] = wordsOf(t, v);
     for (const [from, e] of [[a, { to: b, say, type: t.type, url }], [b, { to: a, say: back, type: t.type, url }]] as [string, End][]) near.set(from, [...(near.get(from) ?? []).filter(o => o.to !== e.to), e]);
   }
   let best: { ends: End[]; score: number } | null = null;
