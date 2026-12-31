@@ -16,7 +16,7 @@ const speaker = (x: Explore, k: string) => { const c = k.startsWith('forecast:')
 function rowOf(s: Scope, book: Book, h: Holder, n: number): RowOf {
   const { x } = s, i = h.k ? itemAt(s, h.k) : undefined, q = h.quotes?.[0], p = i?.kind === 'person' ? x.profile.get(i.id) : undefined;
   if (q && i) return { id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), about: p?.role ?? i.about }, { t: 'text', v: `“${q.words}”`, more: [...h.quotes!.slice(1).map(o => `“${o.words}”`), q.where, q.gains === 'yes' && p?.stake ? `${GAIN.yes}: ${p.stake}` : GAIN[q.gains]].filter((v): v is string => !!v), day: q.on.length < 10 ? q.on : day(x, q.on), src: source(q.src) }] };
-  if (!i) return { id: `says-${n}`, cells: [{ t: 'name', k: book.loose('Wall Street', 'company') }, { t: 'text', v: h.says ?? '', more: h.why ? [h.why] : undefined, src: source(h.src) }] };
+  if (!i) return { id: `says-${n}`, cells: [{ t: 'name', k: book.loose(h.by ?? 'Wall Street', h.by === 'Our research' ? 'library' : 'company') }, { t: 'text', v: h.says ?? '', more: h.why ? [h.why] : undefined, src: source(h.src) }] };
   const f = i.kind === 'fact' ? x.m.fact.get(i.id) : undefined, c = i.kind === 'forecast' ? x.d.calls.find(o => o.id === i.id) : undefined;
   return { id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(speaker(x, i.key)), about: i.kind === 'fact' ? undefined : i.kind === 'forecast' ? 'Made this forecast' : i.word }, { t: 'text', v: i.full, more: h.why ? [h.why] : undefined, day: f ? day(x, f.on) : c ? `By ${day(x, c.by)}` : undefined, src: source(f?.src ?? c?.src ?? h.src) }] };
 }
