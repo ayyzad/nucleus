@@ -1,6 +1,7 @@
 /** What can be found in the research, and what search reads about each of them. */
 import type { SearchItem } from '@/components/ctx';
 import type { DeskModel } from '@/lib/desk/model';
+import { textOf } from '@/lib/desk/types';
 import { explore, linkCount, linksOf, LISTS, type Kind } from '@/lib/explore/model';
 import { to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
@@ -24,7 +25,7 @@ export function researchItems(m: DeskModel): { item: SearchItem; doc: Doc }[] {
       { ...plain, id: i.key, name: i.name, hint: i.word, href: to(i.path), icon: i.icon, ticker: i.ticker ?? null, deg: i.kind === 'theme' ? x.d.facts.length : linkCount(x, i.key) },
       [i.full !== i.name && i.full, i.about].filter(Boolean).join(' '), linksOf(x, i.key).filter(l => NAMED.test(l.to)).slice(0, 12).map(l => x.item.get(l.to)!.name),
     )),
-    ...m.d.briefs.map(b => one({ ...plain, id: `b:${b.on}`, name: b.title, hint: 'Brief', href: to(`briefs/${b.on}`), icon: 'brief' }, [b.lead, ...[...b.updates, ...b.fresh].flatMap(n => [n.title, n.say])].filter(Boolean).join(' '))),
+    ...m.d.briefs.map(b => one({ ...plain, id: `b:${b.on}`, name: b.title, hint: 'Brief', href: to(`briefs/${b.on}`), icon: 'brief' }, [b.lead, ...textOf(b).flatMap(p => [p.head, p.say]), ...[...b.updates, ...b.fresh].map(n => n.title)].filter(Boolean).join(' '))),
     ...m.d.methods.map(o => one({ ...plain, id: `m:${o.id}`, name: o.name, hint: 'Method', href: to(`methods/${o.id}`), icon: 'flask' }, `${o.use} ${o.topic}`)),
     ...m.d.videos.map(v => one({ ...plain, id: `v:${v.id}`, name: v.title, hint: 'Video', href: to(`videos?q=${encodeURIComponent(v.title)}`), icon: 'play' }, v.topic)),
   ];
