@@ -56,14 +56,16 @@ function pick(s: Scope, book: Book, f: Fact, of: string[]): [number, number] | u
   return [i, js[h % js.length]];
 }
 
+const isCountry = (s: Scope, k: string) => itemAt(s, k).word === 'Country';
 type FactCol = 'fx' | 'mentions' | 'links';
 /** One fact as a row. `self` is the item whose page it is on: it is not named again. */
 export function factRow(s: Scope, book: Book, f: Fact, { self, cols = ['fx', 'mentions', 'links'] }: { self?: string; cols?: FactCol[] } = {}): RowOf {
   const { x } = s, k = `fact:${f.id}`, fx = (x.effects.get(f.id) ?? []).filter(e => e.on !== self);
   const groups = new Map<string, Extract<Cell, { t: 'fx' }>['v'][number]>();
   fx.forEach(e => { const g = `${e.word}|${e.on.split(':')[0]}`, had = groups.get(g); book.add(e.on); if (had) had[3].push(e.on); else groups.set(g, [e.word, e.mark, e.group, [e.on]]); });
-  const said = new Set(cols.includes('fx') ? fx.map(e => e.on) : []), ment = [...new Set((x.links.get(k) ?? []).map(l => l.to))].filter(t => t !== self && !said.has(t)).map(t => book.add(t));
-  const own = [...new Set([...fx.map(e => e.on), ...ment])].filter(t => t !== self && !/^(cause|belief|forecast|lead):/.test(t)).map(t => book.links(t)).filter(t => book.names.l[t].n);
+  const said = new Set(cols.includes('fx') ? fx.map(e => e.on) : []), ment = [...new Set((x.links.get(k) ?? []).map(l => l.to))].filter(t => t !== self && !said.has(t)).sort((a, b) => +isCountry(s, a) - +isCountry(s, b)).map(t => book.add(t));
+  // a country is linked to everyone based there, so its links stand in only where there are no others
+  const ends = [...new Set([...fx.map(e => e.on), ...ment])].filter(t => t !== self && !/^(cause|belief|forecast|lead):/.test(t)), near = ends.filter(t => !isCountry(s, t)), own = (near.length ? near : ends).map(t => book.links(t)).filter(t => book.names.l[t].n);
   const cell: Record<FactCol, Cell> = { fx: { t: 'fx', v: [...groups.values()] }, mentions: { t: 'chips', v: ment }, links: { t: 'links', of: own, at: pick(s, book, f, own) } };
   return { id: f.id, href: go(s, `facts/${f.id}`), cells: [{ t: 'text', v: f.text, day: day(x, f.on), ...(seen(f) && { read: 1 }), src: source(f.src) }, ...cols.map(c => cell[c])] };
 }

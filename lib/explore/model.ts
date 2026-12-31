@@ -14,7 +14,7 @@ export interface Item {
   about?: string; ticker?: string; site?: string; on?: string; themes: Near; path: string;
 }
 /** What a group of links has in common. It decides the heading, the colour and the mark. */
-export type Group = 'bull' | 'bear' | 'supports' | 'contradicts' | 'more' | 'less' | 'facts' | 'agree' | 'disagree' | 'supply' | 'own' | 'fund' | 'comp' | 'rules' | 'also' | 'ideas' | 'forecasts' | 'quotes' | 'dates' | 'mentions';
+export type Group = 'bull' | 'bear' | 'supports' | 'contradicts' | 'more' | 'less' | 'facts' | 'agree' | 'disagree' | 'supply' | 'own' | 'fund' | 'comp' | 'rules' | 'also' | 'ideas' | 'where' | 'forecasts' | 'quotes' | 'dates' | 'mentions';
 /** One link as seen from one end: `say` reads from here to the other item, `back` from the other item to here. */
 export interface Link { to: string; say: string; back: string; group: Group; /** A heading that says exactly what this kind of link leads to. */ head?: string; note?: string; /** It ended, or it has not started. */ when?: 'past' | 'plan' }
 /** What one fact does to one item. */
@@ -29,7 +29,7 @@ export const GROUPS: Record<Group, { /** For small counts. */ short: string; tit
   supply: { short: 'Buyers, suppliers', title: 'Customers and suppliers', mark: 'truck' }, own: { short: 'Tenants, sites', title: 'Tenants and sites', mark: 'key' },
   fund: { short: 'Owners, money', title: 'Owners and money', mark: 'money' }, comp: { short: 'Companies, people', title: 'Companies and people', mark: 'company' },
   rules: { short: 'Government, rules', title: 'Government and rules', mark: 'law' }, also: { short: 'Also linked', title: 'Also linked', mark: 'link' },
-  ideas: { short: 'Ideas, topics', title: 'Ideas and topics', mark: 'topic' }, forecasts: { short: 'Forecasts', title: 'Forecasts by others', mark: 'forecast' },
+  ideas: { short: 'Ideas, topics', title: 'Ideas and topics', mark: 'topic' }, where: { short: 'Location', title: 'Location', mark: 'place' }, forecasts: { short: 'Forecasts', title: 'Forecasts by others', mark: 'forecast' },
   quotes: { short: 'Quotes', title: 'What people said', mark: 'quote' }, dates: { short: 'Dates', title: 'Dates', mark: 'date' }, mentions: { short: 'Mentions', title: 'What it mentions', mark: 'link' },
 };
 export const ORDER = Object.keys(GROUPS) as Group[];
@@ -46,7 +46,7 @@ export const LISTS: { kind: Kind; path: string; label: string; icon: IconName; /
   { kind: 'signal', path: 'signals', label: 'Signals', icon: 'signal', what: 'What all the news on one topic adds up to' },
   { kind: 'date', path: 'dates', label: 'Dates', icon: 'date', what: 'A coming day when something is decided or published' },
   { kind: 'gov', path: 'government', label: 'Government', icon: 'gov', what: 'A country, a public agency, a program or a law' },
-  { kind: 'place', path: 'places', label: 'Places', icon: 'place', what: 'A plant, a campus or a site' },
+  { kind: 'place', path: 'places', label: 'Places', icon: 'place', what: 'A mine, a plant, a port or a city' },
   { kind: 'person', path: 'people', label: 'People', icon: 'person', what: 'A leader, founder, official or researcher. Only their work' },
   { kind: 'forecast', path: 'forecasts', label: 'Forecasts', icon: 'forecast', what: 'What somebody else expects by a certain day. Not our view' },
 ];
@@ -55,6 +55,13 @@ export const OF: Record<Thing['type'], [Kind, IconName, string]> = {
   company: ['company', 'company', 'Company'], topic: ['topic', 'topic', 'Topic'], person: ['person', 'person', 'Person'], facility: ['place', 'place', 'Place'],
   agency: ['gov', 'gov', 'Public agency'], program: ['gov', 'gov', 'Government program'], country: ['gov', 'gov', 'Country'], law: ['gov', 'law', 'Law'],
 };
+/** Places by what they are for. The first that fits counts. Whatever no words are known for is under Other. */
+const SITES = [['cities', 'Cities', /city|district/i], ['mines', 'Mines', /\bmin(e|ing)\b|deposit|lithium field/i], ['ports', 'Ports and seas', /port$|\bsea\b|canal|river|lake|cargo/i], ['energy', 'Energy', /oil|gas|nuclear|\bdam\b|battery storage|refinery|pipeline|helium/i], ['factories', 'Factories', /plant$|factory|shipyard/i], ['other', 'Other', /^/]] as const;
+export type SiteSort = (typeof SITES)[number][0];
+export const SITE_SORTS = SITES.map(([id, label]) => ({ id, label }));
+export const siteSort = (x: Explore, i: Item): SiteSort => SITES.find(([, , fits]) => fits.test(x.m.thing.get(i.id)?.kind ?? ''))![0];
+/** A city says where someone has an office. Nothing is made or shipped there, so it never stands for the places. */
+export const isCity = (x: Explore, i: Item) => i.kind === 'place' && siteSort(x, i) === 'cities';
 /** How each word for an effect on a topic looks. */
 const HOW: Record<string, MarkName> = { shortage: 'shortage', progress: 'progress', 'supply risk': 'risk', 'risk up': 'risk', 'supply up': 'up', 'supply down': 'down', 'demand up': 'up', 'demand down': 'down', 'price up': 'up', 'price down': 'down', 'risk down': 'down' };
 
@@ -104,7 +111,7 @@ function build(m: DeskModel): Explore {
   for (const t of d.themes) add({ key: key('theme', t.id), kind: 'theme', id: t.id, icon: 'theme', word: 'Theme', name: t.name, full: t.name, about: t.about, themes: { [t.id]: 'main' }, path: `themes/${t.id}` });
   for (const t of d.world.things) {
     const [kind, icon, word] = OF[t.type];
-    add({ key: key(kind, t.id), kind, id: t.id, icon, word, name: t.type === 'company' ? said(t.name) : t.name, full: t.name, about: t.about ?? role.get(t.id), ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
+    add({ key: key(kind, t.id), kind, id: t.id, icon, word: t.kind ?? word, name: t.type === 'company' ? said(t.name) : t.name, full: t.name, about: t.about ?? role.get(t.id), ticker: t.ticker, site: t.site, themes: t.themes ?? {}, path: `entities/${t.id}` });
   }
   for (const i of m.idea.values()) add({ key: key('idea', i.id), kind: 'idea', id: i.id, icon: 'idea', word: 'Idea', name: i.short ?? start(i.title), full: i.title, about: i.claim, themes: i.themes ?? {}, path: `ideas/${i.id}` });
   for (const l of d.ideas.leads) add({ key: key('lead', l.id), kind: 'lead', id: l.id, icon: 'lead', word: 'Lead', name: l.short ?? start(l.title), full: l.title, about: l.claim, on: l.on, themes: l.themes ?? {}, path: `leads/${l.id}` });
@@ -127,6 +134,7 @@ function build(m: DeskModel): Explore {
   // ── how the world is tied together ──
   const verbs = d.world.verbs;
   const groupFor = (self: Kind, other: Kind, type: string, out: boolean): Group => {
+    if (type === 'BASED_IN' || type === 'IN_COUNTRY') return 'where';
     if (self === 'topic') return !out && (type === 'MEETS' || type === 'WORKS_ON') ? 'supply' : 'also';
     if (other === 'topic') return 'ideas';
     if (self === 'person' || other === 'person') return 'comp';

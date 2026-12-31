@@ -16,7 +16,7 @@ export interface Theme { id: string; name: string; about?: string; order: number
 
 export type ThingType = 'company' | 'topic' | 'person' | 'agency' | 'program' | 'law' | 'country' | 'facility';
 /** Anything the research links: a company, something the world needs, a law. */
-export interface Thing { id: string; name: string; type: ThingType; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near }
+export interface Thing { id: string; name: string; type: ThingType; /** What sort of place it is, such as a copper mine or a city. */ kind?: string; lat?: number; lon?: number; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near }
 export interface Tie { from: string; type: string; to: string; state: Modality; conf: Confidence; note?: string; usd?: number; start?: string; end?: string; src?: Src[] }
 /** How a link reads from each end, its colour, and where it goes in a picture of either end. */
 export interface Verb { say: string; back: string; cat: string; out: LensGroup; in: LensGroup; /** The same in the few words that fit beside a badge, from each end. */ short?: [string, string]; /** The heading over what it leads to, from each end, with {name} for the item it starts at. */ heads?: [string, string] }
