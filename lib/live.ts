@@ -9,7 +9,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { industries } from '@/industries';
 import type { Dataset, IndustryConfig } from '@/industries/types';
-import { getDesk, type Kept } from '@/lib/desk/store';
+import { getDesk, whole, type Kept } from '@/lib/desk/store';
 import type { Desk } from '@/lib/desk/types';
 import { pgStore, stampOf, type PgStore } from './updates/pg';
 import { getStore, type Held, type Store } from './updates/store';
@@ -39,7 +39,8 @@ const known = unstable_cache(ask, [INDEX], { tags: [INDEX], revalidate: 86_400 }
 export const index = cache((): Promise<Index> => (process.env.DATABASE_URL && process.env.NODE_ENV === 'production' ? known() : ask()));
 
 export const dataAt = (ind: IndustryConfig, h: Held): Promise<Dataset> => database()?.at(ind, h) ?? getStore().read(ind);
-export const deskAt = (h: Kept): Promise<Desk> => (process.env.DATABASE_URL ? kept(`desk ${stampOf(h)}`, () => getDesk().read()) : getDesk().read());
+/** A copy the host packed before a new part was added does not have that part, and it outlives a publish, so the gaps are filled here too. */
+export const deskAt = async (h: Kept): Promise<Desk> => (process.env.DATABASE_URL ? whole(await kept(`desk ${stampOf(h)}`, () => getDesk().read())) : getDesk().read());
 
 /**
  * Pages are kept between visits, so a save has to say that they are out of date. Every page looks at the index, so clearing

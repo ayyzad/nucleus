@@ -23,7 +23,7 @@ export interface DeskStore {
 }
 const FILE = 'research.json';
 interface Row { part: Part; version: string; data: unknown }
-const whole = (d: Partial<Desk>): Desk => ({ ...EMPTY, ...d });
+export const whole = (d: Partial<Desk>): Desk => ({ ...EMPTY, ...d });
 const differs = (now: Desk | null, change: Partial<Desk>) => PARTS.filter(p => change[p] !== undefined && JSON.stringify(change[p]) !== JSON.stringify(now?.[p]));
 
 export function deskFiles(root = process.cwd(), deployed = false): DeskStore {
