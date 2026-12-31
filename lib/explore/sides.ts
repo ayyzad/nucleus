@@ -4,7 +4,7 @@ import { key, linksOf, maker, type Explore, type Item } from './model';
 
 export type Side = 'agree' | 'disagree';
 /** `k` is missing for a view that has no page of its own. `quotes` are the words of a person, oldest first. */
-export interface Holder { side: Side; k?: string; says?: string; why?: string; src?: Src[]; quotes?: Quote[] }
+export interface Holder { side: Side; k?: string; says?: string; by?: string; why?: string; src?: Src[]; quotes?: Quote[] }
 
 export const gradeOf = (x: Explore, i: Item): Grade => x.d.grades.find(g => g.id === i.id)!;
 /** Our own beliefs are built from data. The others are opinions that people have. */
@@ -19,7 +19,7 @@ export function holders(x: Explore, id: string): Holder[] {
     if (had) had.quotes!.push(q); else by.set(`${o.side} ${k}`, { side: o.side, k, why: o.why, quotes: [q] });
   }
   by.forEach(put);
-  for (const t of g.takes ?? []) put(t.on ? { side: t.side, why: t.why, src: t.src, k: (['forecast', 'idea', 'belief'] as const).map(o => key(o, t.on!)).find(k => x.item.has(k)) } : t);
+  for (const t of g.takes ?? []) put(t.on ? { side: t.side, why: t.why, src: t.src, k: (['forecast', 'idea', 'belief', 'fact'] as const).map(o => key(o, t.on!)).find(k => x.item.has(k)) } : t);
   for (const o of x.d.grades) for (const t of o.takes ?? []) if (t.on === id) put({ side: t.side, k: key('belief', o.id), why: t.why, src: t.src });
   for (const [side, ids] of [['agree', g.for], ['disagree', g.against]] as const) for (const f of ids) put({ side, k: key('fact', f) });
   const rank = (h: Holder) => (h.quotes ? 1 : !h.k ? 4 : { belief: 0, forecast: 2, idea: 3 }[h.k.slice(0, h.k.indexOf(':'))] ?? 5);
