@@ -81,6 +81,12 @@ Two rules the site keeps:
 
 And one about people: a person counts as acting for a firm when they work there and the firm is in the same deal. Otherwise it is shown as their own money.
 
+### How search works
+
+Press `/` on any page. Names and tickers are matched in your browser as you type. A moment later the site adds what fits by its words and by its meaning, so “minerals” also finds copper and magnets, and a typo or half a word still works. An exact name or ticker always comes first.
+
+It costs nothing and asks no outside service: `lib/search/model` holds a small open model (potion-base-32M by Minish Lab, MIT, shortened to 8 MB), a list of words with the direction each one points in. `lib/search/find.ts` puts words and meaning together. Nothing has to be prepared when the data changes. To make the model files again, or from another model of the same kind, use `npm run search-model -- <folder>`.
+
 ## All research
 
 Under `/research`: an explorer of how the research hangs together. Every idea, belief, company, topic, piece of news, date, person and place is an item with a page of its own, and every link between two items can be followed from both ends.

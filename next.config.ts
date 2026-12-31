@@ -12,7 +12,7 @@ const config: NextConfig = {
     { source: `/:path((?!${BASE_PATH.slice(1)}(?:/|$)|_next/).+)`, destination: `${BASE_PATH}/:path`, basePath: false, permanent: false },
   ],
   // read from disk at run time, so they have to travel with the server code. Your own data in /data never does
-  outputFileTracingIncludes: { '/**': ['./schemas/*.json', './db/schema.sql', './sample/**/*.json'] },
+  outputFileTracingIncludes: { '/**': ['./schemas/*.json', './db/schema.sql', './sample/**/*.json'], '/**/search': ['./lib/search/model/*'] },
   outputFileTracingExcludes: { '/**': ['./data/**'] },
   // no generated coding rules. `next dev` still writes a short AGENTS.md with Next's security-upgrade reminder;
   // `experimental.agentUpgrade: false` stops that, and the reminders with it
