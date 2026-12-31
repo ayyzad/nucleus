@@ -125,8 +125,8 @@ export interface Grade {
   /** What the two sides disagree about, and what would settle it. */ question?: string; settles?: string; state?: 'open' | 'settled'; settled_on?: string; /** The fact that settled it. */ settled_by?: string;
   /** Missing while too little is known to say. */ stand?: 'agreed' | 'contested';
 }
-/** A forecast, an idea or another belief in `on`, or else a sentence with its source. Between two beliefs it holds both ways. */
-export interface Take { side: 'agree' | 'disagree'; on?: string; says?: string; why?: string; src?: Src[] }
+/** A forecast, an idea, another belief, or a fact that only reports what someone expects in `on`, or else a sentence with its source, and whose it is. Between two beliefs it holds both ways. */
+export interface Take { side: 'agree' | 'disagree'; on?: string; says?: string; by?: string; why?: string; src?: Src[] }
 /** A person's work, never their private life. */
 export interface Profile { id: string; role?: string; /** What they gain if they are right. */ stake?: string; background?: string[]; /** Places of work that are not in `world`. */ at?: { name: string; about?: string; past?: boolean }[]; src?: Src[] }
 export type Turned = 'right' | 'wrong' | 'mixed' | 'late' | 'open';

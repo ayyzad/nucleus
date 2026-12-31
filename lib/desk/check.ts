@@ -27,14 +27,14 @@ export function loose(d: Desk): string[] {
   for (const c of d.calls) { const at = `forecast ${c.id}`; need(at, 'thing', things, [c.who, ...c.about]); need(at, 'fact', facts, [...c.for, ...c.against, ...c.checks.map(x => x.fact)]); need(at, 'idea', ideas, c.would.map(w => w.idea)); need(at, 'belief', beliefs, c.would.map(w => w.belief)); }
   for (const q of d.compass.questions) need(`question ${q.id}`, 'thing', things, q.about);
   const themes = new Set(d.themes.map(t => t.id)), views = new Set([...beliefs, ...d.grades.map(g => g.id)]);
-  const sided = new Set([...ideas, ...views, ...d.calls.map(c => c.id)]);
+  const sided = new Set([...ideas, ...views, ...facts, ...d.calls.map(c => c.id)]);
   const near = (from: string, x: { themes?: Near }) => need(from, 'theme', themes, Object.keys(x.themes ?? {}));
   for (const t of d.themes) need(`theme ${t.id}`, 'broad theme', new Set(d.themes.filter(o => o.broad).map(o => o.id)), t.in ? [t.in] : []);
   for (const t of d.world.things) near(`thing ${t.id}`, t);
   for (const f of d.facts) near(`fact ${f.id}`, f);
   for (const i of [...d.ideas.ideas, ...d.ideas.leads, ...d.calls]) near(i.id, i);
   for (const x of d.dates) near(`date ${x.on}`, x);
-  for (const g of d.grades) { const at = `grade ${g.id}`; near(at, g); need(at, 'thing', things, [g.first]); need(at, 'fact', facts, [...g.for, ...g.against, ...g.parts.flatMap(p => p.facts)]); need(at, 'belief', views, g.from); need(at, 'fact', facts, [g.settled_by]); need(at, 'idea, forecast or belief', sided, (g.takes ?? []).map(t => t.on)); }
+  for (const g of d.grades) { const at = `grade ${g.id}`; near(at, g); need(at, 'thing', things, [g.first]); need(at, 'fact', facts, [...g.for, ...g.against, ...g.parts.flatMap(p => p.facts)]); need(at, 'belief', views, g.from); need(at, 'fact', facts, [g.settled_by]); need(at, 'idea, forecast, belief or fact', sided, (g.takes ?? []).map(t => t.on)); }
   for (const p of d.voices.people) need(`person ${p.id}`, 'thing', things, [p.id]);
   for (const q of d.voices.quotes) { const at = `quote ${q.id}`; near(at, q); need(at, 'thing', things, [q.who, ...q.about]); need(at, 'belief', views, q.sides.map(s => s.belief)); need(at, 'fact', facts, [q.changed?.fact, q.checked?.fact]); }
   const any = new Set([...both, ...leads, ...views, ...d.calls.map(c => c.id)]);
