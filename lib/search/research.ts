@@ -17,12 +17,14 @@ export function researchItems(m: DeskModel): { item: SearchItem; doc: Doc }[] {
   const page = (path: string, name: string, icon: SearchItem['icon'], text = '') => one({ ...plain, id: `p:${path}`, name, hint: 'Page', href: to(path), icon }, text);
   return [
     ...LISTS.filter(l => x.all[l.kind].length).map(l => page(l.path, l.label, l.icon)),
+    ...(m.d.briefs.length ? [page('briefs', 'Briefs', 'brief', 'The news of each day')] : []),
     page('library', 'Library', 'library'), page('network', 'Whole map', 'map'), page('how-it-works', 'How This All Works', 'help'),
     ...shelves(m.d).map(b => page(b.path, b.name, b.icon, b.about)),
     ...KINDS.flatMap(k => x.all[k]).map(i => one(
       { ...plain, id: i.key, name: i.name, hint: i.word, href: to(i.path), icon: i.icon, ticker: i.ticker ?? null, deg: i.kind === 'theme' ? x.d.facts.length : linkCount(x, i.key) },
       [i.full !== i.name && i.full, i.about].filter(Boolean).join(' '), linksOf(x, i.key).filter(l => NAMED.test(l.to)).slice(0, 12).map(l => x.item.get(l.to)!.name),
     )),
+    ...m.d.briefs.map(b => one({ ...plain, id: `b:${b.on}`, name: b.title, hint: 'Brief', href: to(`briefs/${b.on}`), icon: 'brief' }, [b.lead, ...[...b.updates, ...b.fresh].flatMap(n => [n.title, n.say])].filter(Boolean).join(' '))),
     ...m.d.methods.map(o => one({ ...plain, id: `m:${o.id}`, name: o.name, hint: 'Method', href: to(`methods/${o.id}`), icon: 'flask' }, `${o.use} ${o.topic}`)),
     ...m.d.videos.map(v => one({ ...plain, id: `v:${v.id}`, name: v.title, hint: 'Video', href: to(`videos?q=${encodeURIComponent(v.title)}`), icon: 'play' }, v.topic)),
   ];

@@ -15,5 +15,5 @@ export default async function Layout({ children }: { children: ReactNode }) {
     slug: DESK.slice(1), base: DESK, sector: 'All research', find: 'Company, topic, idea, person or fact', watch: false, asOf: m?.asOf ?? '',
     lanes: [], categories: [], lens: {}, scopes: [], focus: null, sample: !!m?.sample,
   };
-  return <IndustryProvider value={ctx}><Frame menu={x ? menu(x) : []} themes={x ? tabs(x) : []} areas={[[DESK.slice(1), 'All research'], ...industries.filter(i => have.has(i.slug)).map(i => [i.slug, i.sector] as [string, string])]}>{children}</Frame></IndustryProvider>;
+  return <IndustryProvider value={ctx}><Frame menu={x ? menu(x) : []} themes={x ? tabs(x) : []} briefs={!!x?.d.briefs.length} areas={[[DESK.slice(1), 'All research'], ...industries.filter(i => have.has(i.slug)).map(i => [i.slug, i.sector] as [string, string])]}>{children}</Frame></IndustryProvider>;
 }

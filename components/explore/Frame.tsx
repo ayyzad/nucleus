@@ -18,12 +18,12 @@ import { HINT } from '@/lib/updates/session';
 import { cx, Ico, Sprite } from './parts';
 
 export interface MenuItem { kind: string; path: string; label: string; icon: IconName; /** How many there are, in all and by theme. */ n: Record<string, number> }
-export interface FrameProps { menu: MenuItem[]; themes: Tab[]; areas: [string, string][]; children: ReactNode }
+export interface FrameProps { menu: MenuItem[]; themes: Tab[]; areas: [string, string][]; /** Whether there is a brief to read. */ briefs?: boolean; children: ReactNode }
 
 /** Pages that show one item, and so have a map and a page besides Explore. */
 const ONE = /^\/(entities|ideas|leads|beliefs|facts|forecasts|dates)\/[^/]+$/;
 
-export function Frame({ menu, themes, areas, children }: FrameProps) {
+export function Frame({ menu, themes, areas, briefs, children }: FrameProps) {
   const { sample } = useInd(), path = usePathname().slice(DESK.length) || '/', params = useSearchParams();
   const [open, setOpen] = useState(false), [find, setFind] = useState(false), [owner, setOwner] = useState(false);
   const onTheme = path.match(/^\/themes\/([^/]+)$/)?.[1], theme = onTheme ?? params.get('theme') ?? undefined, view = params.get('view') ?? 'explore', list = menu.find(i => path === `/${i.path}` && i.kind !== 'theme');
@@ -45,7 +45,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
     return () => window.removeEventListener('keydown', key);
   }, []);
   const broad = themes.find(t => t.id === theme || t.in.some(o => o.id === theme)), known = broad?.in.find(o => o.id === theme) ?? broad, shown = themes.filter(t => t.top || t === broad);
-  const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
+  const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'briefs' && path.startsWith('/briefs/') || p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
     <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n.toLocaleString('en-US')}</span>}</Link>
   );
@@ -55,7 +55,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
     {brand}
     <Press className="x-find" onClick={() => { setOpen(false); setFind(true); }}><Ico n="search" />Search<kbd>/</kbd></Press>
     <nav aria-label="Main">
-      <div>{menu.filter(i => i.kind !== 'forecast').map(one)}</div>
+      <div>{briefs && entry(to('briefs'), 'Briefs', 'brief', 'briefs')}{menu.filter(i => i.kind !== 'forecast').map(one)}</div>
       <div>{menu.filter(i => i.kind === 'forecast').map(one)}{entry(to('library'), 'Library', 'library', 'library')}</div>
       <div>{entry(to('network', known?.id), 'Whole map', 'map', 'network')}{entry(to('how-it-works'), 'How This All Works', 'help', 'how-it-works')}</div>
     </nav>
