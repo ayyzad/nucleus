@@ -3,7 +3,7 @@
 /* ---------- Colours: .t-… sets one, and what stands on it follows ---------- */
 .t-bull { --tone: var(--x-bull); } .t-bear { --tone: var(--x-bear); } :is(.t-supports, .t-agree) { --tone: var(--x-supports); } :is(.t-contradicts, .t-disagree) { --tone: var(--x-contradicts); }
 .t-more { --tone: var(--x-more); --on: var(--x-on-more); } .t-less { --tone: var(--x-less); }
-:is(.t-facts, .t-link, .t-mentions) { --tone: var(--x-tie); } .t-supply { --tone: var(--x-supply); } :is(.t-own, .t-forecasts) { --tone: var(--x-own); } :is(.t-fund, .t-also) { --tone: var(--x-fund); } .t-comp { --tone: var(--x-comp); } :is(.t-rules, .t-quotes) { --tone: var(--x-rules); } .t-ideas { --tone: var(--x-ideas); } :is(.t-dates, .t-plain) { --tone: var(--faint); }
+:is(.t-facts, .t-link, .t-mentions) { --tone: var(--x-tie); } .t-supply { --tone: var(--x-supply); } :is(.t-own, .t-forecasts) { --tone: var(--x-own); } :is(.t-fund, .t-also) { --tone: var(--x-fund); } .t-comp { --tone: var(--x-comp); } .t-where { --tone: var(--x-tie); } :is(.t-rules, .t-quotes) { --tone: var(--x-rules); } .t-ideas { --tone: var(--x-ideas); } :is(.t-dates, .t-plain) { --tone: var(--faint); }
 
 /* ---------- The grid ---------- */
 .x-grid { border: 1px solid var(--line); background: var(--x-grid); }

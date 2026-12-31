@@ -15,6 +15,9 @@ export const counts = (s: Scope, k: string) => ORDER.map(g => ({ g, n: linksOf(s
 /** What a group is called on the page of this item. */
 export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key, g)): string {
   if (i.kind === 'fact') return ({ bull: 'Bullish for', bear: 'Bearish for', supports: 'Supports', contradicts: 'Contradicts', more: 'More pressure on', less: 'Less pressure on', mentions: 'What it mentions' } as Partial<Record<Group, string>>)[g] ?? GROUPS[g].title;
+  if (g === 'facts' && i.word === 'Country') return 'News and facts';
+  if (g === 'where') return i.word === 'Country' || links.length > 1 && i.kind === 'place' ? 'Companies, offices and sites here' : 'Where it is';
+  if (i.word === 'Country' && g === 'comp' && links.every(l => l.to.startsWith('person:'))) return 'People in its government';
   const heads = new Set(links.map(l => l.head));
   if (heads.size === 1 && links[0]?.head && g !== 'ideas') return links[0].head;
   if (i.kind === 'topic') { if (g === 'supply') return `Who supplies ${i.name}`; if (g === 'also') return `Also linked to ${i.name}`; if (g === 'facts') return 'Facts'; if (g === 'ideas') return 'Ideas and beliefs'; }
@@ -51,7 +54,7 @@ export function boxesFor(s: Scope, i: Item): Box[] {
   if (next[0]) out.push(when(next[0], 'Next date'));
   if (out.length < 2 && next[1]) out.push(when(next[1], 'After that'));
   if (out.length < 2) { const f = factsIn(s, i.key)[0]; if (f && i.kind !== 'fact') out.push({ icon: 'news', label: `Latest fact, ${day(x, f.on)}`, value: itemAt(s, `fact:${f.id}`).name, href: go(s, `facts/${f.id}`) }); }
-  if (out.length < 2) { const l = linksOf(x, i.key).filter(o => !/^(fact|date|quote|cause):/.test(o.to)).sort((a, b) => linkCount(x, b.to) - linkCount(x, a.to))[0]; if (l) out.push(open(itemAt(s, l.to), `${l.back.replace(/^./, c => c.toUpperCase())} ${i.name}`)); }
+  if (out.length < 2) { const l = linksOf(x, i.key).filter(o => !/^(fact|date|quote|cause):/.test(o.to) && o.group !== 'where').sort((a, b) => linkCount(x, b.to) - linkCount(x, a.to))[0]; if (l) out.push(open(itemAt(s, l.to), `${l.back.replace(/^./, c => c.toUpperCase())} ${i.name}`)); }
   return out.slice(0, 2);
 }
 export const GRADES = { strong: 'Strong', building: 'Growing', thin: 'Weak' } as const;

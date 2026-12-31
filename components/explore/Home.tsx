@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Need } from '@/lib/desk/types';
 import { ROWS, type Box } from '@/lib/explore/fit';
-import { inTheme, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { inTheme, isCity, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
 import { Counts, Hero, type Box as Fact } from './Item';
@@ -44,8 +44,8 @@ export function Kinds({ s }: { s: Scope }) {
 
 /** The item of each kind with the most links. */
 function Most({ s, kinds }: { s: Scope; kinds: Kind[] }) {
-  const top = kinds.map(k => within(s, k)[0]).filter(Boolean).slice(0, 4);
-  return top.length < 2 ? null : <Row cols={top.map(() => 1)}>{top.map(i => <Panel key={i.key} fill={false}><Head mark={i.icon} title={`Most linked ${i.word.toLowerCase()}`} /><div className="x-most"><Link href={go(s, i)} prefetch={false}>{i.name}</Link><span>{linkWord(s, i.key)}</span><Ticks plain groups={[{ tone: 'plain', n: linkCount(s.x, i.key) }]} /></div></Panel>)}</Row>;
+  const top = kinds.map(k => within(s, k).find(i => !isCity(s.x, i))).filter(i => !!i).slice(0, 4);
+  return top.length < 2 ? null : <Row cols={top.map(() => 1)}>{top.map(i => <Panel key={i.key} fill={false}><Head mark={i.icon} title={`Most linked ${i.kind === 'place' ? 'place' : i.word.toLowerCase()}`} /><div className="x-most"><Link href={go(s, i)} prefetch={false}>{i.name}</Link><span>{linkWord(s, i.key)}</span><Ticks plain groups={[{ tone: 'plain', n: linkCount(s.x, i.key) }]} /></div></Panel>)}</Row>;
 }
 type ListProps = { mark: Parameters<typeof Head>[0]['mark']; tone?: Group | 'link'; title: string; note?: string; right: ReactNode; href?: string; rows: { i: Item; right: ReactNode }[] };
 const ListPanel = ({ s, rows, ...head }: ListProps & { s: Scope }) => <Panel><Head {...head} /><Lines>{rows.map(({ i, right }) => <Line key={i.key} icon={i.icon} name={i.name} href={go(s, i)} right={right} />)}</Lines></Panel>;

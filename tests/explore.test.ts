@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
-import { explore, GROUPS, inTheme, LISTS, maker, said } from '@/lib/explore/model';
+import { explore, GROUPS, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { whole } from '@/lib/explore/whole';
@@ -100,4 +100,16 @@ test('a forecast can be made by a company or an office as well as by a person', 
   c.who = other.id; delete c.n;
   const y = explore(deskModel(d, true));
   assert.ok(y.item.has(maker(y, other.id)) && y.links.get(maker(y, other.id))!.some(l => l.to === `forecast:${c.id}`));
+});
+
+test('a place says what sort it is, and a city stays off the map and out of the sites', () => {
+  const d = raw(), put = (id: string, kind?: string) => d.world.things.push({ id, name: id, type: 'facility', kind });
+  put('pit', 'Copper mine'); put('quay', 'Oil port'); put('reactor', 'Nuclear plant'); put('works', 'Chip plant'); put('town', 'City'); put('estate', 'Chip district'); put('pad', 'Launch site'); put('plain'); put('field', 'Mining area'); put('farms', 'Farm area');
+  Object.assign(d.world.verbs, { BASED_IN: { say: 'is based in', back: 'is home to', cat: 'other', out: 'partners', in: 'partners' } });
+  for (const to of ['town', 'pit']) d.world.ties.push({ from: 'frostmere', type: 'BASED_IN', to, state: 'confirmed', conf: 'high' });
+  const y = explore(deskModel(d, true)), sort = (id: string) => siteSort(y, y.item.get(`place:${id}`)!), map = whole(scope(y, {})).dots.map(o => o.id);
+  assert.deepEqual(['pit', 'quay', 'reactor', 'works', 'town', 'estate', 'pad', 'plain', 'field', 'farms'].map(sort), ['mines', 'ports', 'energy', 'factories', 'cities', 'cities', 'other', 'other', 'mines', 'other']);
+  assert.equal(y.item.get('place:pit')!.word, 'Copper mine'); assert.equal(y.item.get('place:plain')!.word, 'Place');
+  assert.ok(map.includes('place:pit') && !map.includes('place:town'));
+  assert.equal(y.links.get('company:frostmere')!.find(l => l.to === 'place:town')!.group, 'where');
 });

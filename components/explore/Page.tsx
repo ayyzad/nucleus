@@ -183,8 +183,8 @@ export function Touches({ s, i }: { s: Scope; i: Item }) {
   return <Bands rows={share(list, 4).map((row, n) => <Row key={n} cols={row.map(() => 1)}>{row.map(j => { const g = j.links[0].group, e = fx.find(o => o.on === j.i.key), n = linkCount(x, j.i.key), at = nameOf(s, j.i); return (
     <Panel key={j.i.key}><Head mark={e?.mark ?? (g === 'mentions' ? 'link' : GROUPS[g].mark)} tone={g === 'mentions' ? 'link' : g} title={title(j)} /><Card big icon={j.i.icon} name={j.i.name} about={j.i.about ?? (j.i.full !== j.i.name ? j.i.full : '')} href={at.href} foot={<><span>{plural(n, 'link')}</span><Ticks plain groups={[{ tone: 'plain', n: Math.min(n, 40) }]} /></>} /></Panel>); })}</Row>)} />;
 }
-/** The item a piece of news says the most about: the one it has an effect on, or else the one with the most links. */
-export const mainOf = (s: Scope, i: Item) => { const e = s.x.effects.get(i.id)?.[0], l = linksOf(s.x, i.key).filter(o => !/^(cause|date):/.test(o.to)).sort((a, b) => linkCount(s.x, b.to) - linkCount(s.x, a.to))[0], k = e?.on ?? l?.to; return k ? itemAt(s, k) : null; };
+/** The item a piece of news says the most about: the one it has an effect on, or else the one with the most links. The country it happened in comes last. */
+export const mainOf = (s: Scope, i: Item) => { const e = s.x.effects.get(i.id)?.[0], l = linksOf(s.x, i.key).filter(o => !/^(cause|date):/.test(o.to)).sort((a, b) => +(itemAt(s, a.to).word === 'Country') - +(itemAt(s, b.to).word === 'Country') || linkCount(s.x, b.to) - linkCount(s.x, a.to))[0], k = e?.on ?? l?.to; return k ? itemAt(s, k) : null; };
 export function MoreOn({ s, i, most = 8 }: { s: Scope; i: Item; most?: number }) {
   const m = mainOf(s, i), facts = m ? factsIn(s, m.key).filter(f => f.id !== i.id && !others(f)).sort((a, b) => b.on.localeCompare(a.on)) : [];
   if (!m || !facts.length) return null;
