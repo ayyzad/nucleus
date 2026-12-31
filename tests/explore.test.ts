@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
+import { pointOf } from '@/components/explore/build';
 import { explore, GROUPS, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
@@ -112,4 +113,10 @@ test('a place says what sort it is, and a city stays off the map and out of the 
   assert.equal(y.item.get('place:pit')!.word, 'Copper mine'); assert.equal(y.item.get('place:plain')!.word, 'Place');
   assert.ok(map.includes('place:pit') && !map.includes('place:town'));
   assert.equal(y.links.get('company:frostmere')!.find(l => l.to === 'place:town')!.group, 'where');
+});
+
+test('a place without a word on its point counts as approximate', () => {
+  const d = raw(); d.world.things.push({ id: 'pit', name: 'Pit', type: 'facility', lat: 1, lon: 2 }, { id: 'quay', name: 'Quay', type: 'facility', lat: 1, lon: 2, spot: 'exact' }, { id: 'plain', name: 'Plain', type: 'facility' });
+  const s = scope(explore(deskModel(d, true)), {}), of = (id: string) => pointOf(s, s.x.item.get(`place:${id}`)!);
+  assert.deepEqual(['pit', 'quay', 'plain'].map(id => of(id)?.exact), [false, true, undefined]);
 });

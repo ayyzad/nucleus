@@ -34,3 +34,17 @@ export function pins<T extends { spot: Spot | null }>(items: T[], zoom: number, 
   }
   return out;
 }
+
+/** Which marks have room for their name to the right, the busiest first. `always` gets its name before all others. */
+export function named<T>(ps: Pin<T>[], zoom: number, label: (p: Pin<T>) => string, weight: (p: Pin<T>) => number, always: string | null): Set<string> {
+  const taken = ps.map(p => ({ k: p.key, x: p.x * zoom - 14, y: p.y * zoom - 14, w: 28, h: 28 })), out = new Set<string>();
+  for (const p of [...ps].sort((a, b) => +(b.key === always) - +(a.key === always) || weight(b) - weight(a))) {
+    const text = label(p), b = { k: p.key, x: p.x * zoom + 14, y: p.y * zoom - 9, w: text.length * 7 + 10, h: 18 };
+    if (!text || taken.some(t => t.k !== p.key && b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h)) continue;
+    taken.push(b); out.add(p.key);
+  }
+  return out;
+}
+
+/** A point the way people write it, such as 39.01° N, 83.00° W. An approximate one gets fewer digits, so it does not look better than it is. */
+export const degrees = (lat: number, lon: number, exact: boolean) => { const n = (v: number, plus: string, minus: string) => `${Math.abs(v).toFixed(exact ? 4 : 1)}° ${v < 0 ? minus : plus}`; return `${n(lat, 'N', 'S')}, ${n(lon, 'E', 'W')}`; };

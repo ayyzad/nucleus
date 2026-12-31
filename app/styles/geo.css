@@ -1,0 +1,13 @@
+/* the map of places, over their table */
+.x-geo { height: clamp(320px, calc(100dvh - 400px), 640px); border-bottom: 1px solid var(--line); }
+.x-geo.full { position: fixed; inset: 0; z-index: 45; height: auto; border: 0; }
+.x-geo > .react-flow { position: absolute; inset: 0; }
+.x-geo .x-spot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 0; color: var(--text); font-size: var(--t-detail); line-height: 16px; font-weight: 500; }
+.x-spot i { width: 10px; height: 10px; background: var(--text); outline: 2px solid var(--x-grid); } .x-spot.near i { background: var(--x-grid); border: 1px dashed var(--text); outline: 0; width: 12px; height: 12px; }
+.pin .x-spot.many { width: auto; min-width: 24px; padding: 0 var(--sp-1); background: var(--x-grid); border: 1px solid var(--muted); } .x-geo .pin.on .pin-l { color: var(--text); } .x-geo .pin button:hover, .x-geo .pin.on button { outline: 1px solid var(--text); outline-offset: 0; }
+.x-geo-find { position: absolute; left: var(--sp-11); top: var(--sp-3); width: 240px; } .x-geo-find .pick-in { background: var(--x-grid); }
+.x-geo-zoom { position: absolute; right: var(--sp-11); top: var(--sp-3); } .x-geo-zoom .x-i { width: 16px; height: 16px; }
+.x-geo-card { position: absolute; right: calc(var(--sp-11) + 30px + var(--sp-3)); top: var(--sp-3); width: 320px; max-height: calc(100% - 2 * var(--sp-3)); overflow-y: auto; background: var(--x-grid); border: 1px solid var(--line-strong); } .x-geo-card > .x-lines { padding: var(--sp-2) 0; }
+.x-geo-at { display: grid; gap: var(--sp-1); padding: var(--sp-10) var(--sp-4) var(--sp-4); font-size: var(--t-detail); line-height: 16px; color: var(--muted); } .x-geo-at > .x-src { margin-left: 0; justify-self: start; }
+.x-geo-key { position: absolute; left: var(--sp-11); bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-4); height: 32px; padding: 0 var(--sp-3) 0 var(--sp-1); background: var(--x-grid); font-size: var(--t-detail); line-height: 16px; color: var(--muted); pointer-events: none; } .x-geo-key > span { display: flex; align-items: center; } .x-geo-key > span:not(:has(b)) { padding-left: var(--sp-3); }
+@media (max-width: 820px) { .x-geo { height: 52dvh; order: 0; } .x-geo.open > .x-geo-key { display: none; } .x-geo-card { left: var(--sp-3); right: var(--sp-3); top: auto; bottom: var(--sp-3); width: auto; } }

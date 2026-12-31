@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { IconName, MarkName } from '@/lib/explore/icons';
 import { maker, FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
-import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, type Joined } from './build';
+import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, pointOf, pointWords, type Joined } from './build';
 import { Card, Cards, Chip, cx, Fill, Foot, Fx, Head, Ico, Line, Lines, Panel, Row, Strip, Ticks, Tile } from './parts';
 
 export interface Box { icon: IconName; label: string; value: string; href?: string; out?: string }
@@ -63,10 +63,10 @@ export const TURNS = [['right', 'right'], ['late', 'late'], ['mixed', 'partly ri
 /** The top of every item: what it is on the left, how it is linked on the right. */
 export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   // a badge has room for a cut name, the top of its own page does not need one
-  const title = i.name.endsWith('…') && i.full.length <= 90 ? i.full : i.name, c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== title ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
+  const title = i.name.endsWith('…') && i.full.length <= 90 ? i.full : i.name, c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== title ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, point = pointOf(s, i), tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
   return (
     <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={title} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
-      side={<>{side}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
+      side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
       {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
     </Hero>
   );

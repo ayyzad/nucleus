@@ -3,14 +3,15 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Fact } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { LOOKS, maker, inTheme, linksOf, LISTS, others, siteSort, SITE_SORTS, slug, source, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { linkCount, LOOKS, maker, inTheme, linksOf, LISTS, others, siteSort, SITE_SORTS, slug, source, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
-import { Book, day, factsIn, itemAt, linksCell, plural, siteOf } from './build';
+import { Book, day, factsIn, itemAt, linksCell, plural, pointOf, pointWords, siteOf } from './build';
 import { IdeaTable, isNews, pressure, within } from './Home';
 import { GRADES } from './Item';
 import { Rows, type Cell, type RowOf } from './live';
 import { cx, Head, Panel } from './parts';
 import { People } from './People';
+import { PlaceMap } from './PlaceMap';
 import { FactTable, ItemTable, PeopleTable } from './tables';
 import { Themes } from './Themes';
 
@@ -47,7 +48,7 @@ function GovTable({ s, items }: { s: Scope; items: Item[] }) {
   return <Rows label="Government" cols={[{ name: 'Name', w: 300 }, { name: 'Kind', w: 194 }, { name: 'What it is', w: 366, late: true }, { name: 'Links', w: 316, late: true }]} rows={rows} names={book.names} />;
 }
 function PlaceTable({ s, items }: { s: Scope; items: Item[] }) {
-  const book = new Book(s), rows = items.map((i): RowOf => ({ id: i.key, href: go(s, i), cells: [nameCell(s, book, i), { t: 'text', v: i.word, soft: 1 }, { t: 'text', v: i.about ?? '', soft: 1 }, linksCell(book, i.key)] }));
+  const book = new Book(s), rows = items.map((i): RowOf => ({ id: i.key, href: go(s, i), cells: [nameCell(s, book, i), { t: 'text', v: i.word, soft: 1 }, { t: 'text', v: i.about ?? '', soft: 1, more: pointOf(s, i) ? [pointWords(pointOf(s, i)!)] : undefined }, linksCell(book, i.key)] }));
   return <Rows label="Places" cols={[{ name: 'Name', w: 290 }, { name: 'Kind', w: 204 }, { name: 'What it is', w: 366, late: true }, { name: 'Links', w: 316, late: true }]} rows={rows} names={book.names} />;
 }
 function DateTable({ s, items }: { s: Scope; items: Item[] }) {
@@ -92,7 +93,7 @@ function Dates({ s, q }: { s: Scope; q: Query }) {
 function Places({ s, q }: { s: Scope; q: Query }) {
   const items = within(s, 'place'), of = new Map(SITE_SORTS.map(({ id }) => [id as string, items.filter(i => siteSort(s.x, i) === id)])), sites = items.filter(i => !of.get('cities')!.includes(i)), asked = one(q.type) ?? '', open = of.get(asked)?.length ? asked : sites.length ? '' : 'cities', list = open ? of.get(open)! : sites, href = (t?: string) => to(`places${t ? `?type=${t}` : ''}`, s.theme);
   const { cities, ...rest } = Object.fromEntries(SITE_SORTS.map(({ id, label }) => [id, { id, label, n: of.get(id)!.length, href: href(id), on: open === id } as Tab])), tabs = [{ id: 'all', label: 'All sites', n: sites.length, href: href(), on: !open }, ...Object.values(rest), cities].filter(t => t.n);
-  return <Frame kind="place" title={titleOf(s, 'place')} note={open === 'cities' ? 'Where companies and public agencies have their main office' : NOTES.place} right={`Most linked first, all ${list.length}`} tabs={tabs.length > 2 ? <Tabs tabs={tabs} label="Which ones" /> : undefined}>{list.length ? <PlaceTable s={s} items={list} /> : <None text="No places here yet." all={{ label: 'All places', href: to('places') }} />}</Frame>;
+  return <Frame kind="place" title={titleOf(s, 'place')} note={open === 'cities' ? 'Where companies and public agencies have their main office' : NOTES.place} right={`Most linked first, all ${list.length}`} tabs={tabs.length > 2 ? <Tabs tabs={tabs} label="Which ones" /> : undefined}>{list.length ? <><PlaceMap key={open} places={list.flatMap(i => { const p = pointOf(s, i); return p ? [{ ...p, key: i.key, name: i.name, word: i.word, about: i.about, href: go(s, i), n: linkCount(s.x, i.key) }] : []; })} missing={list.filter(i => !pointOf(s, i)).length} /><PlaceTable s={s} items={list} /></> : <None text="No places here yet." all={{ label: 'All places', href: to('places') }} />}</Frame>;
 }
 
 const titleOf = (s: Scope, kind: Kind) => { const t = themeAt(s.x, s.theme), l = LISTS.find(o => o.kind === kind)!; return `${kind === 'forecast' ? 'Forecasts by others' : l.label}${t ? ` in ${t.name}` : ''}`; };
