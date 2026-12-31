@@ -5,7 +5,7 @@ import { go, to, type Scope } from '@/lib/explore/scope';
 import { nameOf, plural } from './build';
 import { Hero, type Box } from './Item';
 import { Bands, share } from './Page';
-import { Chip, cx, Head, Ico, Panel, Row, Tie } from './parts';
+import { Chip, cx, Head, Ico, Panel, Row } from './parts';
 
 const SHOWN: [Kind, IconName, string, string][] = [['idea', 'idea', 'idea', 'ideas'], ['company', 'company', 'company', 'companies'], ['topic', 'topic', 'topic', 'topics'], ['fact', 'news', 'fact', 'facts']];
 export function Themes({ s }: { s: Scope }) {
@@ -20,7 +20,7 @@ export function Themes({ s }: { s: Scope }) {
   return (
     <div className="x-grid" data-kind="theme">
       <Hero icon="theme" word="Themes" title={small ? `${themes.length} broad themes` : `All ${themes.length} themes`} about={small ? `They hold ${small} smaller ones. An item can be in more than one.` : 'Broad fields that group many topics. An item can be in more than one.'} boxes={boxes} sum="Themes that share the most">
-        <ul className="x-pairs">{pairs.map(p => <li key={p.a.id + p.b.id}><Chip i={at(p.a)} /><Tie from say={`shares ${plural(p.n, 'item')} with`} i={at(p.b)} /></li>)}</ul>
+        <ul className="x-pairs">{pairs.map(p => <li key={p.a.id + p.b.id}><Chip i={at(p.a)} /><i role="img" aria-label={`shares ${plural(p.n, 'item')} with`} /><Chip dash i={at(p.b)} /></li>)}</ul>
       </Hero>
       <Bands rows={share(themes, 3).map(row => <Row key={row[0].i.key} cols={row.map(() => 1)}>{row.map(({ i, items, links, most }) => (
         <Panel key={i.key}><Head mark="theme" title={i.name} note={i.about} right={plural(links, 'link')} open={to(`themes/${i.id}`)} />
