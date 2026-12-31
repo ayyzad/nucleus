@@ -31,7 +31,7 @@ export function Chip({ i, dash, soft }: { i: Name; dash?: boolean; /** Quieter, 
   return i.href ? <Link className={cls} href={i.href} prefetch={false}>{inner}</Link> : <span className={cls}>{inner}</span>;
 }
 /** One link: what connects them in gray, a short line, and where it leads. */
-export const Tie = ({ say, i, past, from }: { say: string; i: Name; past?: boolean; /** It stands behind the badge it starts from, so the line starts there. */ from?: boolean }) => <span className={cx('x-tie', past && 'past', from && 'from')}><span className="x-say">{say}</span><Chip dash i={i} /></span>;
+export const Tie = ({ say, i, past }: { say: string; i: Name; past?: boolean }) => <span className={cx('x-tie', past && 'past')}><span className="x-say">{say}</span><Chip dash i={i} /></span>;
 /** The same line under a name, hanging from its icon. */
 export const Leg = ({ say, i, past, children }: { say: string; i: Name; past?: boolean; children?: ReactNode }) => <span className="x-leg"><Tie say={say} i={i} past={past} />{children}</span>;
 
