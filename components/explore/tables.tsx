@@ -1,7 +1,7 @@
 /** Tables of facts, links, quotes and companies. Each one turns research into the plain rows that live.tsx opens and closes. */
 import type { Fact, Quote } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { linkCount, linksOf, source, type Item, type Link } from '@/lib/explore/model';
+import { maker, linkCount, linksOf, source, type Item, type Link } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
 import { Book, day, FACT_COLS, factRow, itemAt, joined, linksCell, siteOf } from './build';
 import { Rows, type Cell, type Col, type RowOf } from './live';
@@ -15,7 +15,7 @@ export function FactTable({ s, facts, self, label, cols = ['fx', 'mentions', 'li
 }
 /** A dated forecast in the same columns: who made it stands where a fact has what it mentions. */
 function saidRow(s: Scope, book: Book, i: Item, cols: FactCol[]): RowOf {
-  const c = s.x.d.calls.find(o => o.id === i.id)!, by = `person:${c.who}`, src = c.src[0];
+  const c = s.x.d.calls.find(o => o.id === i.id)!, by = maker(s.x, c.who), src = c.src[0];
   const cell: Record<FactCol, Cell> = { fx: { t: 'fx', v: [] }, mentions: { t: 'chips', v: s.x.item.has(by) ? [book.add(by)] : [] }, links: { t: 'links', of: [book.links(i.key)], own: 1 } };
   return { id: i.id, href: go(s, i), cells: [{ t: 'text', v: i.full, day: `By ${day(s.x, c.by)}`, src: src && { url: src.url, host: hostOf(src.url) } }, ...cols.map(k => cell[k])] };
 }

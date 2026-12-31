@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Fact } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { inTheme, linksOf, LISTS, others, slug, source, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { LOOKS, maker, inTheme, linksOf, LISTS, others, slug, source, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, factsIn, itemAt, linksCell, plural, siteOf } from './build';
 import { IdeaTable, isNews, pressure, within } from './Home';
@@ -51,11 +51,10 @@ function DateTable({ s, items }: { s: Scope; items: Item[] }) {
     { t: 'name', k: book.add(i.key), about: i.full !== i.name ? i.full : undefined, src }, { t: 'text', v: day(s.x, i.on!), soft: 1, more: d.guess ? ['Our estimate'] : undefined }, { t: 'links', of: [book.links(i.key)], own: 1 }] }; });
   return <Rows label="Dates" cols={[{ name: 'What happens', w: 560 }, { name: 'Day', w: 200 }, { name: 'Links', w: 416, late: true }]} rows={rows} names={book.names} />;
 }
-const LOOKS = { for: 'More supports it', against: 'More contradicts it', mixed: 'Mixed so far', early: 'Too early to say' } as const;
 function ForecastTable({ s, items }: { s: Scope; items: Item[] }) {
-  const book = new Book(s), rows = items.map((i): RowOf => { const c = s.x.d.calls.find(o => o.id === i.id)!, n = (g: Group) => linksOf(s.x, i.key, g).length, by = `person:${c.who}`, src = c.src[0]; return { id: i.key, href: go(s, i), cells: [
+  const book = new Book(s), rows = items.map((i): RowOf => { const c = s.x.d.calls.find(o => o.id === i.id)!, n = (g: Group) => linksOf(s.x, i.key, g).length, by = maker(s.x, c.who), src = c.src[0]; return { id: i.key, href: go(s, i), cells: [
     { t: 'text', v: i.full, src: src && { url: src.url, host: hostOf(src.url) } }, { t: 'chips', v: s.x.item.has(by) ? [book.add(by)] : [] }, { t: 'text', v: day(s.x, c.by), soft: 1 }, { t: 'mark', mark: 'supports', tone: 'supports', n: n('supports') }, { t: 'mark', mark: 'contradicts', tone: 'contradicts', n: n('contradicts') }, { t: 'text', v: LOOKS[c.standing], soft: 1 }] }; });
-  return <Rows label="Forecasts" cols={[{ name: 'What should happen', w: 396 }, { name: 'Who says it', w: 196 }, { name: 'By', w: 144 }, { name: 'Supports', w: 110 }, { name: 'Contradicts', w: 130 }, { name: 'So far', w: 200, late: true }]} rows={rows} names={book.names} />;
+  return <Rows label="Forecasts" cols={[{ name: 'What should happen', w: 396 }, { name: 'Who says it', w: 196 }, { name: 'By', w: 144 }, { name: 'Supports', w: 110 }, { name: 'Contradicts', w: 130 }, { name: 'Our reading', w: 200, late: true }]} rows={rows} names={book.names} />;
 }
 
 /* ---------- Which of them, and how many at once ---------- */
