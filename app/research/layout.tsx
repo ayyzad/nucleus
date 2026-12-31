@@ -12,7 +12,7 @@ import { held } from '@/lib/page';
 export default async function Layout({ children }: { children: ReactNode }) {
   const m = await readable(), have = new Set((await held()).map(h => h.industry)), x = m && explore(m);
   const ctx: IndustryCtx = {
-    slug: DESK.slice(1), base: DESK, name: 'Nucleus', sector: 'All research', line: 'Investment research', find: 'Company, topic, idea, person or fact', watch: false, asOf: m?.asOf ?? '',
+    slug: DESK.slice(1), base: DESK, sector: 'All research', find: 'Company, topic, idea, person or fact', watch: false, asOf: m?.asOf ?? '',
     lanes: [], categories: [], lens: {}, scopes: [], focus: null, sample: !!m?.sample,
   };
   return <IndustryProvider value={ctx}><Frame menu={x ? menu(x) : []} themes={x ? tabs(x) : []} areas={[[DESK.slice(1), 'All research'], ...industries.filter(i => have.has(i.slug)).map(i => [i.slug, i.sector] as [string, string])]}>{children}</Frame></IndustryProvider>;

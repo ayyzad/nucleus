@@ -25,6 +25,8 @@ npm run dev
 
 Open http://localhost:3000, which leads to `/investment-research`, where the site lives. You see the sample until you add data of your own.
 
+The name on every page is `NAME` in `lib/site.ts`. The logo is `Logo` in `components/Shell.tsx`. The icons of the browser tab and the home screen are in `app/`: `icon.png`, `favicon.ico` and `apple-icon.png`.
+
 To see it with real names, load the small example: about 30 links from the TRISO and HALEU supply chain, taken only from SEC filings and US Department of Energy pages. It is an excerpt and not investment advice.
 
 ```bash

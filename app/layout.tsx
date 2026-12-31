@@ -1,8 +1,9 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: { default: 'Nucleus', template: '%s | Nucleus' }, description: 'See how an industry connects: companies, investors, people, deals and what is due next, with a source for every fact.' };
+export const metadata: Metadata = { title: { default: SITE, template: `%s | ${SITE}` }, applicationName: SITE, description: 'Explore how companies, ideas, topics, people and news connect, with a source for every fact.' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 // set the saved theme and menu width before first paint

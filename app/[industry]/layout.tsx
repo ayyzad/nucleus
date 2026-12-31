@@ -15,7 +15,7 @@ export const revalidate = 86_400;
 export default async function Layout({ children, params }: PageProps & { children: ReactNode }) {
   const { m, ind, base } = await load(params), have = new Set((await held()).map(h => h.industry));
   const ctx: IndustryCtx = {
-    slug: ind.slug, base, name: ind.name, sector: ind.sector, asOf: m.asOf, line: `${ind.sector} industry map`, find: 'Company, ticker, person, plant or topic', watch: true, lanes: [...m.lanes, ...BANDS], categories: ind.edgeCategories,
+    slug: ind.slug, base, sector: ind.sector, asOf: m.asOf, find: 'Company, ticker, person, plant or topic', watch: true, lanes: [...m.lanes, ...BANDS], categories: ind.edgeCategories,
     lens: ind.lens, scopes: ind.scopes.map(s => ({ id: s.id, label: s.label })), focus: ind.focus ? { name: ind.focus.name, slug: ind.focus.slug } : null, sample: ind.sample,
   };
   return <IndustryProvider value={ctx}><CardDrawer><Shell nav={nav(ind)} industries={industries.filter(i => have.has(i.slug)).map(i => ({ slug: i.slug, sector: i.sector }))} research={await heldDesk() ? 'open' : 'owner'}>{children}</Shell></CardDrawer></IndustryProvider>;

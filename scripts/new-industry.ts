@@ -42,7 +42,6 @@ import { topicHelpers, type IndustryConfig } from '../types';
 
 export const ${id}: IndustryConfig = {
   slug: '${slug}',
-  name: 'Nucleus',
   sector: ${JSON.stringify(name)},
   headline: ${JSON.stringify(`The ${name} supply chain`)},
   description: 'Who makes, funds, licenses and buys each step, and what is due next.',

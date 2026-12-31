@@ -7,18 +7,17 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { fmtDate } from '@/lib/format';
 import { adminNav, DESK, type NavItem } from '@/lib/nav';
-import { full } from '@/lib/site';
+import { full, NAME } from '@/lib/site';
 import { HINT } from '@/lib/updates/session';
 import { Choose, Press, Tip, TipPopup } from './controls';
 import { useInd, type SearchItem } from './ctx';
 import { Ico } from './explore/parts';
 import { FocusMark, Icon, KindMark } from './ui';
 
-export const Logo = () => (
-  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <circle cx="16" cy="16" r="14" /><circle cx="16" cy="16" r="10" stroke="var(--accent)" strokeWidth="2.4" /><circle cx="16" cy="16" r="6.5" /><circle cx="16" cy="16" r="2.8" fill="var(--accent)" stroke="none" />
-  </svg>
-);
+/** Seven pieces that lock together. */
+const PIECES = 'M0-50V0l-43.3 25M0 0l43.3 25M0-150v50l-43.3 25M0-100l43.3 25M0 50v50l-43.3 25M0 100l43.3 25M-86.6-100v50l-43.3 25M-86.6-50l43.3 25M86.6-100v50l-43.3 25M86.6-50l43.3 25M-86.6 0v50l-43.3 25M-86.6 50l43.3 25M86.6 0v50l-43.3 25M86.6 50l43.3 25';
+export const Logo = () => <svg viewBox="-160 -172.5 320 320" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="33" strokeLinecap="round" strokeLinejoin="round"><path d={PIECES} /></svg>;
+export const Brand = ({ className, href }: { className: string; href: string }) => <Link className={className} href={href}><Logo /><div><b>{NAME[0]}</b><span>{NAME[1]}</span></div></Link>;
 
 export function flipTheme() {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -27,7 +26,7 @@ export function flipTheme() {
 }
 
 export function Shell({ nav, industries, research, children }: { nav: { group: string; items: NavItem[] }[]; industries: { slug: string; sector: string }[]; /** Who sees the way to all research: everyone once there is some, before that only whoever is signed in. */ research: 'open' | 'owner'; children: ReactNode }) {
-  const { name, slug, base, line, asOf, focus, sample } = useInd();
+  const { slug, base, asOf, focus, sample } = useInd();
   const path = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -56,7 +55,7 @@ export function Shell({ nav, industries, research, children }: { nav: { group: s
   const [owner, setOwner] = useState(false), inside = path === `${base}/admin` || path.startsWith(`${base}/admin/`), at = base === DESK ? nav.length : nav.length - 1, groups = owner || inside ? [...nav.slice(0, at), adminNav(slug), ...nav.slice(at)] : nav;
   useEffect(() => { setOwner(document.cookie.split('; ').includes(`${HINT}=1`)); }, [path]);
   const on = (href: string) => (href === base || href === `${base}/admin` ? path === href : path === href || path.startsWith(`${href}/`));
-  const brand = <Link className="brand" href="/"><Logo /><div><b>{name}</b><span>{line}</span></div></Link>;
+  const brand = <Brand className="brand" href="/" />;
   const areas = [...(research === 'open' || owner || base === DESK ? [[DESK.slice(1), 'All research'] as [string, string]] : []), ...industries.map(i => [i.slug, i.sector] as [string, string])];
 
   const menu = <>

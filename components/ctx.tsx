@@ -6,9 +6,9 @@ import type { Kind } from '@/lib/types';
 
 export interface LaneLite { id: string; name: string; index: number; kind: 'stage' | 'demand' | 'support' | 'band' }
 export interface IndustryCtx {
-  slug: string; base: string; name: string; sector: string; asOf: string;
-  /** The line under the name, and what the search box asks for. */
-  line: string; find: string;
+  slug: string; base: string; sector: string; asOf: string;
+  /** What the search box asks for. */
+  find: string;
   /** Whether names can be starred. */
   watch: boolean;
   lanes: LaneLite[];
