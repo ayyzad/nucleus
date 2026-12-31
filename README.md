@@ -83,7 +83,7 @@ And one about people: a person counts as acting for a firm when they work there 
 
 ### How search works
 
-Press `/` on any page. Names and tickers are matched in your browser as you type. A moment later the site adds what fits by its words and by its meaning, so “minerals” also finds copper and magnets, and a typo or half a word still works. An exact name or ticker always comes first.
+Press `/` on any page. Names and tickers are matched in your browser as you type. A moment later the site adds what fits by its words and by its meaning, so “minerals” also finds copper and magnets, and a typo or half a word still works. An exact name or ticker always comes first. In an industry, a topic that fits also lifts the companies in it, the best linked first.
 
 It costs nothing and asks no outside service: `lib/search/model` holds a small open model (potion-base-32M by Minish Lab, MIT, shortened to 8 MB), a list of words with the direction each one points in. `lib/search/find.ts` puts words and meaning together. Nothing has to be prepared when the data changes. To make the model files again, or from another model of the same kind, use `npm run search-model -- <folder>`.
 

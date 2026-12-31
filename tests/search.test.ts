@@ -33,6 +33,12 @@ test('names, tickers, half words and typos still work', () => {
   assert.ok(near('nvida', 'nvidia', 1) && near('teh', 'the', 1) && !near('lake', 'cakes', 1)); assert.equal(stem('mines'), stem('mine') === 'mine' ? 'min' : stem('mine')); assert.equal(stem('glass'), 'glass');
 });
 
+test('a topic named in the search comes first, then what is in it, the best linked before the rest', () => {
+  assert.equal(new Set(['enriched', 'enricher', 'enrichers', 'enrichment'].map(stem)).size, 1); assert.equal(stem('water'), 'water');
+  const g = finder([{ id: 't', name: 'Enrichment', text: 'Plants with centrifuges', within: ['t'], links: 2 }, { id: 'big', name: 'Centrus', text: 'Runs a plant in Ohio', within: ['t'], links: 20 }, { id: 'small', name: 'Hexa', text: 'Runs a plant in Ohio', within: ['t'], links: 1 }, { id: 'mine', name: 'Uranium Mining Group', text: 'Digs up uranium', links: 30 }]);
+  assert.deepEqual(find(g, 'uranium enrichment').map(h => h.id).filter(i => i !== 'mine'), ['t', 'big', 'small']);
+});
+
 test('nothing is found for made-up words or for nothing', () => {
   assert.deepEqual(find(f, 'xqzzkv'), []); assert.deepEqual(find(f, '   '), []); assert.deepEqual(find(finder([]), 'copper'), []); assert.deepEqual(find(f, '%&"()'), []);
 });

@@ -5,7 +5,7 @@
 import { alike, isWord, meaning, plain } from './meaning';
 
 /** What can be found: the words of its name and ticker count most, then what it says, then the names of what it is linked to. */
-export interface Doc { id: string; name: string; ticker?: string | null; text?: string; near?: string[] }
+export interface Doc { id: string; name: string; ticker?: string | null; text?: string; near?: string[]; /** The topics it is in, by id. One that fits lifts what is in it. */ within?: string[]; /** How many links it has: of two that fit alike, the better known comes first. */ links?: number }
 export interface Hit { id: string; /** How well it fits, about 0 to 1.4. The same scale in every part of the site. */ fit: number }
 export interface Finder { docs: Doc[]; at: Float32Array[]; /** Each word, and how much it counts in which item. */ words: Map<string, Map<number, number>>; /** A shortened word, as it is most often written. */ whole: Map<string, string> }
 
@@ -13,11 +13,14 @@ export interface Finder { docs: Doc[]; at: Float32Array[]; /** Each word, and ho
 const WORDS = 0.4;
 /** Below this nothing fits: made-up words and subjects we have nothing on end here. */
 const LEAST = 0.3, /** And against the best one. */ SHARE = 0.4;
+/** How much a topic lifts what is in it, how much of that goes by its number of links, and what a topic gains when it is named in full. */
+const LIFT = 0.9, KNOWN = 0.7, NAMED = 1.6;
 const SMALL = new Set('a an and are as at be by for from in is it its of on or that the to was were will with who what how why not than more'.split(' '));
 
-/** Without the endings of plurals and verbs, so mines, mine and mining meet. */
+/** Without the endings of plurals, verbs and doers, so mines, mine and mining meet, and so do enriched, enricher and enrichment. */
 export function stem(w: string) {
-  for (const [end, now] of [['ies', 'y'], ['sses', 'ss'], ['ing', ''], ['ed', ''], ['es', ''], ['s', '']]) if (w.endsWith(end) && !w.endsWith('ss') && w.length - end.length >= 3) return w.slice(0, -end.length) + now;
+  for (const [end, now] of [['ies', 'y'], ['sses', 'ss'], ['ing', ''], ['ed', ''], ['es', ''], ['s', '']]) if (w.endsWith(end) && !w.endsWith('ss') && w.length - end.length >= 3) { w = w.slice(0, -end.length) + now; break; }
+  for (const end of ['ment', 'er']) if (w.endsWith(end) && w.length - end.length >= 5) return w.slice(0, -end.length);
   return w;
 }
 const split = (s: string) => (plain(s).match(/[a-z0-9]+/g) ?? []).filter(w => !SMALL.has(w));
@@ -81,6 +84,20 @@ export function find(f: Finder, typed: string, most = 30): Hit[] {
     return isWord(w) ? w : as;
   });
   const to = meaning(said.join(' ') || typed);
-  const all = f.docs.map((d, i) => ({ id: d.id, fit: alike(f.at[i], to) + (best ? WORDS * (by[i] / best) * (found[i] / asked.length) : 0) })).sort((a, b) => b.fit - a.fit).slice(0, most);
-  return all.filter(h => h.fit >= LEAST && h.fit >= SHARE * all[0].fit).map(h => ({ id: h.id, fit: Math.round(h.fit * 1000) / 1000 }));
+  const own = f.docs.map((d, i) => alike(f.at[i], to) + (best ? WORDS * (by[i] / best) * (found[i] / asked.length) : 0));
+  // a topic that is named in the search is what was asked for, and so is what is in it
+  const top = Math.max(...own), have = new Set(asked.map(stem));
+  if (top < LEAST) return [];
+  f.docs.forEach((d, i) => {
+    const name = d.within?.includes(d.id) ? split(d.name).map(stem) : [];
+    // a common word says little: in "reactor parts makers" it is the parts that count
+    if (name.length && name.every(k => have.has(k))) own[i] += NAMED * (name.reduce((n, k) => n + rare(k), 0) / best) ** 2;
+  });
+  const topic = new Map(f.docs.map((d, i) => [d.id, own[i]])), linked = Math.log(2 + Math.max(...f.docs.map(d => d.links ?? 0)));
+  const all = f.docs.map((d, i) => {
+    const lift = Math.max(0, ...(d.within ?? []).map(t => topic.get(t) ?? 0));
+    return { id: d.id, fit: own[i] + LIFT * lift * (1 - KNOWN + KNOWN * Math.log(1 + (d.links ?? 0)) / linked) };
+  }).sort((a, b) => b.fit - a.fit).slice(0, most);
+  // back to the scale of the other parts of the site, which have nothing lifted
+  return all.filter(h => h.fit >= LEAST && h.fit >= SHARE * top).map(h => ({ id: h.id, fit: Math.round(h.fit * top / all[0].fit * 1000) / 1000 }));
 }
