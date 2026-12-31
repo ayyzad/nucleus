@@ -98,6 +98,7 @@ Under `/research`: an explorer of how the research hangs together. Every idea, b
 | --- | --- |
 | All research | What is linked most, the latest news and what it does to each topic, which topics are under pressure, and the next dates |
 | A theme, such as Power | The same, for the items of one theme. A few broad themes stand in the header, and the themes inside the open one stand below it. The themes in the header keep their choice on every list |
+| Briefs | The news of one day in at most 500 words: what changed in things you follow, and what is new. Each piece leads to the facts it was written from |
 | Themes, Ideas, Beliefs, Companies, Topics, News and facts, Signals, Dates, Government, Places, Forecasts | Every item of that kind in one table. A row shows its effect, what it mentions and where it leads. Click a row to open it, click **Explore** for the page of the item |
 | The page of an item | Everything linked to it, in three ways: a grid of cards, a map with the item in the middle, and one long page to read |
 | People | Who shares which belief, who said it first, who changed their mind, and everyone in one table |
@@ -107,7 +108,7 @@ Under `/research`: an explorer of how the research hangs together. Every idea, b
 
 **One look for one thing.** Each kind of item has its own icon. A solid box is an item, a dashed box is where a link leads, and the words between them say how the two are linked. Green and red say good or bad for a stock, violet and plum say supports or contradicts a belief, amber and blue say more or less pressure on a topic. Color never stands alone: an icon and a word say the same. The links and their words are put together in `lib/explore/model.ts`, the pages in `components/explore/`.
 
-**The file** is JSON with 20 parts, described in `schemas/desk.schema.json` and `lib/desk/types.ts`. `sample/desk/research.json` shows each one, all of it made up. A file may hold only some of the parts; the others stay as they are. Before anything is saved, the format is checked and every id has to lead somewhere.
+**The file** is JSON with 21 parts, described in `schemas/desk.schema.json` and `lib/desk/types.ts`. `sample/desk/research.json` shows each one, all of it made up. A file may hold only some of the parts; the others stay as they are. Before anything is saved, the format is checked and every id has to lead somewhere.
 
 **Load it** on the page `/research/admin`, or from your own machine with `DATABASE_URL` in `.env.local`:
 

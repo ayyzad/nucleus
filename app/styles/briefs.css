@@ -1,0 +1,5 @@
+/* The brief of a day: each piece of news with what it concerns and where it was read. */
+.x-pieces > li { display: grid; justify-items: start; gap: var(--sp-8); padding: var(--sp-4) var(--sp-11); border-bottom: 1px solid var(--line); }
+.x-pieces h3 { font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; text-wrap: pretty; } .x-pieces h3 > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.x-pieces p { max-width: 80ch; line-height: 20px; color: var(--muted); text-wrap: pretty; } .x-pieces .x-one { max-width: 100%; }
+.x-read { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); font-size: var(--t-detail); line-height: 16px; color: var(--muted); } .x-read > .x-src { margin-left: 0; }

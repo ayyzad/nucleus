@@ -229,6 +229,13 @@ function build(m: DeskModel): Explore {
 }
 /** Where the maker of a forecast stands: mostly a person, but an office or a company makes them too. */
 export const maker = (x: Explore, id: string) => { const t = x.m.thing.get(id); return t ? key(OF[t.type][0], id) : ''; };
+/** The item an id without its kind stands for. No two kinds that a brief can name share an id. */
+export const itemOf = (x: Explore, id: string) => [maker(x, id), ...(['idea', 'lead', 'belief', 'forecast'] as const).map(k => key(k, id))].find(k => x.item.has(k));
+/** What some facts do to an item. A fact says it about the stock of an idea, so for the idea itself the link tells. */
+export function effectOf(x: Explore, facts: string[], k: string): Effect | undefined {
+  const g = facts.flatMap(f => linksOf(x, key('fact', f), 'bull', 'bear')).find(l => l.to === k)?.group as 'bull' | 'bear' | undefined;
+  return facts.flatMap(f => x.effects.get(f) ?? []).find(e => e.on === k) ?? (g && { on: k, word: GROUPS[g].short, mark: g, group: g });
+}
 /** Our reading of a forecast. It weighs how near its own test is, so it is not a count of what supports it. */
 export const LOOKS = { for: 'Looks likely', against: 'Looks unlikely', mixed: 'Could go either way', early: 'Too early to tell' } as const;
 const first = (a: Theme, b: Theme) => a.order - b.order;

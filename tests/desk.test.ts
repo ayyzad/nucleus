@@ -29,6 +29,8 @@ test('a file that does not fit is refused with reasons', () => {
   assert.match(fit(x => { x.ideas.ideas[0].for.push('nothing'); }), /idea .*: no fact called nothing/); assert.match(fit(x => { x.world.ties[0].to = 'nobody'; }), /no thing called nobody/); assert.match(fit(x => { x.world.ties[0].type = 'LIKES'; }), /no words for LIKES/);
   assert.match(fit(x => { x.calls[0].who = 'nobody'; }), /forecast .*: no thing called nobody/); assert.match(fit(x => { x.calls[0].checks[0].fact = 'nothing'; }), /no fact called nothing/); assert.match(fit(x => { x.calls[0].would.push({ idea: 'idea-none', how: 'helps' }); }), /no idea called idea-none/);
   assert.match(fit(x => { x.facts.push(x.facts[0]); }), /facts: .* is there twice/); assert.match(fit(x => { x.world.things.push({ ...x.world.things[0], id: x.ideas.ideas[0].id }); }), /things: .* is there twice/, 'an idea and a thing share one set of addresses');
+  assert.match(fit(x => { x.briefs[0].updates[0].facts.push('nothing'); }), /brief 2026-12-01: no fact called nothing/); assert.match(fit(x => { x.briefs[0].fresh[0].on.push('nobody'); }), /no item called nobody/); assert.match(fit(x => { x.briefs.push(x.briefs[0]); }), /briefs: 2026-12-01 is there twice/);
+  assert.match(fit(x => { x.briefs[0].fresh[0].say = 'word '.repeat(500); }), /brief 2026-12-01: \d+ words, and 500 is the most/); assert.match(fit(x => { x.briefs[1].fresh = []; }), /nothing in it/);
   assert.match(problems(() => merged(null, without('about'))), /needs the part "about"/);
 });
 

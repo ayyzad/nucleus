@@ -136,17 +136,29 @@ export interface Voices { people: Profile[]; quotes: Quote[] }
 
 export interface Report { title: string; what: string; url: string; group: string }
 
+/** One piece of news in a brief. */
+export interface Note {
+  title: string; /** One or two sentences. */ say: string;
+  /** What it concerns: ids of ideas, leads, beliefs, forecasts and things. */ on: string[];
+  /** The facts it was written from. */ facts: string[];
+}
+/** The news of a day in at most BRIEF_WORDS words. */
+export interface Brief { on: string; /** The day the news is from, where that is not the day of the brief. */ news?: string; title: string; lead?: string; /** Changes in what was followed already. */ updates: Note[]; /** Seen for the first time. */ fresh: Note[] }
+export const BRIEF_WORDS = 500;
+/** Everything there is to read in a brief. */
+export const wordsIn = (b: Brief) => [b.title, b.lead ?? '', ...[...b.updates, ...b.fresh].flatMap(n => [n.title, n.say])].join(' ').split(/\s+/).filter(Boolean).length;
+
 /** Each key is a part. */
 export interface Desk {
   about: { as_of: string; lead?: string; /** What the score of the needs is good for, as far as we tested it. */ needs?: string };
   world: World; facts: Fact[]; ideas: Ideas; needs: Need[]; market: Market; dates: Due[]; score: Score | null;
   studies: Study[]; methods: Method[]; videos: Video[]; numbers: Numbers; news: News; calls: Call[]; programs: Program[]; compass: Compass; reports: Report[];
-  themes: Theme[]; grades: Grade[]; voices: Voices;
+  themes: Theme[]; grades: Grade[]; voices: Voices; briefs: Brief[];
 }
 export type Part = keyof Desk;
-export const PARTS: Part[] = ['about', 'world', 'facts', 'ideas', 'needs', 'market', 'dates', 'score', 'studies', 'methods', 'videos', 'numbers', 'news', 'calls', 'programs', 'compass', 'reports', 'themes', 'grades', 'voices'];
+export const PARTS: Part[] = ['about', 'world', 'facts', 'ideas', 'needs', 'market', 'dates', 'score', 'studies', 'methods', 'videos', 'numbers', 'news', 'calls', 'programs', 'compass', 'reports', 'themes', 'grades', 'voices', 'briefs'];
 /** What a part holds before anything is loaded into it. */
 export const EMPTY: Desk = {
   about: { as_of: '' }, world: { verbs: {}, things: [], ties: [] }, facts: [], ideas: { ideas: [], leads: [] }, needs: [], market: { outlooks: [], views: [] }, dates: [], score: null,
-  studies: [], methods: [], videos: [], numbers: { on: '', charts: [], tables: [] }, news: { topic: '', days: [], papers: [] }, calls: [], programs: [], compass: { principles: [], beliefs: [], questions: [] }, reports: [], themes: [], grades: [], voices: { people: [], quotes: [] },
+  studies: [], methods: [], videos: [], numbers: { on: '', charts: [], tables: [] }, news: { topic: '', days: [], papers: [] }, calls: [], programs: [], compass: { principles: [], beliefs: [], questions: [] }, reports: [], themes: [], grades: [], voices: { people: [], quotes: [] }, briefs: [],
 };

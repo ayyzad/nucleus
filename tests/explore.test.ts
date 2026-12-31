@@ -120,3 +120,11 @@ test('a place without a word on its point counts as approximate', () => {
   const s = scope(explore(deskModel(d, true)), {}), of = (id: string) => pointOf(s, s.x.item.get(`place:${id}`)!);
   assert.deepEqual(['pit', 'quay', 'plain'].map(id => of(id)?.exact), [false, true, undefined]);
 });
+
+test('every item a brief names has a page, and says what the news does to it', async () => {
+  const { effectOf, itemOf } = await import('../lib/explore/model'), notes = x.d.briefs.flatMap(b => [...b.updates, ...b.fresh]);
+  assert.ok(notes.length > 2); for (const n of notes) for (const id of n.on) assert.ok(x.item.has(itemOf(x, id) ?? ''), id);
+  assert.equal(itemOf(x, 'nobody'), undefined);
+  // a fact speaks for the idea and for the stock behind it
+  const i = x.d.ideas.ideas.find(o => o.company && o.for.length)!; for (const k of [`idea:${i.id}`, `company:${i.company}`]) assert.equal(effectOf(x, [i.for[0]], k)?.word, 'Bullish');
+});
