@@ -35,7 +35,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
   const known = themes.find(t => t.id === theme), shown = themes.filter(t => t.top || t.id === theme);
   const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
-    <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n}</span>}</Link>
+    <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n.toLocaleString('en-US')}</span>}</Link>
   );
   const one = (i: MenuItem) => entry(to(i.path, i.kind === 'theme' ? undefined : known?.id), i.label, i.icon, i.path, { n: i.n[i.kind === 'theme' ? '' : known?.id ?? ''] ?? 0, kind: i.kind });
   const brand = <Link className="x-brand" href={DESK}><Logo /><div><b>Nucleus</b><span>Investment research</span></div></Link>;

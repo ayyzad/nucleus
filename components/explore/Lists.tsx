@@ -8,7 +8,7 @@ import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, factsIn, itemAt, linksCell, plural, siteOf } from './build';
 import { IdeaTable, isNews, pressure, within } from './Home';
 import { GRADES } from './Item';
-import { Rows, type Cell, type Col, type RowOf } from './live';
+import { Rows, type Cell, type RowOf } from './live';
 import { cx, Head, Panel } from './parts';
 import { People } from './People';
 import { FactTable, ItemTable, PeopleTable } from './tables';

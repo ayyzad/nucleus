@@ -3,7 +3,7 @@
  * An item is anything with a page of its own. A link is written once and read from both ends, so each end has its own words.
  */
 import { ahead, hostOf, type Dated, type DeskModel } from '@/lib/desk/model';
-import type { Desk, Fact, Near, Profile, Quote, Src, Theme, Thing } from '@/lib/desk/types';
+import type { Desk, Fact, Near, Profile, Src, Theme, Thing } from '@/lib/desk/types';
 import type { IconName, MarkName } from './icons';
 
 export type Kind = 'theme' | 'idea' | 'belief' | 'company' | 'topic' | 'fact' | 'signal' | 'date' | 'gov' | 'place' | 'person' | 'forecast' | 'lead' | 'quote' | 'cause';
@@ -235,4 +235,3 @@ export const ties = (x: Explore, k: string) => linksOf(x, k).filter(l => !/^(fac
 /** The day under a sentence, with a mark where it is the day we read it and not the day it happened. */
 export const seen = (f: Fact) => f.kind !== 'event';
 export const source = (src?: Src[]) => (src?.[0]?.url ? { url: src[0].url, host: hostOf(src[0].url) } : null);
-export const quotesBy = (x: Explore, who: string): Quote[] => x.d.voices.quotes.filter(q => q.who === who).sort((a, b) => b.on.localeCompare(a.on));

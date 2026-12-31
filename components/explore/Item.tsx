@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { IconName, MarkName } from '@/lib/explore/icons';
 import { FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
-import { go, to, type Scope } from '@/lib/explore/scope';
+import { go, type Scope } from '@/lib/explore/scope';
 import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, type Joined } from './build';
 import { Card, Cards, Chip, cx, Fill, Foot, Fx, Head, Ico, Line, Lines, Panel, Row, Strip, Ticks, Tile } from './parts';
 
@@ -151,4 +151,3 @@ export function Explore({ s, i, only }: { s: Scope; i: Item; /** Leave these gro
   for (let n = 0; n < late.length; n += 3) listRow(late.slice(n, n + 3));
   return <>{rows.map((r, n) => <div key={n} className="x-band"><Strip />{r}</div>)}</>;
 }
-export const themeHref = (id: string) => to(`themes/${id}`);

@@ -2,7 +2,7 @@
 import { hostOf } from '@/lib/desk/model';
 import type { Fact } from '@/lib/desk/types';
 import { daysBetween, fmtDate } from '@/lib/format';
-import { linkCount, linksOf, seen, source, themesOf, ties, type Explore, type Item, type Kind, type Link } from '@/lib/explore/model';
+import { linkCount, linksOf, seen, source, themesOf, ties, type Explore, type Item, type Link } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import type { Cell, Names, RowOf } from './live';
 import type { Name } from './parts';
@@ -16,9 +16,6 @@ export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() 
 /** Our own website, or else the page that says who they are. */
 export const siteOf = (s: Scope, i: Item) => { const src = s.x.m.thing.get(i.id)?.src?.[0]?.url, url = i.site ?? src; return url ? { url, host: hostOf(url) } : null; };
 export const chips = (s: Scope, i: Item): Name[] => themesOf(s.x, i).slice(0, 3).map(t => ({ icon: 'theme', name: t.name, href: to(`themes/${t.id}`) }));
-
-const PLURAL: Record<string, [string, string]> = { idea: ['idea', 'ideas'] };
-export const countWord = (n: number, kind: Kind) => plural(n, ...(PLURAL[kind] ?? ['link', 'links']) as [string, string]);
 
 /** A list of names that rows point into, filled while the rows are made. */
 export class Book {
