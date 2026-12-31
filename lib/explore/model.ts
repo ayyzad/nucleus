@@ -219,6 +219,10 @@ function build(m: DeskModel): Explore {
   all.date = all.date.filter(i => ahead(m, { on: i.on! }));
   return { m, d, item, links, effects, all, broad, themes, dated: new Map([...dateKeys].map(([x, k]) => [k, x])), profile: new Map(d.voices.people.map(p => [p.id, p])) };
 }
+/** Where the maker of a forecast stands: mostly a person, but an office or a company makes them too. */
+export const maker = (x: Explore, id: string) => { const t = x.m.thing.get(id); return t ? key(OF[t.type][0], id) : ''; };
+/** Our reading of a forecast. It weighs how near its own test is, so it is not a count of what supports it. */
+export const LOOKS = { for: 'Looks likely', against: 'Looks unlikely', mixed: 'Could go either way', early: 'Too early to tell' } as const;
 const first = (a: Theme, b: Theme) => a.order - b.order;
 /** Facts and quotes from the newest back. Dates from the next one on, and then those that are over. */
 function byWhen(a: Item, b: Item, m: DeskModel) {

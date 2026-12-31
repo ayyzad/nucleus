@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Fact, Outlook, View } from '@/lib/desk/types';
 import type { IconName, MarkName } from '@/lib/explore/icons';
-import { GROUPS, linkCount, linksOf, ORDER, others, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
+import { LOOKS, GROUPS, linkCount, linksOf, ORDER, others, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, factsIn, itemAt, joined, lower, nameOf, nextDates, plural } from './build';
 import { FactCard, GRADES, LinkCard, titleOf } from './Item';
@@ -192,10 +192,10 @@ export function MoreOn({ s, i, most = 8 }: { s: Scope; i: Item; most?: number })
 }
 
 function ForecastPage({ s, i }: { s: Scope; i: Item }) {
-  const { x } = s, c = x.d.calls.find(o => o.id === i.id)!, src = source(c.src), FOUND = { holds: ['Holds', 'supports', 'supports'], partly: ['Partly', 'changed', 'facts'], changed: ['Changed since', 'changed', 'facts'], unsupported: ['No proof', 'contradicts', 'contradicts'] } as const, LOOKS = { for: 'More supports it', against: 'More contradicts it', mixed: 'Mixed so far', early: 'Too early to say' };
+  const { x } = s, c = x.d.calls.find(o => o.id === i.id)!, src = source(c.src), FOUND = { holds: ['Holds', 'supports', 'supports'], partly: ['Partly', 'changed', 'facts'], changed: ['Changed since', 'changed', 'facts'], unsupported: ['No proof', 'contradicts', 'contradicts'] } as const;
   return <><Bands rows={[
     <Row cols={[1, 1, 1]}>
-      <Text mark="open" title="Where it stands" right={LOOKS[c.standing]}><p>{c.why}</p>{src && <a className="x-src" href={src.url} target="_blank" rel="noopener noreferrer">{src.host}<Ico n="out" /></a>}</Text>
+      <Text mark="open" title="Our reading" right={LOOKS[c.standing]}><p>{c.why}</p>{src && <a className="x-src" href={src.url} target="_blank" rel="noopener noreferrer">{src.host}<Ico n="out" /></a>}</Text>
       <Text mark="supports" tone="supports" title="It comes true if"><p>{c.true_if}</p></Text><Text mark="contradicts" tone="contradicts" title="It fails if"><p>{c.false_if}</p></Text>
     </Row>]} /><Sides s={s} i={i} /><Bands rows={[
     c.checks.length + (c.cannot?.length ?? 0) > 0 && <Wide><Head mark="calculator" title="Claims inside it that we looked up" right={c.checks.length + (c.cannot?.length ?? 0)} /><Rows label="Claims inside it" names={new Book(s).names} cols={[{ name: 'What we found', w: 900 }, { name: 'Result', w: 276 }]} rows={[...c.checks.map((k): RowOf => ({ id: k.fact, href: go(s, `facts/${k.fact}`), cells: [{ t: 'text', v: k.how, src: source(x.m.fact.get(k.fact)?.src) }, { t: 'badge', v: FOUND[k.found][0], mark: FOUND[k.found][1], tone: FOUND[k.found][2] }] })), ...(c.cannot ?? []).map((v): RowOf => ({ id: v, cells: [{ t: 'text', v }, { t: 'badge', v: 'Nobody outside can check it', mark: 'open', tone: 'facts' }] }))]} /></Wide>,

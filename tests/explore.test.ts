@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
-import { explore, GROUPS, inTheme, LISTS, said } from '@/lib/explore/model';
+import { explore, GROUPS, inTheme, LISTS, maker, said } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { whole } from '@/lib/explore/whole';
@@ -92,4 +92,12 @@ test('a broad theme holds what the themes inside it hold, and each item once', (
   assert.deepEqual(tabs(y).find(t => t.id === c.id)!.in, []);
   assert.equal(menu(y).find(i => i.kind === 'theme')!.n[''], 2);
   assert.equal(scope(y, { theme: 'wide' }).theme, 'wide'); assert.equal(scope(y, { theme: a.id }).theme, a.id);
+});
+
+test('a forecast can be made by a company or an office as well as by a person', () => {
+  const d = raw(), c = d.calls[0], other = d.world.things.find(t => t.type === 'company')!;
+  assert.equal(maker(x, c.who), `person:${c.who}`);
+  c.who = other.id; delete c.n;
+  const y = explore(deskModel(d, true));
+  assert.ok(y.item.has(maker(y, other.id)) && y.links.get(maker(y, other.id))!.some(l => l.to === `forecast:${c.id}`));
 });
