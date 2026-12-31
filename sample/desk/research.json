@@ -210,13 +210,17 @@
     ]
   },
   "briefs": [
-    {"on": "2026-12-01", "news": "2026-11-25", "title": "New ferry berths are coming, and cold rooms stay full", "lead": "The Ports Agency set a month for three new berths. Two others stay closed for the winter.",
+    {"on": "2026-12-01", "news": "2026-11-25", "title": "New ferry berths are coming, and cold rooms stay full",
+      "text": [
+        {"head": "Ferries", "say": "The Ports Agency will open three new berths in June 2027. A storm closed two of the five on the north shore for the winter."},
+        {"head": "Cold rooms", "say": "Food makers must keep a full temperature record from March 2027. The Food Safety Act asks for it. Kestrel Bay opens a second factory in April 2027."}
+      ],
       "updates": [
-        {"title": "Three new berths in June 2027", "say": "The Ports Agency will open three new berths in June 2027. A storm closed two of the five on the north shore for the winter.", "on": ["ferry_berths"], "facts": ["f6", "f5"]},
-        {"title": "Food makers must keep a full temperature record", "say": "The Food Safety Act asks for it from March 2027.", "on": ["idea-frostmere", "cold_space"], "facts": ["f3"]}
+        {"title": "Three new berths in June 2027", "on": ["ferry_berths"], "facts": ["f6", "f5"]},
+        {"title": "Food makers must keep a full temperature record", "on": ["idea-frostmere", "cold_space"], "facts": ["f3"]}
       ],
       "fresh": [
-        {"title": "Kestrel Bay opens a second factory", "say": "It starts in April 2027.", "on": ["idea-kestrel", "kestrelbay"], "facts": ["f14"]}
+        {"title": "Kestrel Bay opens a second factory", "on": ["idea-kestrel", "kestrelbay"], "facts": ["f14"]}
       ]},
     {"on": "2026-10-03", "news": "2026-10-02", "title": "Bottlers leave cork", "updates": [], "fresh": [{"title": "Two large bottlers moved to screw caps", "say": "Dry weather had cut the cork harvest by about a fifth.", "on": ["cork"], "facts": ["f8", "f7"]}]}
   ]
