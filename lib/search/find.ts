@@ -5,7 +5,7 @@
 import { alike, isWord, meaning, plain } from './meaning';
 
 /** What can be found: the words of its name and ticker count most, then what it says, then the names of what it is linked to. */
-export interface Doc { id: string; name: string; ticker?: string | null; text?: string; near?: string[]; /** The topics it is in, by id. One that fits lifts what is in it. */ within?: string[]; /** How many links it has: of two that fit alike, the better known comes first. */ links?: number }
+export interface Doc { id: string; name: string; ticker?: string | null; /** What sort of thing it is, for the ranking model. */ kind?: string; text?: string; near?: string[]; /** The topics it is in, by id. One that fits lifts what is in it. */ within?: string[]; /** How many links it has: of two that fit alike, the better known comes first. */ links?: number }
 export interface Hit { id: string; /** How well it fits, about 0 to 1.4. The same scale in every part of the site. */ fit: number }
 export interface Finder { docs: Doc[]; at: Float32Array[]; /** Each word, and how much it counts in which item. */ words: Map<string, Map<number, number>>; /** A shortened word, as it is most often written. */ whole: Map<string, string> }
 

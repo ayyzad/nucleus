@@ -85,7 +85,9 @@ And one about people: a person counts as acting for a firm when they work there 
 
 Press `/` on any page. Names and tickers are matched in your browser as you type. A moment later the site adds what fits by its words and by its meaning, so “minerals” also finds copper and magnets, and a typo or half a word still works. An exact name or ticker always comes first. In an industry, a topic that fits also lifts the companies in it, the best linked first.
 
-It costs nothing and asks no outside service: `lib/search/model` holds a small open model (potion-base-32M by Minish Lab, MIT, shortened to 8 MB), a list of words with the direction each one points in. `lib/search/find.ts` puts words and meaning together. Nothing has to be prepared when the data changes. To make the model files again, or from another model of the same kind, use `npm run search-model -- <folder>`.
+When the typing stops, a small ranking model may put the best 40 matches in a better order (`lib/search/rank.ts`): Voyage Rerank 3 Lite, or Cohere Rerank 5 Fast when that one is at its limit, both through Vercel's AI Gateway. The list is already on the screen by then, and it stays as it is when no model answers within 1.5 seconds. On Vercel the site signs in by itself; elsewhere set `AI_GATEWAY_API_KEY`, or leave it out and search works without this step. The site asks each model at most 5 times a minute, the limit of Vercel's free credit, and keeps each answer until the data changes. What was typed and the matching items go to Vercel and the company behind the model.
+
+Everything before that step costs nothing and asks no outside service: `lib/search/model` holds a small open model (potion-base-32M by Minish Lab, MIT, shortened to 8 MB), a list of words with the direction each one points in. `lib/search/find.ts` puts words and meaning together. Nothing has to be prepared when the data changes. To make the model files again, or from another model of the same kind, use `npm run search-model -- <folder>`.
 
 ## All research
 
