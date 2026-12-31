@@ -27,7 +27,6 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
 .x-views { display: flex; gap: var(--sp-1); flex: none; }
 .x-views a { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); } .x-views .x-i { width: 20px; height: 20px; }
 .x-views a:hover { color: var(--text); } .x-views a[aria-current] { background: var(--text); color: var(--bg); }
-.x-logo { flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: var(--text); } .x-logo svg { width: 28px; height: 28px; }
 .x-phone { display: none; }
 .x-main { padding: var(--sp-5); } .x-main > * { max-width: 1520px; margin-inline: auto; }
 
@@ -39,7 +38,6 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
   .x-menu :is(a:not(.x-brand), button) { height: 44px; }
   .x-phone { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-2) 0 0; background: var(--surface); border-bottom: 1px solid var(--line); }
   .x-phone .x-brand { flex: 1; height: 56px; border: 0; } .x-phone button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); } .x-phone button .x-i { width: 20px; height: 20px; }
-  .x-logo { display: none; }
   .x-bar-t { height: 52px; padding: 0 var(--sp-4); gap: var(--sp-2); }
   .x-main { padding: var(--sp-4); }
 }
