@@ -21,7 +21,8 @@
     "news": "tsx scripts/news.ts",
     "places": "tsx scripts/places.ts",
     "db": "tsx scripts/db.ts",
-    "agent": "tsx scripts/agent.ts"
+    "agent": "tsx scripts/agent.ts",
+    "search-model": "tsx scripts/search-model.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
