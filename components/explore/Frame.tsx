@@ -7,12 +7,11 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { Press, Tip, TipPopup } from '@/components/controls';
 import { useInd } from '@/components/ctx';
-import { Brand, Command, flipTheme, Logo } from '@/components/Shell';
+import { Brand, Command, flipTheme } from '@/components/Shell';
 import { Icon } from '@/components/ui';
 import type { IconName } from '@/lib/explore/icons';
 import { to } from '@/lib/explore/scope';
 import { DESK, SHELVES } from '@/lib/nav';
-import { SITE } from '@/lib/site';
 import { HINT } from '@/lib/updates/session';
 import { cx, Ico, Sprite } from './parts';
 
@@ -70,7 +69,6 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
             {themes.length > 0 && <><span className="bar" /><Link href={to('themes')} aria-current={path === '/themes' ? 'true' : undefined}>All {themes.length} themes</Link></>}
           </nav>
           {views.length > 0 && <nav className="x-views" aria-label="Ways to look at it">{views.map(v => <Tip key={v} href={to(here, onTheme ? undefined : known?.id, v)} text={LOOK[v][1]} aria-label={LOOK[v][1]} aria-current={v === view ? 'true' : undefined}><Ico n={LOOK[v][0]} /></Tip>)}</nav>}
-          <Link className="x-logo" href={DESK} aria-label={SITE}><Logo /></Link>
         </header>
         <main className={cx('x-main')}>{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}{children}</main>
       </div>
