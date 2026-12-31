@@ -5,8 +5,9 @@ import type { Need } from '@/lib/desk/types';
 import { ROWS, type Box } from '@/lib/explore/fit';
 import { inTheme, isCity, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
+import { contested } from '@/lib/explore/sides';
 import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
-import { Counts, Hero, type Box as Fact } from './Item';
+import { Counts, Hero, sidesOf, type Box as Fact } from './Item';
 import { Rows, type RowOf } from './live';
 import { MapView } from './MapView';
 import { Bands, share, Wide } from './Page';
@@ -58,6 +59,7 @@ const pressing = (s: Scope): ListProps[] => (['pressed', 'eased'] as const).map(
 const dates = (s: Scope): ListProps => ({ mark: 'date', title: 'Dates', note: 'Coming days when something is decided or published', ...all(s, 'date', FIVE), rows: within(s, 'date').slice(0, FIVE).map(i => ({ i, right: day(s.x, i.on!) })) });
 const forecasts = (s: Scope): ListProps => ({ mark: 'forecast', title: 'Forecasts by others', note: 'What others expect by a certain day. Not our view', ...all(s, 'forecast', FIVE), rows: within(s, 'forecast').slice(0, FIVE).map(i => { const n = (g: Group) => linksOf(s.x, i.key, g).length, a = n('supports'), b = n('contradicts'); return { i, right: `${a} ${a === 1 ? 'supports' : 'support'}, ${b} ${b === 1 ? 'contradicts' : 'contradict'}` }; }) });
 const beliefs = (s: Scope): ListProps => ({ mark: 'belief', title: 'Beliefs', note: 'Views of the future that people share or dispute', ...all(s, 'belief', FIVE), rows: counted(s, within(s, 'belief').slice(0, FIVE)) });
+const disputed = (s: Scope): ListProps => { const list = contested(s.x, within(s, 'belief')); return { mark: 'contradicts', tone: 'disagree', title: 'Contested beliefs', note: 'Much speaks for them and much against them', right: list.length > FIVE ? `All ${list.length}` : list.length, href: list.length > FIVE ? to('beliefs?type=contested', s.theme) : undefined, rows: list.slice(0, FIVE).map(c => ({ i: c.i, right: sidesOf(c.agree, c.disagree) })) }; };
 
 function News({ s, n }: { s: Scope; n: number }) {
   const list = within(s, 'fact'), news = list.filter(i => isNews(s, i)), show = news.length ? news : list;
@@ -87,13 +89,13 @@ export function Home({ s }: { s: Scope }) {
         {ideas.length > 0 && <Panel><Head mark="idea" title="Ideas" {...all(s, 'idea', SEVEN)} /><IdeaTable s={s} items={ideas} /></Panel>}
         {companies.length > 0 && <Panel><Head mark="company" title="Companies" {...all(s, 'company', SEVEN)} /><NameTable s={s} label="Companies" items={companies} /></Panel>}
       </Row>,
-      ...side(s, [beliefs(s), forecasts(s)]),
+      ...side(s, [beliefs(s), disputed(s), forecasts(s)]),
     ]} /></div>;
   }
   const near = (['idea', 'belief', 'topic'] as const).map(k => within(s, k)), most = [...near[0].slice(0, 3), ...near[1].slice(0, 2)], mixed = [...most, ...near[2].slice(0, SEVEN - most.length)], companies = within(s, 'company').slice(0, SEVEN - 1);
   const gov = within(s, 'gov'), who = within(s, 'person'), people = [...gov, ...who].sort((a, b) => linkCount(s.x, b.key) - linkCount(s.x, a.key)), places = within(s, 'place');
   // the longest first, so that lists of about the same length stand beside each other
-  const lists: (ListProps | false)[] = [...pressing(s), near[1].length > 2 && beliefs(s), { mark: gov.length ? 'gov' : 'person', title: !who.length ? 'Government' : gov.length ? 'Government and people' : 'People', note: gov.length ? 'Who decides, who pays and who leads' : 'Leaders, founders, officials and researchers', right: people.length, rows: counted(s, people.slice(0, FIVE)) }, { mark: 'place', title: 'Places', note: 'Plants, campuses and sites', ...all(s, 'place', FIVE), rows: counted(s, places.slice(0, FIVE)) }, dates(s), forecasts(s)];
+  const lists: (ListProps | false)[] = [...pressing(s), near[1].length > 2 && beliefs(s), disputed(s), { mark: gov.length ? 'gov' : 'person', title: !who.length ? 'Government' : gov.length ? 'Government and people' : 'People', note: gov.length ? 'Who decides, who pays and who leads' : 'Leaders, founders, officials and researchers', right: people.length, rows: counted(s, people.slice(0, FIVE)) }, { mark: 'place', title: 'Places', note: 'Plants, campuses and sites', ...all(s, 'place', FIVE), rows: counted(s, places.slice(0, FIVE)) }, dates(s), forecasts(s)];
   return <div className="x-grid" data-kind="theme">{top}<Bands rows={[
     <Most s={s} kinds={['company', 'idea', 'topic', 'gov', 'belief', 'place', 'person']} />,
     companies.length + mixed.length > 0 && <Row cols={companies.length && mixed.length ? [2, 1] : [1]}>{companies.length > 0 && <Panel><Head mark="company" title="Companies" {...all(s, 'company', SEVEN - 1)} /><CompanyTable s={s} items={companies} /></Panel>}{mixed.length > 0 && <ListPanel s={s} mark="link" tone="link" title="Ideas, beliefs and topics" right={near.reduce((n, l) => n + l.length, 0)} rows={counted(s, mixed)} />}</Row>,

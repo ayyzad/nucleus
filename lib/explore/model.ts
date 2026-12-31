@@ -168,6 +168,11 @@ function build(m: DeskModel): Explore {
     const k = key('belief', g.id);
     compass.get(g.id)?.needs.forEach(n => tie(k, at(n), g.id.startsWith('d-') ? 'about' : 'points to', 'topic of', 'ideas', 'ideas'));
     g.from.forEach(b => tie(k, key('belief', b), 'built from', 'part of', 'ideas', 'ideas'));
+    for (const t of g.takes ?? []) {
+      const c = d.calls.find(o => o.id === t.on), on = t.on && (c ? key('forecast', c.id) : m.idea.has(t.on) ? key('idea', t.on) : key('belief', t.on)), yes = t.side === 'agree', two = on && on.startsWith('belief:');
+      if (!on) continue;
+      tie(on, k, yes ? 'agrees with' : 'conflicts with', yes ? (two ? 'agrees with' : 'supported by') : 'conflicts with', t.side, t.side, { note: t.why });
+    }
   }
   for (const c of d.calls) {
     const k = key('forecast', c.id);

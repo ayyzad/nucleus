@@ -121,7 +121,12 @@ export interface Grade {
   /** Each question with the bar that was set before the numbers were looked up. */
   parts: { asks: string; bar?: string; got: 'yes' | 'no' | 'unknown'; why?: string; facts: string[] }[];
   for: string[]; against: string[]; /** Beliefs it is built from. */ from: string[]; themes?: Near;
+  /** What else takes a side. Quotes and facts have their own places. */ takes?: Take[];
+  /** What the two sides disagree about, and what would settle it. */ question?: string; settles?: string; state?: 'open' | 'settled'; settled_on?: string; /** The fact that settled it. */ settled_by?: string;
+  /** Missing while too little is known to say. */ stand?: 'agreed' | 'contested';
 }
+/** A forecast, an idea or another belief in `on`, or else a sentence with its source. Between two beliefs it holds both ways. */
+export interface Take { side: 'agree' | 'disagree'; on?: string; says?: string; why?: string; src?: Src[] }
 /** A person's work, never their private life. */
 export interface Profile { id: string; role?: string; /** What they gain if they are right. */ stake?: string; background?: string[]; /** Places of work that are not in `world`. */ at?: { name: string; about?: string; past?: boolean }[]; src?: Src[] }
 export type Turned = 'right' | 'wrong' | 'mixed' | 'late' | 'open';
