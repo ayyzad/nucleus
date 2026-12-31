@@ -11,6 +11,7 @@ import { find, finder, near, stem } from '@/lib/search/find';
 import { industryFinder, industryItems } from '@/lib/search/industry';
 import { alike, meaning } from '@/lib/search/meaning';
 import { listFor } from '@/lib/search/merge';
+import { ranker } from '@/lib/search/rank';
 import { researchFinder, researchItems } from '@/lib/search/research';
 
 const docs = [
@@ -57,4 +58,23 @@ test('everything in the lists can be found by its own name', () => {
     assert.ok(items.length > 20); assert.equal(new Set(items.map(x => x.item.id)).size, items.length);
     for (const { item } of items) assert.ok(listFor(items.map(x => x.item), item.name, find(fi, item.name)).slice(0, 5).some(i => i.name === item.name), item.name);
   }
+});
+
+test('the ranking model changes only the order, and without it nothing breaks', async () => {
+  let t = 0, asked: { model: string; documents: string[] }[] = [], say: (n: number) => Response | Promise<Response> = n => Response.json({ results: Array.from({ length: n }, (_, i) => ({ index: n - 1 - i })) });
+  const fake = (async (_: string, o: RequestInit) => { const b = JSON.parse(String(o.body)); asked.push(b); return say(b.documents.length); }) as unknown as typeof fetch;
+  const make = (key: string | null = 'k') => ranker({ fetch: fake, key: async () => key, now: () => t }), g = finder(docs), q = 'metal wires and drones', plain = find(g, q, 40), rank = make();
+  assert.ok(plain.length > 1);
+  const best = await rank(g, q);
+  assert.deepEqual(best!.map(h => h.id), plain.map(h => h.id).reverse()); assert.deepEqual(best!.map(h => h.fit), plain.map(h => h.fit), 'the best place keeps the best fit');
+  assert.deepEqual((await make()(g, q, 0))!.map(h => h.id), plain.map(h => h.id), 'without trust in it, our own order'); asked = asked.slice(0, 1);
+  await rank(g, ` ${q.toUpperCase()} `); assert.equal(asked.length, 1, 'the same search asks once');
+  // five a minute for each of two models, then no more until the minute is over
+  asked = []; for (let i = 0; i < 12; i++) await rank(finder(docs), q);
+  assert.equal(asked.length, 9); assert.equal(asked.filter(a => a.model.startsWith('cohere')).length, 5); assert.equal(await rank(finder(docs), q), null);
+  t = 60_000; assert.ok(await rank(finder(docs), q));
+  assert.equal(await make(null)(g, q), null, 'no key'); assert.equal(await rank(g, 'xqzzkv'), null, 'nothing found, nothing asked');
+  say = () => new Response('', { status: 429 }); const limited = make(); assert.equal(await limited(g, q), null);
+  say = n => Response.json({ results: [{ index: 1 }, { index: n + 5 }, { index: 1 }] }); assert.deepEqual((await limited(g, q))!.map(h => h.id), [plain[1], plain[0], ...plain.slice(2)].map(h => h.id), 'a miss is tried again, and what the model leaves out stays');
+  say = () => { throw new Error('down'); }; assert.equal(await make()(g, q), null);
 });

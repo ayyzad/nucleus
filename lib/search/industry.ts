@@ -9,7 +9,7 @@ import { finder, type Doc, type Finder } from './find';
 const MANY = 90;
 
 export function industryItems(m: Model): { item: SearchItem; doc: Doc }[] {
-  const base = `/${m.ind.slug}`, one = (item: SearchItem, text = '', within?: string[]) => ({ item, doc: { id: item.id, name: item.name, ticker: item.ticker, text, within, links: item.deg } });
+  const base = `/${m.ind.slug}`, one = (item: SearchItem, text = '', within?: string[]) => ({ item, doc: { id: item.id, name: item.name, kind: item.hint, ticker: item.ticker, text, within, links: item.deg } });
   // its own words are often one line, so what it does, its place in the chain and its topics are read with them
   const lane = new Map(m.lanes.map(l => [l.id, l.name])), topics = m.topics.filter(t => t.core.length <= MANY);
   return [

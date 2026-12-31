@@ -13,7 +13,7 @@ const NAMED = /^(theme|idea|company|topic|gov):/;
 
 export function researchItems(m: DeskModel): { item: SearchItem; doc: Doc }[] {
   const x = explore(m), plain = { kind: null, ticker: null, focus: false, deg: 0 };
-  const one = (item: SearchItem, text = '', near: string[] = []) => ({ item, doc: { id: item.id, name: item.name, ticker: item.ticker, text, near } });
+  const one = (item: SearchItem, text = '', near: string[] = []) => ({ item, doc: { id: item.id, name: item.name, kind: item.hint, ticker: item.ticker, text, near } });
   const page = (path: string, name: string, icon: SearchItem['icon'], text = '') => one({ ...plain, id: `p:${path}`, name, hint: 'Page', href: to(path), icon }, text);
   return [
     ...LISTS.filter(l => x.all[l.kind].length).map(l => page(l.path, l.label, l.icon)),
