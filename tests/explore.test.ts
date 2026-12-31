@@ -72,3 +72,12 @@ test('a link that is planned or uncertain never reads as a fact', async () => {
   assert.equal(noteOf({ type: 'BUILDS_FOR', state: 'confirmed', usd: 9e8, note: 'Up to $900M' }), 'Up to $900M');
   assert.equal(noteOf({ type: 'OWNS_PLANNED', state: 'planned', usd: 6.3e9, note: '$49.75 a share in cash' }), '$6.3B. $49.75 a share in cash');
 });
+
+test('the boxes of a map share the height there is', async () => {
+  const { fit, GAP, tall } = await import('../lib/explore/fit');
+  const box = (n: number) => ({ id: `${n}`, tone: 'comp', mark: 'company', title: '', n, rows: Array.from({ length: n }, () => ({ icon: 'company', name: 'x', href: '#' })) }) as unknown as Parameters<typeof tall>[0];
+  const four = [box(10), box(2), box(10), box(5)], high = (n: number[]) => n.reduce((s, r, k) => s + tall(four[k], r), 0) + GAP * 3;
+  for (const room of [420, 640, 900]) assert.ok(high(fit(four, room)) <= room, `${room}`);
+  assert.deepEqual(fit(four, 5000), [10, 2, 10, 5]);
+  assert.ok(fit(four, 640).every(n => n > 0));
+});

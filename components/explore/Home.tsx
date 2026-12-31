@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Need } from '@/lib/desk/types';
+import { ROWS, type Box } from '@/lib/explore/fit';
 import { inTheme, linkCount, linksOf, LISTS, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
 import { Counts, Hero, type Box as Fact } from './Item';
 import { Rows, type RowOf } from './live';
-import { MapView, type Box } from './Map';
+import { MapView } from './MapView';
 import { Bands, share, Wide } from './Page';
 import { Head, Line, Lines, Panel, Row, Ticks } from './parts';
 import { FactTable, NameTable } from './tables';
@@ -76,7 +77,7 @@ function CompanyTable({ s, items }: { s: Scope; items: Item[] }) {
 
 export function Home({ s }: { s: Scope }) {
   const t = s.x.themes.find(o => o.id === s.theme), count = `${big(total(s))} items`, title = t?.name ?? 'All research', about = t ? t.about : 'Every idea, company, topic and piece of news here, and how they are linked';
-  if (s.view === 'map') return <div className="x-grid" data-kind={t ? 'theme' : 'all'}><MapView center={{ icon: 'theme', word: t ? 'Theme' : 'All themes', right: count, name: title, about }} {...around(s)} counts={LISTS.filter(l => l.kind !== 'theme' && l.kind !== 'signal' && within(s, l.kind).length).map(l => ({ icon: l.icon, label: l.kind === 'fact' ? 'Facts' : l.label, n: within(s, l.kind).length }))} /></div>;
+  if (s.view === 'map') return <div className="x-grid" data-kind={t ? 'theme' : 'all'}><MapView center={{ icon: 'theme', word: t ? 'Theme' : 'All themes', right: count, name: title, about }} {...around(s)} /></div>;
   const top = <Hero icon="theme" word={t ? 'Theme' : 'All themes'} side={`Updated ${day(s.x, s.x.m.asOf)}`} title={title} about={about} boxes={latest(s)} sum={count}><Kinds s={s} /></Hero>;
   if (!t) {
     const ideas = within(s, 'idea').slice(0, SEVEN), companies = within(s, 'company').slice(0, SEVEN);
@@ -103,7 +104,7 @@ export function Home({ s }: { s: Scope }) {
 
 /** The most linked items of every kind, around the theme they belong to. */
 function around(s: Scope): { boxes: Box[]; above?: Box; below?: Box } {
-  const TONE: Partial<Record<Kind, Group>> = { belief: 'rules', company: 'comp', topic: 'supply', gov: 'fund', place: 'own', person: 'rules', date: 'dates', forecast: 'forecasts' }, FOUR = 4;
-  const box = (kind: Kind, tone: Group): Box | undefined => { const l = LISTS.find(o => o.kind === kind)!, list = kind === 'fact' ? within(s, kind).filter(i => isNews(s, i)) : within(s, kind); return list.length ? { id: kind, tone, mark: l.icon, title: kind === 'fact' ? 'Latest news' : l.label, n: list.length, href: kind === 'fact' ? to('facts?type=news', s.theme) : listOf(s, kind), rows: list.slice(0, FOUR).map(i => ({ icon: i.icon, name: i.name, href: go({ ...s, view: 'explore' }, i, 'map'), right: i.kind === 'date' ? day(s.x, i.on!) : undefined })) } : undefined; };
+  const TONE: Partial<Record<Kind, Group>> = { belief: 'rules', company: 'comp', topic: 'supply', gov: 'fund', place: 'own', person: 'rules', date: 'dates', forecast: 'forecasts' };
+  const box = (kind: Kind, tone: Group): Box | undefined => { const l = LISTS.find(o => o.kind === kind)!, list = kind === 'fact' ? within(s, kind).filter(i => isNews(s, i)) : within(s, kind); return list.length ? { id: kind, tone, mark: l.icon, title: kind === 'fact' ? 'Latest news' : l.label, n: list.length, href: kind === 'fact' ? to('facts?type=news', s.theme) : listOf(s, kind), rows: list.slice(0, ROWS).map(i => ({ icon: i.icon, name: i.name, href: go({ ...s, view: 'explore' }, i, 'map'), right: i.kind === 'date' ? day(s.x, i.on!) : undefined })) } : undefined; };
   return { above: box('idea', 'ideas'), below: box('fact', 'facts'), boxes: (Object.entries(TONE) as [Kind, Group][]).map(([k, t]) => box(k, t)).filter((b): b is Box => !!b) };
 }
