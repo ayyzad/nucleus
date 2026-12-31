@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { loose, merged, parseDesk } from '@/lib/desk/check';
 import { ahead, deskModel, finder, forVisitors, hostOf } from '@/lib/desk/model';
-import { deskFiles } from '@/lib/desk/store';
+import { deskFiles, whole } from '@/lib/desk/store';
 import { EMPTY, PARTS, type Desk } from '@/lib/desk/types';
 import { shelves } from '@/lib/explore/shelf';
 import { ChangesetError } from '@/lib/updates/apply';
@@ -18,6 +18,12 @@ const without = <K extends keyof Desk>(...keys: K[]) => Object.fromEntries(Objec
 
 test('the sample has every part, fits the format, and every id in it leads somewhere', () => {
   assert.deepEqual(Object.keys(parseDesk(raw())), [...PARTS]); assert.deepEqual(loose(merged(null, parseDesk(raw()))), []);
+});
+
+test('data packed before a part existed still opens: the missing part is empty', () => {
+  for (const p of PARTS) { const d = whole(without(p)); assert.deepEqual(d[p], EMPTY[p]); assert.doesNotThrow(() => deskModel(d), p); }
+  // the host keeps packed copies across publishes, so the site's own way of reading has to fill the gaps
+  assert.match(readFileSync('lib/live.ts', 'utf8'), /deskAt = .*whole\(await kept\(/);
 });
 
 test('a file that does not fit is refused with reasons', () => {
