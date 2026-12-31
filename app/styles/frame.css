@@ -1,7 +1,7 @@
 /* The frame around the research pages: the menu, the themes across the top, and the room around the grid. Used by components/explore/Frame.tsx. */
 /* The research pages were drawn in Inter, and it comes with the site. The industries keep the font they have. */
 html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif; }
-.x-app { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100dvh; }
+.x-app { --bar: 72px; display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100dvh; }
 .x-sprite { position: absolute; width: 0; height: 0; }
 .x-i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; }
 
@@ -23,6 +23,9 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
 .x-themes { display: flex; align-items: center; flex: 1; overflow-x: auto; scrollbar-width: none; }
 .x-themes a { flex: none; height: 36px; display: flex; align-items: center; padding: 0 var(--sp-9); color: var(--muted); white-space: nowrap; line-height: 20px; }
 .x-themes a:hover { color: var(--text); } .x-themes a[aria-current] { background: var(--text); color: var(--bg); font-weight: 500; }
+.x-app:has(.x-inner) { --bar: 112px; }
+.x-inner { position: sticky; top: 72px; z-index: var(--z-top); height: 40px; display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 0 var(--sp-5); background: var(--surface); border-bottom: 1px solid var(--line); }
+.x-inner a { flex: none; height: 28px; display: flex; align-items: center; padding: 0 var(--sp-9); color: var(--muted); white-space: nowrap; line-height: 20px; } .x-inner a:hover { color: var(--text); } .x-inner a[aria-current] { background: var(--surface-3); color: var(--text); font-weight: 500; }
 .x-views { display: flex; gap: var(--sp-1); flex: none; }
 .x-views a { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); } .x-views .x-i { width: 20px; height: 20px; }
 .x-views a:hover { color: var(--text); } .x-views a[aria-current] { background: var(--text); color: var(--bg); }
@@ -41,5 +44,6 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
   .x-phone { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-2) 0 0; background: var(--surface); border-bottom: 1px solid var(--line); }
   .x-phone .x-brand { flex: 1; height: 56px; border: 0; } .x-phone button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); } .x-phone button .x-i { width: 20px; height: 20px; }
   .x-bar-t { height: 52px; padding: 0 var(--sp-4); gap: var(--sp-2); }
+  .x-inner { top: 52px; padding: 0 var(--sp-4); }
   .x-main { padding: var(--sp-4); }
 }

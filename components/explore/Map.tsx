@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { ROWS, type Box } from '@/lib/explore/fit';
 import type { IconName } from '@/lib/explore/icons';
-import { GROUPS, linksOf, type Group, type Item, type Kind, type Link as L } from '@/lib/explore/model';
+import { GROUPS, linksOf, second, type Group, type Item, type Kind, type Link as L } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
 import { OPEN_HEAD } from '@/lib/explore/ties';
 import { day, joined, linkWord, nameOf, type Joined } from './build';
@@ -38,5 +38,5 @@ function boxesOf(s: Scope, i: Item): { boxes: Box[]; above?: Box; below?: Box } 
   return { boxes: out, above: top && one(top), below: end && one(end) };
 }
 export function ItemMap({ s, i }: { s: Scope; i: Item }): ReactNode {
-  return <MapView center={{ icon: i.icon, word: i.word, right: linkWord(s, i.key), name: i.name, about: i.about ?? (i.full !== i.name ? i.full : undefined) }} {...boxesOf(s, i)} />;
+  return <MapView center={{ icon: i.icon, word: i.word, right: linkWord(s, i.key), name: i.name, about: i.about ?? (i.full !== i.name ? i.full : undefined) }} {...boxesOf(s, i)} second={second(s.x, s.theme)} />;
 }

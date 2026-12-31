@@ -63,7 +63,8 @@ export interface Explore {
   item: Map<string, Item>; links: Map<string, Link[]>; effects: Map<string, Effect[]>;
   /** All items of a kind, the most linked first; facts newest first, dates and themes in their own order. */
   all: Record<Kind, Item[]>;
-  themes: Theme[]; dated: Map<string, Dated>; profile: Map<string, Profile>;
+  /** The few broad themes, if there are any, and the themes that items are sorted into. */
+  broad: Theme[]; themes: Theme[]; dated: Map<string, Dated>; profile: Map<string, Profile>;
 }
 
 export const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`);
@@ -83,7 +84,10 @@ export function explore(m: DeskModel): Explore {
 
 function build(m: DeskModel): Explore {
   const { d } = m, item = new Map<string, Item>(), links = new Map<string, Link[]>(), effects = new Map<string, Effect[]>();
-  const add = (i: Item) => { item.set(i.key, i); };
+  /** What belongs to a theme belongs to the broad theme around it as well. */
+  const around = new Map(d.themes.filter(t => t.in).map(t => [t.id, t.in!])), near3 = { main: 0, in: 1, also: 2 };
+  const widen = (near: Near) => { const out = { ...near }; for (const [t, how] of Object.entries(near)) { const b = around.get(t); if (b && !(out[b] && near3[out[b]] <= near3[how])) out[b] = how; } return out; };
+  const add = (i: Item) => { item.set(i.key, around.size ? { ...i, themes: widen(i.themes) } : i); };
   const at = (id: string) => (m.thing.has(id) ? key(OF[m.thing.get(id)!.type][0], id) : m.idea.has(id) ? key('idea', id) : null);
   /** The kind is in the key, so nothing needs looking up twice. */
   const kindOf = (k: string) => k.slice(0, k.indexOf(':')) as Kind;
@@ -209,12 +213,13 @@ function build(m: DeskModel): Explore {
   const all = Object.fromEntries([...LISTS.map(l => l.kind), 'lead', 'quote', 'cause'].map(k => [k, [] as Item[]])) as Record<Kind, Item[]>;
   for (const i of item.values()) all[i.kind].push(i);
   for (const [k, rows] of Object.entries(all)) if (k !== 'theme') rows.sort((a, b) => byWhen(a, b, m) || n(b.key) - n(a.key) || a.name.localeCompare(b.name));
-  all.theme.sort((a, b) => order(d, a.id) - order(d, b.id));
+  const broad = d.themes.filter(t => t.broad).sort(first), themes = d.themes.filter(t => !broad.length || t.in || !d.themes.some(o => o.in === t.id)).sort(first), place = new Map([...broad, ...themes].map((t, n) => [t.id, n]));
+  all.theme.sort((a, b) => place.get(a.id)! - place.get(b.id)!);
   all.signal.sort((a, b) => m.need.get(b.id)!.score - m.need.get(a.id)!.score);
   all.date = all.date.filter(i => ahead(m, { on: i.on! }));
-  return { m, d, item, links, effects, all, themes: [...d.themes].sort((a, b) => a.order - b.order), dated: new Map([...dateKeys].map(([x, k]) => [k, x])), profile: new Map(d.voices.people.map(p => [p.id, p])) };
+  return { m, d, item, links, effects, all, broad, themes, dated: new Map([...dateKeys].map(([x, k]) => [k, x])), profile: new Map(d.voices.people.map(p => [p.id, p])) };
 }
-const order = (d: Desk, id: string) => d.themes.find(t => t.id === id)?.order ?? 99;
+const first = (a: Theme, b: Theme) => a.order - b.order;
 /** Facts and quotes from the newest back. Dates from the next one on, and then those that are over. */
 function byWhen(a: Item, b: Item, m: DeskModel) {
   if (a.kind !== b.kind || !a.on || !b.on) return 0;
@@ -229,6 +234,9 @@ export const others = (f?: Fact) => f?.field === 'Others’ forecasts';
 
 /** An item belongs to a theme that it is about, or that it is a part of. One that only touches it does not count. */
 export const inTheme = (i: Pick<Item, 'themes'>, id?: string) => !id || i.themes[id] === 'main' || i.themes[id] === 'in';
+export const themeAt = (x: Explore, id?: string) => (id ? x.item.get(key('theme', id)) : undefined);
+/** Whether an open theme brings a second row of themes, those of its broad theme. */
+export const second = (x: Explore, id?: string) => !!id && x.themes.some(t => t.in && (t.in === id || t.id === id));
 export const themesOf = (x: Explore, i: Item) => x.themes.filter(t => inTheme(i, t.id)).sort((a, b) => +(i.themes[b.id] === 'main') - +(i.themes[a.id] === 'main') || a.order - b.order);
 export const linksOf = (x: Explore, k: string, ...groups: Group[]) => (x.links.get(k) ?? []).filter(l => !groups.length || groups.includes(l.group));
 export const linkCount = (x: Explore, k: string) => x.links.get(k)?.length ?? 0;

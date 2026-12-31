@@ -81,3 +81,15 @@ test('the boxes of a map share the height there is', async () => {
   assert.deepEqual(fit(four, 5000), [10, 2, 10, 5]);
   assert.ok(fit(four, 640).every(n => n > 0));
 });
+
+test('a broad theme holds what the themes inside it hold, and each item once', () => {
+  const d = raw(), [a, b, c] = d.themes;
+  const y = explore(deskModel({ ...d, themes: [{ ...a, in: 'wide' }, { ...b, in: 'wide' }, { ...c, broad: true }, ...d.themes.slice(3), { id: 'wide', name: 'Wide', order: 1, broad: true }] }, true));
+  const has = (id: string) => y.all.company.filter(i => inTheme(i, id)).map(i => i.id);
+  assert.deepEqual(new Set(has('wide')), new Set([...has(a.id), ...has(b.id)]));
+  const row = tabs(y).find(t => t.id === 'wide')!;
+  assert.deepEqual(row.in.map(t => t.id).sort(), [a.id, b.id].sort());
+  assert.deepEqual(tabs(y).find(t => t.id === c.id)!.in, []);
+  assert.equal(menu(y).find(i => i.kind === 'theme')!.n[''], 2);
+  assert.equal(scope(y, { theme: 'wide' }).theme, 'wide'); assert.equal(scope(y, { theme: a.id }).theme, a.id);
+});

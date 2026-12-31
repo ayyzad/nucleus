@@ -1,5 +1,5 @@
 /* The map of everything: components/explore/Whole.tsx. The lines have the colours of the groups of links, as on every other page. */
-.x-whole { height: calc(100dvh - 72px - 2 * var(--sp-5)); min-height: 560px; background: var(--x-grid); }
+.x-whole { height: calc(100dvh - var(--bar) - 2 * var(--sp-5)); min-height: 560px; background: var(--x-grid); }
 .x-whole { --c-supply: var(--x-supply); --c-own: var(--x-own); --c-fund: var(--x-fund); --c-also: var(--x-fund); --c-comp: var(--x-comp); --c-rules: var(--x-rules); --c-ideas: var(--x-ideas); --c-agree: var(--x-supports); --c-disagree: var(--x-contradicts); --c-supports: var(--x-supports); --c-contradicts: var(--x-contradicts); --c-forecasts: var(--x-own); --c-mentions: var(--x-tie); }
 .x-whole-b { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: var(--sp-8) var(--sp-9); border-bottom: 1px solid var(--line); } .x-whole-b .pick-in { flex: none; width: 216px; margin-left: auto; }
 .x-kinds { display: flex; flex-wrap: wrap; }
