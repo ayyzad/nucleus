@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Fact } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { inTheme, linksOf, LISTS, others, slug, source, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { inTheme, linksOf, LISTS, others, slug, source, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, factsIn, itemAt, linksCell, plural, siteOf } from './build';
 import { IdeaTable, isNews, pressure, within } from './Home';
@@ -70,7 +70,7 @@ function Facts({ s, q }: { s: Scope; q: Query }) {
   const { x } = s, about = x.item.get(one(q.about) ?? ''), cause = x.item.get(`cause:${one(q.cause) ?? ''}`), self = about ?? cause, keep = new URLSearchParams(about ? { about: about.key } : cause ? { cause: cause.id } : {});
   const all = (self ? factsIn(s, self.key) : within(s, 'fact').map(i => x.m.fact.get(i.id)!)).filter(f => inTheme(itemAt(s, `fact:${f.id}`), s.theme)), type = TYPES.find(t => t[0] === one(q.type)), href = (t?: string, show?: number) => { const p = new URLSearchParams(keep); if (t) p.set('type', t); if (show) p.set('show', `${show}`); return to(`facts${p.size ? `?${p}` : ''}`, s.theme); };
   // news has the day it happened, the rest only the day we looked, so news comes first
-  const list = (type ? all.filter(type[2]) : [...all]).sort((a, b) => +isNews(s, itemAt(s, `fact:${b.id}`)) - +isNews(s, itemAt(s, `fact:${a.id}`)) || b.on.localeCompare(a.on)), show = Math.max(PAGE, Math.min(2000, Number(one(q.show)) || PAGE)), where = s.x.themes.find(t => t.id === s.theme)?.name;
+  const list = (type ? all.filter(type[2]) : [...all]).sort((a, b) => +isNews(s, itemAt(s, `fact:${b.id}`)) - +isNews(s, itemAt(s, `fact:${a.id}`)) || b.on.localeCompare(a.on)), show = Math.max(PAGE, Math.min(2000, Number(one(q.show)) || PAGE)), where = themeAt(s.x, s.theme)?.name;
   const tabs: Tab[] = [{ id: 'all', label: 'All', n: all.length, href: href(), on: !type }, ...TYPES.map(([id, label, is]) => ({ id, label, n: all.filter(is).length, href: href(id), on: type?.[0] === id }))];
   return (
     <Frame kind="fact" title={self ? (cause ? `News caused by ${self.name.replace(/^The /, 'the ')}` : `News and facts about ${self.name}`) : `News and facts${where ? ` in ${where}` : ''}`} back={self ? (cause ? undefined : { label: `Open ${self.name}`, href: go(s, self) }) : undefined} right={`${type?.[0] === 'news' ? 'Newest first' : type ? 'Last checked first' : 'News first'}, all ${big(list.length)}`} tabs={<Tabs tabs={tabs.filter(t => t.n || t.on)} label="Which ones" />}>
@@ -85,7 +85,7 @@ function Dates({ s, q }: { s: Scope; q: Query }) {
   return <Frame kind="date" title={titleOf(s, 'date')} note={over ? undefined : 'Coming days when something is decided or published'} right={`${over ? 'Latest' : 'Next'} first, all ${list.length}`} tabs={past.length ? <Tabs tabs={tabs} label="Which ones" /> : undefined}>{list.length ? <DateTable s={s} items={list} /> : <None text="No date ahead." all={{ label: 'All dates', href: to('dates') }} />}</Frame>;
 }
 
-const titleOf = (s: Scope, kind: Kind) => { const t = s.x.themes.find(o => o.id === s.theme), l = LISTS.find(o => o.kind === kind)!; return `${kind === 'forecast' ? 'Forecasts by others' : l.label}${t ? ` in ${t.name}` : ''}`; };
+const titleOf = (s: Scope, kind: Kind) => { const t = themeAt(s.x, s.theme), l = LISTS.find(o => o.kind === kind)!; return `${kind === 'forecast' ? 'Forecasts by others' : l.label}${t ? ` in ${t.name}` : ''}`; };
 const None = ({ text, all }: { text: string; all: { label: string; href: string } }) => <><div className="x-prose"><p>{text}</p><p><Link className="x-more" href={all.href}>{all.label}</Link></p></div></>;
 function Frame({ kind, title, note, right, tabs, back, children }: { kind: Kind; title: string; note?: string; right: string; tabs?: ReactNode; back?: { label: string; href: string }; children: ReactNode }) {
   return <div className="x-grid" data-kind={kind}><Panel><Head top mark={LISTS.find(l => l.kind === kind)!.icon} title={title} note={note} right={back ? undefined : right} />{(tabs || back) && <div className="x-tabs-at">{tabs}{back && <Link className="x-more" href={back.href}>{back.label}</Link>}</div>}{children}</Panel></div>;

@@ -92,6 +92,7 @@
 
 /* ---------- Themes ---------- */
 .x-pairs { flex: 1; display: grid; grid-auto-rows: minmax(36px, 1fr); } .x-pairs > li { display: flex; align-items: center; padding: 0 var(--sp-11); } .x-pairs > li > * { min-width: 0; } .x-pairs > li > .x-chip { flex: none; } .x-sum:has(> .x-pairs) > .x-fill { display: none; }
+.x-inside { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); } .x-inside > span:first-child { color: var(--muted); font-size: var(--t-detail); line-height: 16px; }
 .x-theme { display: grid; justify-items: start; gap: var(--sp-10); padding: var(--sp-4) var(--sp-11) var(--sp-11); } .x-theme > ul { display: grid; grid-template-columns: 112px auto; gap: var(--sp-8) var(--sp-5); font-size: var(--t-detail); line-height: 16px; } .x-theme li { display: flex; align-items: center; gap: var(--sp-8); white-space: nowrap; } .x-theme li > .x-i { color: var(--muted); } .x-theme li.zero { color: var(--faint); } .x-panel:has(> .x-theme) > .x-ph > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- People ---------- */

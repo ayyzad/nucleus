@@ -10,8 +10,8 @@ import { cx, Head, Ico, Leg, Line } from './parts';
 export interface Center { icon: IconName; word: string; right: string; name: string; about?: string }
 
 const W = 1176, BOX = 320, X = [24, 428, 832], WIRE = 28;
-/** How many rows a box shows where the page scrolls anyway, and the least height of a map. */
-const STACKED = 4, LEAST = 520;
+/** How many rows a box shows where the page scrolls anyway, and the least and most height of a map. */
+const STACKED = 4, LEAST = 520, MOST = 1400;
 const pc = (x: number) => `${(x / W) * 100}%`;
 
 /** The window without the bar on top and the room around the grid. Nothing where the boxes stand below each other. */
@@ -20,11 +20,11 @@ const roomNow = () => (window.innerWidth <= 1180 ? 0 : window.innerHeight - 72 -
 /** A laptop, until the browser says otherwise. */
 const ROOM = 678;
 
-export function MapView({ center, boxes, above, below }: { center: Center; boxes: Box[]; above?: Box; below?: Box }) {
-  const room = useSyncExternalStore(watch, roomNow, () => ROOM), sides = split(boxes);
+export function MapView({ center, boxes, above, below, second }: { center: Center; boxes: Box[]; above?: Box; below?: Box; /** A second row of themes takes some of the height. */ second?: boolean }) {
+  const all = useSyncExternalStore(watch, roomNow, () => ROOM), room = all && all - (second ? 40 : 0), sides = split(boxes);
   const nameLines = Math.ceil(center.name.length / 24), aboutLines = center.about ? Math.min(4, Math.ceil(center.about.length / 38)) : 0, mid = KIND + 36 + nameLines * 30 + (aboutLines ? 6 + aboutLines * 20 : 0) + 2;
   const wings = [above, below].filter(b => !!b), least = Math.max(...sides.map(c => c.reduce((n, b) => n + tall(b, 0), 0) + GAP * Math.max(0, c.length - 1)), mid + (wings.length ? 2 * (WIRE + tall(wings[0], 0)) : 0)) + 2 * EDGE;
-  const H = Math.max(room || LEAST, LEAST, least), cy = H / 2, inner = H - 2 * EDGE, wing = (inner - mid) / 2 - WIRE;
+  const H = Math.max(Math.min(room || LEAST, MOST), LEAST, least), cy = H / 2, inner = H - 2 * EDGE, wing = (inner - mid) / 2 - WIRE;
   const rows = (b: Box, n: number) => (room ? n : Math.min(b.rows.length, STACKED));
   const placed = sides.flatMap((col, c) => { const n = fit(col, inner), sum = col.reduce((s, b, k) => s + tall(b, n[k]), 0), gap = col.length > 1 ? Math.min(56, (inner - sum) / (col.length - 1)) : 0; let y = (H - sum - gap * (col.length - 1)) / 2; return col.map((b, k) => { const at = { b, x: X[c * 2], y: Math.round(y), h: tall(b, n[k]), n: rows(b, n[k]), right: c === 1 }; y += at.h + gap; return at; }); });
   const lone = (b: Box | undefined, up: boolean) => { if (!b) return undefined; const [n] = fit([b], wing), h = tall(b, n); return { b, x: X[1], y: up ? EDGE : H - EDGE - h, h, n: rows(b, n), right: false }; };

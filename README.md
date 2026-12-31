@@ -94,7 +94,7 @@ Under `/research`: an explorer of how the research hangs together. Every idea, b
 | Page | Answers |
 | --- | --- |
 | All research | What is linked most, the latest news and what it does to each topic, which topics are under pressure, and the next dates |
-| A theme, such as Power | The same, for the items of one theme. The themes in the header keep their choice on every list |
+| A theme, such as Power | The same, for the items of one theme. A few broad themes stand in the header, and the themes inside the open one stand below it. The themes in the header keep their choice on every list |
 | Themes, Ideas, Beliefs, Companies, Topics, News and facts, Signals, Dates, Government, Places, Forecasts | Every item of that kind in one table. A row shows its effect, what it mentions and where it leads. Click a row to open it, click **Explore** for the page of the item |
 | The page of an item | Everything linked to it, in three ways: a grid of cards, a map with the item in the middle, and one long page to read |
 | People | Who shares which belief, who said it first, who changed their mind, and everyone in one table |

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Need } from '@/lib/desk/types';
 import { ROWS, type Box } from '@/lib/explore/fit';
-import { inTheme, linkCount, linksOf, LISTS, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { inTheme, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
 import { Counts, Hero, type Box as Fact } from './Item';
@@ -76,8 +76,8 @@ function CompanyTable({ s, items }: { s: Scope; items: Item[] }) {
 }
 
 export function Home({ s }: { s: Scope }) {
-  const t = s.x.themes.find(o => o.id === s.theme), count = `${big(total(s))} items`, title = t?.name ?? 'All research', about = t ? t.about : 'Every idea, company, topic and piece of news here, and how they are linked';
-  if (s.view === 'map') return <div className="x-grid" data-kind={t ? 'theme' : 'all'}><MapView center={{ icon: 'theme', word: t ? 'Theme' : 'All themes', right: count, name: title, about }} {...around(s)} /></div>;
+  const t = themeAt(s.x, s.theme), count = `${big(total(s))} items`, title = t?.name ?? 'All research', about = t ? t.about : 'Every idea, company, topic and piece of news here, and how they are linked';
+  if (s.view === 'map') return <div className="x-grid" data-kind={t ? 'theme' : 'all'}><MapView center={{ icon: 'theme', word: t ? 'Theme' : 'All themes', right: count, name: title, about }} {...around(s)} second={second(s.x, s.theme)} /></div>;
   const top = <Hero icon="theme" word={t ? 'Theme' : 'All themes'} side={`Updated ${day(s.x, s.x.m.asOf)}`} title={title} about={about} boxes={latest(s)} sum={count}><Kinds s={s} /></Hero>;
   if (!t) {
     const ideas = within(s, 'idea').slice(0, SEVEN), companies = within(s, 'company').slice(0, SEVEN);

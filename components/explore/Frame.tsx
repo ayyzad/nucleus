@@ -11,13 +11,14 @@ import { Command } from '@/components/Search';
 import { Brand, flipTheme } from '@/components/Shell';
 import { Icon } from '@/components/ui';
 import type { IconName } from '@/lib/explore/icons';
+import type { Tab } from '@/lib/explore/menu';
 import { to } from '@/lib/explore/scope';
 import { DESK, SHELVES } from '@/lib/nav';
 import { HINT } from '@/lib/updates/session';
 import { cx, Ico, Sprite } from './parts';
 
 export interface MenuItem { kind: string; path: string; label: string; icon: IconName; /** How many there are, in all and by theme. */ n: Record<string, number> }
-export interface FrameProps { menu: MenuItem[]; themes: { id: string; name: string; top: boolean }[]; areas: [string, string][]; children: ReactNode }
+export interface FrameProps { menu: MenuItem[]; themes: Tab[]; areas: [string, string][]; children: ReactNode }
 
 /** Pages that show one item, and so have a map and a page besides Explore. */
 const ONE = /^\/(entities|ideas|leads|beliefs|facts|forecasts|dates)\/[^/]+$/;
@@ -43,7 +44,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
-  const known = themes.find(t => t.id === theme), shown = themes.filter(t => t.top || t.id === theme);
+  const broad = themes.find(t => t.id === theme || t.in.some(o => o.id === theme)), known = broad?.in.find(o => o.id === theme) ?? broad, shown = themes.filter(t => t.top || t === broad);
   const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
     <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n.toLocaleString('en-US')}</span>}</Link>
@@ -76,11 +77,12 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
         <header className="x-bar-t">
           <nav className="x-themes" aria-label="Themes">
             <Link href={tab()} aria-current={!known && path !== '/themes' ? 'true' : undefined}>All</Link>
-            {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t.id === theme ? 'true' : undefined}>{t.name}</Link>)}
+            {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t === broad ? 'true' : undefined}>{t.name}</Link>)}
           </nav>
           {map && <Tip as={Press} className="x-full" text={full ? 'Leave full screen' : 'Full screen'} aria-label={full ? 'Leave full screen' : 'Full screen'} onClick={() => fill(!full)}><Ico n={full ? 'vsmall' : 'vfull'} /></Tip>}
           {views.length > 0 && <nav className="x-views" aria-label="Ways to look at it">{views.map(v => <Tip key={v} href={to(here, onTheme ? undefined : known?.id, v)} text={LOOK[v][1]} aria-label={LOOK[v][1]} aria-current={v === view ? 'true' : undefined}><Ico n={LOOK[v][0]} /></Tip>)}</nav>}
         </header>
+        {!!broad?.in.length && <nav className="x-inner" aria-label={`Themes in ${broad.name}`}>{broad.in.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t === known ? 'true' : undefined}>{t.name}</Link>)}</nav>}
         <main className={cx('x-main')}>{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}{children}</main>
       </div>
       <Dialog.Root open={find} onOpenChange={setFind}><Dialog.Portal><Dialog.Backdrop className="scrim" /><Dialog.Popup className="cmd" aria-label="Search"><Command areas={areas} close={() => setFind(false)} /></Dialog.Popup></Dialog.Portal></Dialog.Root>
