@@ -4,10 +4,12 @@ import type { Fact, Outlook, View } from '@/lib/desk/types';
 import type { IconName, MarkName } from '@/lib/explore/icons';
 import { LOOKS, GROUPS, linkCount, linksOf, ORDER, others, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
+import { stands } from '@/lib/explore/sides';
 import { Book, day, factsIn, itemAt, joined, lower, nameOf, nextDates, plural } from './build';
 import { FactCard, GRADES, LinkCard, titleOf } from './Item';
 import { Rows, type RowOf } from './live';
 import { Card, Cards, Chip, Head, Ico, Line, Lines, Panel, Row, Steps, Strip, Ticks } from './parts';
+import { BothSides, Question, StandTable } from './Stand';
 import { FactTable, LinkTable, QuoteTable } from './tables';
 import { OPEN_HEAD } from '@/lib/explore/ties';
 
@@ -98,6 +100,7 @@ function IdeaPage({ s, i }: { s: Scope; i: Item }) {
       <Panel id="ideas"><Head mark="topic" title="Topics and beliefs" right={near.length} /><Lines>{near.map(j => <Line key={j.i.key} icon={j.i.icon} name={j.i.name} href={go(s, j.i)} right={plural(linkCount(x, j.i.key), 'link')} />)}</Lines></Panel>
       {linksOf(x, i.key, 'dates').length > 0 && <DatesPanel s={s} i={i} />}
     </Row>,
+    stands(x, i).length > 0 && <Stand s={s} i={i} />,
     d.asks.length > 0 && <Wide><Head mark="idea" title="How this idea holds up" note={d.asks.length > SEVEN ? 'The same seven questions for every idea, then more about price, size and timing' : d.asks.length === SEVEN ? 'The same seven questions for every idea' : undefined} right={d.asks.length} /><Rows label="How this idea holds up" names={none} cols={[{ name: 'Question', w: 500 }, { name: 'Answer', w: 676 }]} rows={d.asks.map((a, n) => ({ id: `${n}`, cells: [text(a.q), { t: 'text', v: a.a, soft: 1 }] }))} /></Wide>,
     (d.worth || d.leader) && <Row cols={d.worth && d.leader ? [1, 1] : [1]}>
       {d.worth && <Text mark="money" title="What the whole company costs"><p>{d.worth}</p></Text>}
@@ -111,17 +114,6 @@ function IdeaPage({ s, i }: { s: Scope; i: Item }) {
 }
 
 const GOT = { yes: ['Supports', 'supports', 'supports'], no: ['Contradicts', 'contradicts', 'contradicts'], unknown: ['No numbers', 'open', 'facts'] } as const;
-/** Who holds a view: where they work, what they said, and whether they gain from it. */
-function Holders({ s, belief, side }: { s: Scope; belief: string; side: 'agree' | 'disagree' }) {
-  const { x } = s, book = new Book(s), by = new Map<string, (typeof x.d.voices.quotes)[number][]>();
-  for (const q of x.d.voices.quotes) if (q.sides.some(o => o.belief === belief && o.side === side)) by.set(q.who, [...(by.get(q.who) ?? []), q]);
-  const people = [...by].map(([who, qs]) => ({ who, qs: qs.sort((a, b) => a.on.localeCompare(b.on)) })).sort((a, b) => a.qs[0].on.localeCompare(b.qs[0].on));
-  if (!people.length) return null;
-  const title = side === 'agree' ? 'Who agrees' : 'Who disagrees', GAIN = { yes: 'Yes', no: 'No', unclear: 'Unclear' };
-  const rows = people.map(({ who, qs }): RowOf => { const p = x.profile.get(who), q = qs[0], k = book.links(`person:${who}`); return { id: who, href: go(s, itemAt(s, k)), cells: [
-    { t: 'name', k, about: p?.role ?? itemAt(s, k).about }, { t: 'links', of: [k], own: 1 }, { t: 'found', v: `“${q.words}”`, all: [{ v: `“${q.words}”`, src: source(q.src) }, ...(q.where ? [{ v: q.where, src: null }] : [])] }, { t: 'text', v: GAIN[q.gains], more: q.gains !== 'no' && p?.stake ? [p.stake] : undefined }, { t: 'num', v: q.on.length < 10 ? q.on : day(x, q.on) }] }; });
-  return <Wide id={side}><Head mark={GROUPS[side].mark} tone={side} title={title} right={people.length} /><Rows label={title} cols={[{ name: 'Name', w: 214 }, { name: 'Links', w: 262, late: true }, { name: 'What they said', w: 400 }, { name: 'Stands to gain', w: 160, late: true }, { name: 'First said', w: 140, right: true }]} rows={rows} names={book.names} /></Wide>;
-}
 export function BeliefPage({ s, i }: { s: Scope; i: Item }) {
   const { x } = s, g = x.d.grades.find(o => o.id === i.id)!, c = x.d.compass.beliefs.find(b => b.id === i.id), measured = g.parts.filter(p => p.got !== 'unknown'), yes = measured.filter(p => p.got === 'yes').length;
   const sides = (side: 'agree' | 'disagree') => new Set(x.d.voices.quotes.filter(q => q.sides.some(o => o.belief === i.id && o.side === side)).map(q => q.who)), a = sides('agree'), b = sides('disagree'), n = a.size + b.size, all = new Set([...a, ...b]);
@@ -140,11 +132,8 @@ export function BeliefPage({ s, i }: { s: Scope; i: Item }) {
     ideas.length > 0 && <Panel key="i" id="ideas"><Head mark="idea" title={of('idea').length ? 'Ideas based on this belief' : 'What it is linked to'} right={ideas.length} /><Lines>{[...of('idea'), ...of('topic'), ...of('belief')].map(j => <Line key={j.i.key} icon={j.i.icon} name={j.i.name} href={go(s, j.i)} right={j.links[0].back} />)}</Lines></Panel>,
   ].filter(Boolean);
   const used = factsIn(s, i.key, 'facts');
-  return <><Bands rows={[
-    <Row cols={[1, 1, 1]}>{told}</Row>,
+  return <><Bands rows={[(!g.opinion || n > 0) && <Row cols={[1, 1, 1]}>{told}</Row>, g.question && <Question s={s} g={g} />]} /><BothSides s={s} i={i} /><Bands rows={[
     g.parts.length > 0 && <Wide><Head mark="calculator" title="The numbers behind the grade" note={g.parts.some(p => p.bar) ? 'What it takes to pass was set before the numbers were looked up' : 'Five fixed questions, answered from our own news and public numbers'} right={g.parts.length} /><Rows label="The numbers behind the grade" cols={[{ name: 'Question', w: 372 }, { name: 'Result', w: 160 }, { name: 'What we found', w: 644 }]} rows={rows} names={book.names} /></Wide>,
-    a.size > 0 && <Holders s={s} belief={i.id} side="agree" />, b.size > 0 && <Holders s={s} belief={i.id} side="disagree" />,
-  ]} /><Sides s={s} i={i} /><Bands rows={[
     used.length > 0 && <OtherFacts s={s} i={i} facts={used} title="Also counted" />,
     last.length > 0 && <Row cols={last.map(() => 1)}>{last}</Row>,
     linksOf(x, i.key, 'forecasts').length > 0 && <Row cols={[1]}><Panel id="forecasts"><Head mark="forecast" title="Forecasts by others that would change it" right={joined(s, linksOf(x, i.key, 'forecasts')).length} /><Cards cols={3}>{joined(s, linksOf(x, i.key, 'forecasts')).map(j => <LinkCard key={j.i.key} s={s} self={i} j={j} lines={3} />)}</Cards></Panel></Row>,
@@ -152,21 +141,23 @@ export function BeliefPage({ s, i }: { s: Scope; i: Item }) {
 }
 const Share = ({ label, pct: v }: { label: string; pct: number }) => <div className="x-share"><span>{label}</span><b>{v}%</b><i><i style={{ width: `${v}%` }} /></i></div>;
 
+/** The beliefs an item has a view on, and who else is on either side of them. */
+function Stand({ s, i }: { s: Scope; i: Item }) {
+  const list = stands(s.x, i), title = i.kind === 'person' ? `What ${i.name} thinks of our beliefs` : i.kind === 'idea' ? 'Beliefs this idea stands on' : i.kind === 'forecast' ? 'Beliefs this forecast takes a side on' : `Where ${i.name} stands`;
+  return list.length ? <Wide id="agree"><span id="disagree" /><Head mark="belief" title={title} right={list.length} /><StandTable s={s} i={i} list={list} /></Wide> : null;
+}
 function PersonPage({ s, i }: { s: Scope; i: Item }) {
   const { x } = s, p = x.profile.get(i.id), work = joined(s, linksOf(x, i.key, 'comp')).filter(j => j.i.kind !== 'quote'), at = p?.at ?? [], quotes = x.d.voices.quotes.filter(q => q.who === i.id).sort((a, b) => b.on.localeCompare(a.on)), src = p && source(p.src), me = nameOf(s, i);
-  const beliefs = joined(s, linksOf(x, i.key, 'agree', 'disagree')), book = new Book(s), gains = quotes.some(q => q.gains === 'yes'), told = [
+  const beliefs = joined(s, linksOf(x, i.key, 'agree', 'disagree')), gains = quotes.some(q => q.gains === 'yes'), told = [
     p?.background?.length ? <Panel key="b"><Head mark="cap" title="Background" /><div className="x-prose">{p.background.map(b => <p key={b}>{b}</p>)}{src && <a className="x-src" href={src.url} target="_blank" rel="noopener noreferrer">{src.host}<Ico n="out" /></a>}</div></Panel> : null,
     work.length + at.length > 0 ? <Panel key="w" id="comp"><Head mark="company" title={titleOf(s, i, 'comp', work.flatMap(j => j.links))} right={work.length + at.length} /><Cards>{work.map(j => <LinkCard key={j.i.key} s={s} self={i} j={j} lines={3} />)}{at.map(a => <li key={a.name} className="x-card three"><Ico n="gov" /><span className="x-n">{a.name}</span><p>{a.about}</p><span className="x-leg"><span className="x-tie"><span className="x-say">{a.past ? 'used to be the workplace of' : 'workplace of'}</span><Chip dash i={{ icon: me.icon, name: me.name }} /></span></span></li>)}</Cards></Panel> : null,
     p?.stake ? <Text key="s" mark="calculator" title="Stands to gain" right={gains ? 'Yes' : undefined}><p>{p.stake}.</p>{beliefs.length > 0 && <span className="x-one wrap">{beliefs.slice(0, 3).map(j => <Chip key={j.i.key} i={nameOf(s, j.i)} />)}</span>}</Text> : null,
   ].filter(Boolean);
-  const names = (k: string, side: 'agree' | 'disagree') => [...new Set(linksOf(x, k, side).map(l => l.to))].filter(o => o !== i.key).map(o => book.add(o));
-  const rows = beliefs.map((j): RowOf => { const g = x.d.grades.find(o => o.id === j.i.id)!, n = g.parts.filter(o => o.got !== 'unknown').length, yes = g.parts.filter(o => o.got === 'yes').length, agrees = j.links.some(l => l.group === 'agree'); return { id: j.i.key, href: go(s, j.i), cells: [
-    { t: 'name', k: book.add(j.i.key), about: j.i.full }, { t: 'badge', v: agrees ? 'Agrees' : 'Disagrees', mark: agrees ? 'supports' : 'contradicts', tone: agrees ? 'agree' : 'disagree' }, { t: 'text', v: g.grade ? `${GRADES[g.grade]}, ${yes} of ${n} tests passed` : 'No grade', soft: 1 }, { t: 'chips', v: names(j.i.key, 'agree') }, { t: 'chips', v: names(j.i.key, 'disagree') }] }; });
   const facts = factsIn(s, i.key, 'facts'), said = factsIn(s, i.key, 'forecasts'), calls = joined(s, linksOf(x, i.key, 'forecasts')).filter(j => j.i.kind === 'forecast').map(j => j.i);
   return <Bands rows={[
     told.length > 0 && <Row cols={told.map(() => 1)}>{told}</Row>,
     quotes.length > 0 && <Wide id="quotes"><Head mark="quote" title={`What ${i.name} said`} right={quotes.length} /><QuoteTable s={s} quotes={quotes} turned label={`What ${i.name} said`} /></Wide>,
-    beliefs.length > 0 && <Wide id="agree"><Head mark="belief" title={linksOf(x, i.key, 'disagree').length ? `What ${i.name} thinks of our beliefs` : `Beliefs ${i.name} shares`} right={beliefs.length} /><Rows label="Beliefs" cols={[{ name: 'Belief', w: 310 }, { name: 'View', w: 130 }, { name: 'Grade from the numbers', w: 236, late: true }, { name: 'Who agrees', w: 250, late: true }, { name: 'Who disagrees', w: 250, late: true }]} rows={rows} names={book.names} /></Wide>,
+    stands(x, i).length > 0 && <Stand s={s} i={i} />,
     said.length + calls.length > 0 && <OtherFacts s={s} i={i} g="forecasts" facts={said} extra={calls} />,
     facts.length > 0 && <OtherFacts s={s} i={i} facts={facts} title={`News and facts about ${i.name}`} />,
     linksOf(x, i.key, 'dates').length > 0 && <Row cols={[1]}><DatesPanel s={s} i={i} /></Row>,
@@ -198,6 +189,7 @@ function ForecastPage({ s, i }: { s: Scope; i: Item }) {
       <Text mark="open" title="Our reading" right={LOOKS[c.standing]}><p>{c.why}</p>{src && <a className="x-src" href={src.url} target="_blank" rel="noopener noreferrer">{src.host}<Ico n="out" /></a>}</Text>
       <Text mark="supports" tone="supports" title="It comes true if"><p>{c.true_if}</p></Text><Text mark="contradicts" tone="contradicts" title="It fails if"><p>{c.false_if}</p></Text>
     </Row>]} /><Sides s={s} i={i} /><Bands rows={[
+    stands(x, i).length > 0 && <Stand s={s} i={i} />,
     c.checks.length + (c.cannot?.length ?? 0) > 0 && <Wide><Head mark="calculator" title="Claims inside it that we looked up" right={c.checks.length + (c.cannot?.length ?? 0)} /><Rows label="Claims inside it" names={new Book(s).names} cols={[{ name: 'What we found', w: 900 }, { name: 'Result', w: 276 }]} rows={[...c.checks.map((k): RowOf => ({ id: k.fact, href: go(s, `facts/${k.fact}`), cells: [{ t: 'text', v: k.how, src: source(x.m.fact.get(k.fact)?.src) }, { t: 'badge', v: FOUND[k.found][0], mark: FOUND[k.found][1], tone: FOUND[k.found][2] }] })), ...(c.cannot ?? []).map((v): RowOf => ({ id: v, cells: [{ t: 'text', v }, { t: 'badge', v: 'Nobody outside can check it', mark: 'open', tone: 'facts' }] }))]} /></Wide>,
     ...linkBands(s, i, ['ideas', 'comp']),
   ]} /></>;
@@ -227,6 +219,7 @@ function Plain({ s, i }: { s: Scope; i: Item }) {
   return <><Sides s={s} i={i} date /><Behind s={s} i={i} /><Bands rows={[
     facts.length > 0 && <OtherFacts s={s} i={i} facts={facts} />,
     ...linkBands(s, i, ORDER.filter(g => !KNOWN.includes(g))),
+    stands(x, i).length > 0 && <Stand s={s} i={i} />,
     ...market(s, i),
     said.length + calls.length > 0 && <OtherFacts s={s} i={i} g="forecasts" facts={said} extra={calls} />,
     quotes.length > 0 && <Wide id="quotes"><Head mark="quote" tone="quotes" title={`What people said about ${i.name}`} right={quotes.length} /><QuoteTable s={s} quotes={quotes} who label={`What people said about ${i.name}`} /></Wide>,
