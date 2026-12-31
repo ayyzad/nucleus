@@ -1,4 +1,5 @@
 @layer xyflow;
+@import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
 /* Only the list. The order matters: a later file wins over an earlier one. A class is styled in one file (tests/styles.test.ts). */
