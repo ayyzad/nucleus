@@ -13,6 +13,7 @@ import type { Desk } from '@/lib/desk/types';
 import { ChangesetError } from '@/lib/updates/apply';
 import { parseChangeset } from '@/lib/updates/proposal';
 import { closePools, pgStore, type Copy, type PgStore, type Shelf } from '@/lib/updates/pg';
+import { migrate, migrations } from '@/lib/updates/migrate';
 import { save } from '@/lib/updates/save';
 import { asFile, StaleError } from '@/lib/updates/store';
 import { config, sample } from './data';
@@ -127,15 +128,38 @@ test('research: old loads go, but never the only copy of a part', { skip }, asyn
 });
 
 test('the login for a program reads and writes the research and nothing else', { skip }, async () => {
-  const mine = new URL(url!), login = `${space}_writer`; mine.searchParams.set('options', `-c search_path=${space}`);
+  const mine = new URL(url!), login = `${space}_writer`, tables = `${space}_tables`; mine.searchParams.set('options', `-c search_path=${space}`);
+  await admin.query(`create schema ${tables}`); await admin.query(`create table ${tables}.companies (id text)`);
   try {
-    const first = await researchLogin(mine.href, login), second = await researchLogin(mine.href, login);
+    const first = await researchLogin(mine.href, login, tables), second = await researchLogin(mine.href, login, tables);
     assert.notEqual(new URL(first).password, new URL(second).password, 'made again, it has a new password'); assert.ok(new URL(second).password.length > 40);
     const c = new Client({ connectionString: second.replace('sslmode=require', 'sslmode=verify-full') }); await c.connect();
     try {
       await c.query('begin'); await c.query('lock table desk in exclusive mode'); await c.query(`insert into desk (part, version, note, data) values ('about', 9999, 'x', '{}')`); await c.query('delete from desk where version = 9999'); await c.query('commit');
-      for (const q of ['select 1 from entities', 'select 1 from settings', 'delete from sources', `update desk set note = 'x'`, 'truncate desk', 'drop table desk', 'create table more (a int)', `create role other`]) await assert.rejects(c.query(q), /denied|must be owner/, q);
+      await c.query(`insert into ${tables}.companies values ('a')`);
+      await admin.query(`create table ${tables}.later (id text)`); await c.query(`select 1 from ${tables}.later`);
+      for (const q of ['select 1 from entities', 'select 1 from settings', 'delete from sources', `update desk set note = 'x'`, 'truncate desk', 'drop table desk', 'create table more (a int)', `create table ${tables}.more (a int)`, `drop table ${tables}.companies`, `create role other`]) await assert.rejects(c.query(q), /denied|must be owner/, q);
     } finally { await c.end(); }
-  } finally { await admin.query(`revoke all on ${space}.desk from ${login}`); await admin.query(`revoke all on schema ${space} from ${login}`); await admin.query(`drop role ${login}`); }
+  } finally { await admin.query(`drop schema if exists ${tables} cascade`); await admin.query(`revoke all on ${space}.desk from ${login}`); await admin.query(`revoke all on schema ${space} from ${login}`); await admin.query(`drop role ${login}`); }
   assert.equal(webAddress('postgresql://a:b@ep-cool-sun-123-pooler.c-2.eu-central-1.aws.neon.tech/db?sslmode=require'), 'api.c-2.eu-central-1.aws.neon.tech');
+});
+
+test('migrations: each runs once, in order, all or nothing, and an edited one is refused', { skip }, async () => {
+  const at = new URL(url!); at.searchParams.set('options', `-c search_path=${space}`);
+  const a = { name: '0001_a.sql', text: 'create table one (id int); insert into one values (1);' }, b = { name: '0002_b.sql', text: 'alter table one add column more int;' };
+  assert.deepEqual(await migrate(at.href, [a]), [a.name]); assert.deepEqual(await migrate(at.href, [a, b]), [b.name]); assert.deepEqual(await migrate(at.href, [a, b]), []);
+  await assert.rejects(migrate(at.href, [{ ...a, text: `${a.text} ` }]), /edited/);
+  await assert.rejects(migrate(at.href, [a, b, { name: '0003_c.sql', text: 'create table two (id int); select nothing from nowhere;' }]), /nowhere/);
+  assert.equal((await admin.query(`select to_regclass('${space}.two') as t`)).rows[0].t, null);
+  assert.deepEqual((await Promise.all([0, 1].map(() => migrate(at.href, [a, b, { name: '0003_c.sql', text: 'create table two (id int);' }])))).flat(), ['0003_c.sql']);
+});
+
+test('migrations: the real ones run on an empty database, and every table and column is there', { skip }, async () => {
+  const name = `${space}_all`, at = new URL(url!); at.pathname = `/${name}`;
+  await admin.query(`create database ${name}`);
+  try {
+    const all = await migrations(); assert.deepEqual(await migrate(at.href, all), all.map(m => m.name));
+    const c = new Client({ connectionString: at.href }); await c.connect();
+    try { assert.ok((await c.query(`select from_name, says, to_name from research.links_in_words`)).rows.length === 0); } finally { await c.end(); }
+  } finally { await closePools(); await admin.query(`drop database ${name} with (force)`); }
 });
