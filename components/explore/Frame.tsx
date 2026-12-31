@@ -26,6 +26,16 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
   const [open, setOpen] = useState(false), [find, setFind] = useState(false), [owner, setOwner] = useState(false);
   const onTheme = path.match(/^\/themes\/([^/]+)$/)?.[1], theme = onTheme ?? params.get('theme') ?? undefined, view = params.get('view') ?? 'explore', list = menu.find(i => path === `/${i.path}` && i.kind !== 'theme');
   useEffect(() => { setOpen(false); }, [path]);
+  /** A map can fill the whole screen. It stays so while the reader goes from one map to the next. */
+  const [full, setFull] = useState(false), map = path === '/network' || view === 'map' && (ONE.test(path) || path === '/' || !!onTheme);
+  const fill = (on: boolean) => { setFull(on); if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  useEffect(() => { if (full && !map) fill(false); }, [full, map]);
+  useEffect(() => {
+    if (!full) return;
+    const gone = () => { if (!document.fullscreenElement) setFull(false); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.fullscreenElement) setFull(false); };
+    document.addEventListener('fullscreenchange', gone); window.addEventListener('keydown', key);
+    return () => { document.removeEventListener('fullscreenchange', gone); window.removeEventListener('keydown', key); };
+  }, [full]);
   useEffect(() => { setOwner(document.cookie.split('; ').includes(`${HINT}=1`)); }, [path]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { const typing = (e.target as HTMLElement).closest('input, textarea'); if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setFind(true); } };
@@ -54,7 +64,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
   const views = ONE.test(path) ? (['explore', 'map', 'page'] as const) : path === '/' || onTheme ? (['explore', 'map'] as const) : [], here = path.slice(1);
   const LOOK = { explore: ['vexplore', 'Explore'], map: ['vmap', 'Map'], page: ['vpage', 'Page'] } as const;
   return (
-    <div className="x-app">
+    <div className={cx('x-app', full && 'full')}>
       <Sprite />
       <aside className="x-menu side">{side}</aside>
       <div>
@@ -67,6 +77,7 @@ export function Frame({ menu, themes, areas, children }: FrameProps) {
             <Link href={tab()} aria-current={!known && path !== '/themes' ? 'true' : undefined}>All</Link>
             {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t.id === theme ? 'true' : undefined}>{t.name}</Link>)}
           </nav>
+          {map && <Tip as={Press} className="x-full" text={full ? 'Leave full screen' : 'Full screen'} aria-label={full ? 'Leave full screen' : 'Full screen'} onClick={() => fill(!full)}><Ico n={full ? 'vsmall' : 'vfull'} /></Tip>}
           {views.length > 0 && <nav className="x-views" aria-label="Ways to look at it">{views.map(v => <Tip key={v} href={to(here, onTheme ? undefined : known?.id, v)} text={LOOK[v][1]} aria-label={LOOK[v][1]} aria-current={v === view ? 'true' : undefined}><Ico n={LOOK[v][0]} /></Tip>)}</nav>}
         </header>
         <main className={cx('x-main')}>{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}{children}</main>
