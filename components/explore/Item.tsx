@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { IconName, MarkName } from '@/lib/explore/icons';
-import { FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
+import { maker, FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
 import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, type Joined } from './build';
 import { Card, Cards, Chip, cx, Fill, Foot, Fx, Head, Ico, Line, Lines, Panel, Row, Strip, Ticks, Tile } from './parts';
@@ -43,7 +43,7 @@ export function boxesFor(s: Scope, i: Item): Box[] {
     if (qs.length) out.push({ icon: 'quote', label: 'Past calls', value: TURNS.map(([t, w]) => [qs.filter(q => q.turned === t).length, w] as const).filter(([n]) => n).map(([n, w]) => `${n} ${w}`).join(', ') });
   }
   if (i.kind === 'fact') { const f = x.m.fact.get(i.id)!, src = source(f.src); if (src) out.push({ icon: 'news', label: 'Source', value: src.host, out: src.url }); out.push({ icon: 'date', label: seen(f) ? 'Checked on' : 'Happened on', value: day(x, f.on) }); }
-  if (i.kind === 'forecast') { const c = x.d.calls.find(o => o.id === i.id)!; out.push(open(itemAt(s, `person:${c.who}`), 'Who says it'), { icon: 'date', label: 'Should happen by', value: day(x, c.by) }); }
+  if (i.kind === 'forecast') { const c = x.d.calls.find(o => o.id === i.id)!; out.push(open(itemAt(s, maker(x, c.who)), 'Who says it'), { icon: 'date', label: 'Should happen by', value: day(x, c.by) }); }
   if (i.kind === 'date') { const d = x.dated.get(i.key)!, src = source(d.src); out.push({ icon: 'date', label: d.guess ? 'Our estimate of the day' : 'Day', value: day(x, i.on!) }); if (src) out.push({ icon: 'news', label: 'Source', value: src.host, out: src.url }); }
   if (i.kind === 'lead') { const l = x.m.lead.get(i.id)!; if (l.need) { const t = linksOf(x, i.key, 'ideas')[0]; if (t) out.push(open(itemAt(s, t.to), 'Topic')); } out.push({ icon: 'date', label: 'Found on', value: day(x, l.on) }); }
   if (i.kind === 'topic') { const n = x.m.need.get(i.id); if (n?.events.length) { const more = n.events.filter(e => e.way === 'presses').length, of = n.events.length; out.push(more * 2 >= of ? { icon: 'signal', label: 'Under more pressure', value: `${more} of ${plural(of, 'news item')}` } : { icon: 'signal', label: 'Under less pressure', value: `${of - more} of ${plural(of, 'news item')}` }); } }
