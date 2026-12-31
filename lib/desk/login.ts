@@ -1,6 +1,6 @@
 /**
- * A login of its own for a program that brings research. It reads and writes the table desk, and keeps tables of its own in
- * the schema `research`, where that program can put every item in a row. It reaches nothing else in the database.
+ * A login of its own for a program that brings research. It reads and writes the table desk, and the rows of the
+ * tables in the schema `research` (db/migrations), where every item has a row. It reaches nothing else in the database.
  */
 import { randomBytes } from 'node:crypto';
 import { sql } from '@/lib/updates/pg';
@@ -19,7 +19,10 @@ export async function researchLogin(url: string, login = LOGIN, tables = TABLES)
     await q(`${there ? 'alter' : 'create'} role ${login} with login password '${password}'`);
     await q(`grant usage on schema ${(await q<{ s: string }>('select quote_ident(current_schema()) as s'))[0].s} to ${login}`);
     await q(`grant select, insert, delete on desk to ${login}`);
-    await q(`create schema if not exists ${tables}`); await q(`grant usage, create on schema ${tables} to ${login}`);
+    if ((await q('select 1 from pg_namespace where nspname = $1', [tables])).length) {
+      await q(`grant usage on schema ${tables} to ${login}`); await q(`grant select, insert, update, delete on all tables in schema ${tables} to ${login}`);
+      await q(`alter default privileges in schema ${tables} grant select, insert, update, delete on tables to ${login}`);
+    }
     // what an extension brings along is open to every login and holds none of the data
     const more = await q<{ name: string }>(`select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname not in ('pg_catalog', 'information_schema') and n.nspname not like 'pg\\_%' and c.relkind in ('r', 'p', 'v', 'm', 'f') and c.relname <> 'desk' and n.nspname <> '${tables}' and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e') and has_table_privilege('${login}', c.oid, 'select, insert, update, delete, truncate')`);
     if (more.length) throw new Error(`${login} could also reach ${more.map(m => m.name).join(', ')}. Nothing was changed.`);
