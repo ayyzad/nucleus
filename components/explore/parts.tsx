@@ -86,10 +86,11 @@ export const Foot = ({ day, read, src, children }: { day?: string; read?: boolea
   </span>
 );
 
-/** One stroke per link, in the colour of its group. */
-export function Ticks({ groups, plain }: { groups: { tone: Group | 'plain'; n: number }[]; /** All in one gray. */ plain?: boolean }) {
-  const all = groups.flatMap(g => Array.from({ length: g.n }, () => g.tone)), most = 120, step = Math.max(1, all.length / most);
-  return <span className={cx('x-ticks', plain && 'plain', all.length > 60 && 'fine')} style={{ '--n': Math.min(all.length, most) } as CSSProperties} aria-hidden="true">{Array.from({ length: Math.min(all.length, most) }, (_, i) => <i key={i} className={`t-${all[Math.floor(i * step)]}`} />)}</span>;
+/** One stroke per link, in the colour of its group. With more than 75 a stroke stands for more than one, and every group keeps at least one. */
+export function Ticks({ groups, plain }: { groups: { tone: Group | 'plain'; n: number }[]; /** All in one gray, as long as there are links. */ plain?: boolean }) {
+  const n = groups.reduce((sum, g) => sum + g.n, 0), most = 75;
+  if (plain) return <span className="x-ticks plain" style={{ '--n': n } as CSSProperties} aria-hidden="true" />;
+  return <span className="x-ticks" aria-hidden="true">{groups.flatMap(g => Array.from({ length: n > most ? Math.max(1, Math.round((g.n * most) / n)) : g.n }, (_, i) => <i key={g.tone + i} className={`t-${g.tone}`} />))}</span>;
 }
 /** Parts of a whole as one bar, each with its colour, its number and its word. */
 export const Bar = ({ parts }: { parts: { tone: Group | 'plain'; n: number; word: string }[] }) => (

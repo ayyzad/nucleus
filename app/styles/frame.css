@@ -5,7 +5,7 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
 .x-sprite { position: absolute; width: 0; height: 0; }
 .x-i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; }
 
-.x-menu { position: sticky; top: 0; height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); }
+.x-menu { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; white-space: nowrap; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); }
 .x-brand { flex: none; height: 72px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-4); border-bottom: 1px solid var(--line); }
 .x-brand svg { width: 26px; height: 26px; flex: none; }
 .x-brand b { display: block; font-size: var(--t-card); font-weight: 600; line-height: 20px; } .x-brand span { display: block; font-size: var(--t-detail); line-height: 16px; color: var(--muted); }

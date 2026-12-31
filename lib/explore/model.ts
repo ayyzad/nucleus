@@ -26,7 +26,7 @@ export const GROUPS: Record<Group, { /** For small counts. */ short: string; tit
   facts: { short: 'Other facts', title: 'Other facts', mark: 'fact' },
   agree: { short: 'Agree', title: 'Who agrees', mark: 'supports' }, disagree: { short: 'Disagree', title: 'Who disagrees', mark: 'contradicts' },
   supply: { short: 'Buyers, suppliers', title: 'Customers and suppliers', mark: 'truck' }, own: { short: 'Tenants, sites', title: 'Tenants and sites', mark: 'key' },
-  fund: { short: 'Owners and money', title: 'Owners and money', mark: 'money' }, comp: { short: 'Companies, people', title: 'Companies and people', mark: 'company' },
+  fund: { short: 'Owners, money', title: 'Owners and money', mark: 'money' }, comp: { short: 'Companies, people', title: 'Companies and people', mark: 'company' },
   rules: { short: 'Government, rules', title: 'Government and rules', mark: 'law' }, also: { short: 'Also linked', title: 'Also linked', mark: 'link' },
   ideas: { short: 'Ideas, topics', title: 'Ideas and topics', mark: 'topic' }, forecasts: { short: 'Forecasts', title: 'Forecasts by others', mark: 'forecast' },
   quotes: { short: 'Quotes', title: 'What people said', mark: 'quote' }, dates: { short: 'Dates', title: 'Dates', mark: 'date' }, mentions: { short: 'Mentions', title: 'What it mentions', mark: 'link' },
