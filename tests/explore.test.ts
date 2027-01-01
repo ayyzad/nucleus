@@ -11,6 +11,7 @@ import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { contested, count, holders, stands } from '@/lib/explore/sides';
 import { whole } from '@/lib/explore/whole';
+import { deskSchema } from '@/lib/schemas';
 
 const raw = (): Desk => JSON.parse(readFileSync('sample/desk/research.json', 'utf8')), x = explore(deskModel(raw(), true));
 
@@ -168,4 +169,14 @@ test('a belief shows both sides, each holder once, and every holder shows the be
   for (const k of [`forecast:${c.id}`, maker(y, firm.id), 'belief:slow-boats']) assert.ok(stands(y, at(k)).some(o => o.k === 'belief:b1' && o.view === 'disagree'), k);
   assert.deepEqual(contested(y, y.all.belief).map(o => o.i.id), ['b1', 'slow-boats'], 'our own beliefs come first');
   assert.equal(contested(x, x.all.belief).length, 0);
+});
+
+test('the top row takes seven or eight broad themes, and one that grew may say since when and why', () => {
+  const d = raw(), grew = { since: '2026-01-02', why: 'Its topics name the same companies.' };
+  for (const n of [7, 8]) {
+    const file: Desk = { ...d, themes: Array.from({ length: n }, (_, k) => ({ id: `wide${k}`, name: `Wide ${k}`, order: k + 1, broad: true, ...(k === n - 1 ? grew : {}) })) }, y = explore(deskModel(file, true));
+    const check = deskSchema(); assert.ok(check(file), JSON.stringify(check.errors));
+    assert.equal(tabs(y).filter(t => t.top).length, n);
+    assert.equal(menu(y).find(i => i.kind === 'theme')!.n[''], n);
+  }
 });

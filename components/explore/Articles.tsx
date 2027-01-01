@@ -58,6 +58,11 @@ export async function Articles({ s, q }: { s: Scope; q: Query }) {
 }
 
 const SHORT = 6;
+/** How many facts from articles one theme has, and the newest as a panel for its page. Of all themes together only the number. */
+export async function foundIn(s: Scope) {
+  const months = await foundMonths(), want: Want = { themes: within(s.x, s.theme) }, n = sum(months.flatMap(m => m.brief.tally), want);
+  return { n, panel: n && s.theme ? <Wide id="articles"><Head mark="fact" title="From articles" note="A program reads these out of news articles every night" right={n > SHORT ? `Newest first, all ${n.toLocaleString('en-US')}` : n} href={n > SHORT ? to('articles', s.theme) : undefined} /><FoundTable s={s} facts={(await pageOf(months, want, 1)).slice(0, SHORT)} /></Wide> : null };
+}
 /** What articles say about one belief, idea or forecast. Beside our own work, never in it. */
 export async function InArticles({ s, i }: { s: Scope; i: Item }) {
   if (i.kind !== 'belief' && i.kind !== 'idea' && i.kind !== 'forecast') return null;

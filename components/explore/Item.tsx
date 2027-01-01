@@ -78,11 +78,11 @@ export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   );
 }
 /** The first row of any page: what it is on the left, numbers on the right. */
-export const Hero = ({ icon, word, side, title, about, boxes, sum, mark, children }: { icon: IconName; word: ReactNode; side?: ReactNode; title: string; about?: string; boxes: Box[]; sum: string; /** Its icon, where the numbers are not links. */ mark?: IconName; children: ReactNode }) => (
+export const Hero = ({ icon, word, side, title, about, why, boxes, sum, mark, children }: { icon: IconName; word: ReactNode; side?: ReactNode; title: string; about?: string; /** Since when it is here, and why. */ why?: string; boxes: Box[]; sum: string; /** Its icon, where the numbers are not links. */ mark?: IconName; children: ReactNode }) => (
   <Row cols={[2, 1]} className="x-top">
     <div className="x-id">
       <div className="x-kind"><Ico n={icon} />{typeof word === 'string' ? <span>{word}</span> : word}{side && <span className="x-side">{side}</span>}</div>
-      <div className="x-title"><h1>{title}</h1>{about && <p>{about}</p>}</div>
+      <div className="x-title"><h1>{title}</h1>{about && <p>{about}</p>}{why && <p>{why}</p>}</div>
       {boxes.length > 0 && <Boxes boxes={boxes} />}
     </div>
     <div className="x-sum"><div className="x-ph"><Tile n={mark ?? 'link'} tone={mark ? undefined : 'link'} /><h2>{sum}</h2></div>{children}<Fill /></div>
