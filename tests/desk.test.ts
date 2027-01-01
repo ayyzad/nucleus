@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { loose, merged, parseDesk } from '@/lib/desk/check';
 import { ahead, deskModel, finder, forVisitors, hostOf } from '@/lib/desk/model';
 import { deskFiles, whole } from '@/lib/desk/store';
-import { EMPTY, PARTS, textOf, type Desk } from '@/lib/desk/types';
+import { EMPTY, PARTS, linked, textOf, type Desk } from '@/lib/desk/types';
 import { shelves } from '@/lib/explore/shelf';
 import { ChangesetError } from '@/lib/updates/apply';
 import { fileStore } from '@/lib/updates/store';
@@ -37,6 +37,11 @@ test('a file that does not fit is refused with reasons', () => {
   assert.match(fit(x => { x.facts.push(x.facts[0]); }), /facts: .* is there twice/); assert.match(fit(x => { x.world.things.push({ ...x.world.things[0], id: x.ideas.ideas[0].id }); }), /things: .* is there twice/, 'an idea and a thing share one set of addresses');
   assert.match(fit(x => { x.briefs[0].updates[0].facts.push('nothing'); }), /brief 2026-12-01: no fact called nothing/); assert.match(fit(x => { x.briefs[0].fresh[0].on.push('nobody'); }), /no item called nobody/); assert.match(fit(x => { x.briefs.push(x.briefs[0]); }), /briefs: 2026-12-01 is there twice/);
   assert.match(fit(x => { x.briefs[0].text![0].say = 'word '.repeat(500); }), /brief 2026-12-01: \d+ words, and 500 is the most/); assert.match(fit(x => { x.briefs[1].fresh = []; }), /nothing in it/); assert.match(fit(x => { delete x.briefs[0].text; }), /brief 2026-12-01: no text to read/);
+  // words that lead on have to stand in the text, and what they lead to has to be there
+  const lead = (l: object) => fit(x => { x.briefs[0].text![0].links = [l] as never; });
+  assert.match(lead({ words: 'three new berths', to: 'nobody' }), /no item or fact called nobody/); assert.match(lead({ words: 'four new berths', to: 'f6' }), /no words "four new berths" under Ferries/); assert.match(lead({ words: 'June 2027' }), /leads to one place/); assert.match(lead({ words: 'June 2027', to: 'f6', url: 'https://example.com' }), /leads to one place/);
+  assert.equal(lead({ words: 'June 2027', to: 'ferry_berths' }), ''); assert.match(format(x => { x.briefs[0].text[0].links = [{ words: 'June', url: 'javascript:alert(1)' }]; }), /links\/0\/url/); assert.match(fit(x => { x.briefs[0].text![0].reading = 'word '.repeat(500); }), /and 500 is the most/, 'a reading counts too');
+  assert.deepEqual(linked('New berths open. New rules come.', [{ words: 'rules', to: 'b' }, { words: 'New', to: 'a' }, { words: 'New berths', to: 'c' }, { words: 'gone', to: 'd' }]).map(p => (typeof p === 'string' ? p : [p.to])), [['c'], ' open. New ', ['b'], ' come.']);
   // the first briefs had no text, and are read from their pieces of news
   assert.deepEqual(textOf(raw().briefs[1]).map(p => p.head), ['Two large bottlers moved to screw caps']);
   assert.match(problems(() => merged(null, without('about'))), /needs the part "about"/);
