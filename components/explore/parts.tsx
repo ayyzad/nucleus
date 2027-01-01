@@ -25,13 +25,13 @@ export const Tile = ({ n, tone }: { n: IconName | MarkName; tone?: Group | 'link
 
 /* ---------- Badges and links ---------- */
 export interface Name { icon: IconName; name: string; href?: string }
-/** An item as a badge. A solid border: the item itself. A dashed border: where a link leads. */
+/** An item as a badge. A solid border: the item itself. A dashed border: where a link without words leads. */
 export function Chip({ i, dash, soft }: { i: Name; dash?: boolean; /** Quieter, where the badge says where something belongs. */ soft?: boolean }) {
   const cls = cx('x-chip', dash && 'dash', soft && 'soft'), inner = <><Ico n={i.icon} /><span>{i.name}</span></>;
   return i.href ? <Link className={cls} href={i.href} prefetch={false}>{inner}</Link> : <span className={cls}>{inner}</span>;
 }
-/** One link: what connects them in gray, a short line, and where it leads. */
-export const Tie = ({ say, i, past }: { say: string; i: Name; past?: boolean }) => <span className={cx('x-tie', past && 'past')}><span className="x-say">{say}</span><Chip dash i={i} /></span>;
+/** One link in one box: the words that connect them in gray, and where it leads. */
+export const Tie = ({ say, i, past }: { say: string; i: Name; past?: boolean }) => <span className={cx('x-tie', past && 'past')}><span className="x-say">{say}</span><Chip i={i} /></span>;
 /** The same line under a name, hanging from its icon. */
 export const Leg = ({ say, i, past, children }: { say: string; i: Name; past?: boolean; children?: ReactNode }) => <span className="x-leg"><Tie say={say} i={i} past={past} />{children}</span>;
 

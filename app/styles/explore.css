@@ -46,10 +46,11 @@
 .x-chip { display: inline-flex; align-items: center; gap: var(--sp-1); height: 24px; max-width: 100%; padding: 0 var(--sp-2) 0 var(--sp-8); border: 1px solid var(--line-strong); background: var(--x-grid); font-size: var(--t-detail); font-weight: var(--w-text); line-height: 16px; color: var(--text); white-space: nowrap; }
 .x-chip > span { overflow: hidden; text-overflow: ellipsis; } .x-chip .x-i, .x-name .x-i { width: 14px; height: 14px; color: var(--muted); } .x-chip.dash { border-style: dashed; background: none; }
 .x-chip.soft { border-color: var(--line); background: none; color: var(--muted); } .x-chip.count { flex: none; padding: 0 var(--sp-8); } a.x-chip { position: relative; z-index: 1; } a.x-chip:hover { border-color: var(--muted); color: var(--text); }
-.x-tie { display: inline-flex; align-items: center; max-width: 100%; } .x-say { flex: none; font-size: var(--t-detail); line-height: 16px; color: var(--muted); white-space: nowrap; }
-/* the line has the same gap on both ends of the words before it, and touches the badge it leads to */
-.x-tie > .x-chip { position: relative; margin-left: var(--sp-11); overflow: visible; } .x-tie > .x-chip::before { content: ''; position: absolute; right: 100%; top: 50%; width: 14px; height: 1px; background: var(--line-strong); }
-.x-tie.past .x-say { color: var(--faint); }
+.x-tie { display: inline-flex; align-items: center; max-width: 100%; }
+/* the words and the item they lead to share one box, built like the badge of an effect but without a colour */
+.x-tie:has(> .x-say) { min-height: 24px; border: 1px solid var(--line-strong); background: var(--x-grid); } .x-tie:has(> a.x-chip:hover) { border-color: var(--muted); }
+.x-say { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 var(--sp-2); border-right: 1px dashed var(--line-strong); background: var(--surface-3); font-size: var(--t-detail); line-height: 16px; color: var(--muted); white-space: nowrap; }
+.x-say + .x-chip { height: auto; min-width: 0; border: 0; background: none; } .x-tie.past .x-say { color: var(--faint); }
 .x-leg { position: relative; display: flex; align-items: center; height: 28px; } .x-leg::before { content: ''; position: absolute; left: -20px; top: var(--up, 0px); bottom: 50%; width: 14px; border: solid var(--line-strong); border-width: 0 0 1px 1px; } .x-leg + .x-leg::before { top: -50%; }
 .x-one { display: flex; align-items: center; gap: var(--sp-8); min-width: 0; max-width: 100%; } .x-one > * { min-width: 0; } .x-stack { display: grid; justify-items: start; gap: var(--sp-8); }
 .x-fx { display: inline-flex; max-width: 100%; height: 24px; border: 1px solid var(--line-strong); background: var(--x-grid); font-size: var(--t-detail); line-height: 16px; white-space: nowrap; }
@@ -158,7 +159,7 @@
   .x-boxes { grid-template-columns: minmax(0, 1fr); } .x-boxes > * + * { border-left: 0; border-top: 1px solid var(--line); }
   .x-title { padding: var(--sp-4) var(--sp-4) var(--sp-5); } .x-kind { padding-inline: var(--sp-4); } .x-ph { padding-right: var(--sp-4); }
   /* a row becomes a block: the sentence, then what it does, and the rest once it is open */
-  .x-cols { display: none; } .x-tr, .x-tr.open { display: block; height: auto; padding: var(--sp-3) var(--sp-4); } .x-tr .x-td:nth-child(n), .x-tr.open .x-td:nth-child(n) { padding: 0; text-align: left; } .x-td + .x-td { margin-top: var(--sp-2); } .x-press.text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } .x-tr.open .x-press.text { display: block; }
+  .x-cols { display: none; } .x-tr, .x-tr.open { display: block; height: auto; padding: var(--sp-3) var(--sp-4); } .x-tr:not(.open) { display: flex; flex-direction: column; justify-content: center; min-height: var(--row); } .x-tr .x-td:nth-child(n), .x-tr.open .x-td:nth-child(n) { padding: 0; text-align: left; } .x-td + .x-td { margin-top: var(--sp-2); } .x-press.text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } .x-tr.open .x-press.text { display: block; }
   .x-tr:not(.open) .x-td.late, .x-td:has(> .x-none:only-child) { display: none; }
   /* news that does nothing to anything still says what it is about */
   .x-tr:not(.open) > :is(.c-text:first-child, .c-fx:has(> .x-none)) + .c-chips.late:not(:has(> .x-none)) { display: flex; align-items: center; gap: var(--sp-2); } .x-tr:not(.open) > .c-chips.late::before { content: 'about'; font-size: var(--t-detail); color: var(--muted); }
