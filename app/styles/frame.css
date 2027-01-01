@@ -18,9 +18,6 @@ html:has(.x-app) { --font-body: 'Inter Variable', 'Helvetica Neue', Arial, sans-
 :is(.x-app:has(.x-grid[data-kind='theme']) .x-menu a[data-kind='theme'], .x-app:has(.x-grid[data-kind='idea']) .x-menu a[data-kind='idea'], .x-app:has(.x-grid[data-kind='belief']) .x-menu a[data-kind='belief'], .x-app:has(.x-grid[data-kind='company']) .x-menu a[data-kind='company'], .x-app:has(.x-grid[data-kind='topic']) .x-menu a[data-kind='topic'], .x-app:has(.x-grid[data-kind='fact']) .x-menu a[data-kind='fact'], .x-app:has(.x-grid[data-kind='signal']) .x-menu a[data-kind='signal'], .x-app:has(.x-grid[data-kind='date']) .x-menu a[data-kind='date'], .x-app:has(.x-grid[data-kind='gov']) .x-menu a[data-kind='gov'], .x-app:has(.x-grid[data-kind='place']) .x-menu a[data-kind='place'], .x-app:has(.x-grid[data-kind='person']) .x-menu a[data-kind='person'], .x-app:has(.x-grid[data-kind='forecast']) .x-menu a[data-kind='forecast']) { color: var(--text); background: var(--surface-3); }
 .x-menu .n { margin-left: auto; font: var(--t-detail) var(--font-mono); font-variant-numeric: tabular-nums; } .x-menu a.none:not([aria-current]) { color: var(--faint); }
 .x-menu nav > div { border-bottom: 1px solid var(--line); } .x-menu nav > div:last-child { border: 0; }
-/* which theme the counts below are of */
-.x-menu nav a.x-sole { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); height: auto; padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: var(--t-detail); }
-.x-sole b { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-body); font-weight: 500; color: var(--text); } .x-sole u { text-underline-offset: 3px; }
 .x-menu .x-find { border-bottom: 1px solid var(--line); } .x-menu kbd { margin-left: auto; font: var(--t-detail) var(--font-mono); color: var(--faint); }
 .x-menu-b { margin-top: auto; border-top: 1px solid var(--line); }
 
