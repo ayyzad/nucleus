@@ -9,3 +9,6 @@ export const full = (path: string) => BASE_PATH + path;
 /** What the site is called, in the two lines beside its logo. Change it here and it changes everywhere. */
 export const NAME = ['Neenan', 'Investment Research'] as const;
 export const SITE = NAME.join(' ');
+
+/** Who sends research straight to the database holds the other half of this key, and signs with it to say that something new is there. Put your own here, or leave it empty. It opens nothing else. */
+export const SENDER = 'MCowBQYDK2VwAyEAccEoYB1KhF9/tBrst+cu17ZVHKDn5JbH9OpXwY5do9A=';

@@ -180,7 +180,7 @@ Where the site reads from:
 2. Otherwise the files in `data/`, one per industry, such as `data/nuclear.json`, and `data/desk/research.json`.
 3. Otherwise the sample.
 
-With a database, visitors never reach it. The host keeps a packed copy of each version, and the pages are made from that. A save, a daily job that found something, or the button "Show the latest data" on the admin pages makes them new. So the site also stays up while the database sleeps or is out of reach.
+With a database, visitors never reach it. The host keeps a packed copy of each version, and the pages are made from that. A save, a daily job that found something, or the button "Show the latest data" on the admin pages makes them new. Whoever sends data straight to the database can also say so, with a request to `/investment-research/api/cron/new` signed with the key whose public half stands in `lib/site.ts`. So the site also stays up while the database sleeps or is out of reach.
 
 They never mix. As soon as you have an industry of your own, the samples are gone. Research of your own replaces only the made-up research.
 

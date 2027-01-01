@@ -1,5 +1,5 @@
 /** One shared password in front of everything that spends money or changes data, and in front of your own data altogether. */
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 
 export { HINT } from './session';
 export const COOKIE = 'nucleus_access';
@@ -41,6 +41,12 @@ export function tries(who: string, now = Date.now()) {
 }
 /** The scheduler proves itself with CRON_SECRET, which the host sends along. */
 export const cronOk = (header: string | null, env: NodeJS.ProcessEnv = process.env) => (env.CRON_SECRET ?? '').length >= 16 && !!header && same(header, `Bearer ${env.CRON_SECRET}`);
+/** Who put something new into the database says so with a signed time, `Signed 1767225600000.…`. It holds for five minutes, so an old one is of no use to anybody. */
+export function senderOk(header: string | null, key: string, now = Date.now()): boolean {
+  const [, at, sig] = /^Signed (\d{13})\.([\w-]{86})$/.exec(header ?? '') ?? [];
+  if (!key || !at || Math.abs(now - Number(at)) > 5 * 60_000) return false;
+  try { return verify(null, Buffer.from(`show new ${at}`), createPublicKey({ key: Buffer.from(key, 'base64'), format: 'der', type: 'spki' }), Buffer.from(sig, 'base64url')); } catch { return false; }
+}
 /** Where to go after signing in: a page of this site, never another address. */
 export const localPath = (p: unknown) => (typeof p === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(p) ? p : '/');
 
