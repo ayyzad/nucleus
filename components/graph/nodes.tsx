@@ -2,13 +2,15 @@
 import { memo } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, Handle, Position, useInternalNode, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react';
 import { relHuman } from '@/lib/format';
+import { KIND_ICON, KIND_TONE } from '@/lib/kinds';
 import type { GEdge, GNode } from '@/lib/types';
+import { Press } from '../controls';
 import { Ico } from '../explore/parts';
 import { FocusMark, KindMark } from '../ui';
 
 export type CardNode = Node<{ n: GNode }, 'card'>;
 export type DotNode = Node<{ n: GNode }, 'dot'>;
-export type FrameNode = Node<{ title: string; count: number }, 'frame'>;
+export type FrameNode = Node<{ title: string; count: number; left?: number; open?: () => void }, 'frame'>;
 export type FlowNode = CardNode | DotNode | FrameNode;
 export type FlowEdge = Edge<{ e: GEdge; shape: 'card' | 'dot'; label: boolean; bend: number }, 'link'>;
 
@@ -31,7 +33,7 @@ const Dot = memo(function Dot({ data: { n } }: NodeProps<DotNode>) {
   return (
     <>
       <div className={`dot-n${n.focus ? ' focus' : ''}`}>
-        {n.icon ? <span className={`x-spot t-${n.tone}`}><Ico n={n.icon} /></span> : <span className={`k k-${n.kind}`} />}<span className="lb">{n.short}{n.ticker && <> <span className="tick">{n.ticker}</span></>}</span>
+        {n.icon ? <span className={`x-spot t-${n.tone}`}><Ico n={n.icon} /></span> : <span className={`x-spot t-${KIND_TONE[n.kind]}`}><Ico n={KIND_ICON[n.kind]} /></span>}<span className="lb">{n.short}{n.ticker && <> <span className="tick">{n.ticker}</span></>}</span>
       </div>
       <Ports />
     </>
@@ -39,7 +41,7 @@ const Dot = memo(function Dot({ data: { n } }: NodeProps<DotNode>) {
 });
 
 const FrameBox = memo(function FrameBox({ data }: NodeProps<FrameNode>) {
-  return <div className="frame"><div>{data.title}<i>{data.count}</i></div></div>;
+  return <div className="frame"><div><span>{data.title}</span>{!data.left && <i>{data.count}</i>}{!!data.left && (data.open ? <Press className="frame-more nodrag nopan" aria-label={`All ${data.count} in ${data.title}`} onClick={data.open}>+{data.left}</Press> : <span className="frame-more">+{data.left}</span>)}</div></div>;
 });
 
 export const nodeTypes = { card: Card, dot: Dot, frame: FrameBox };

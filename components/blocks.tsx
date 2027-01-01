@@ -126,7 +126,7 @@ export function CapacityChart({ m, c }: { m: Model; c: ReturnType<typeof capacit
           </Tip>
         ))}
       </div>
-      <div className="key"><span><i style={{ width: 14, height: 10, background: 'var(--accent)' }} />Running</span><span><i style={{ width: 14, height: 10, background: 'repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 4px)', boxShadow: 'inset 0 0 0 1px var(--accent)' }} />Announced target</span></div>
+      <div className="key"><span><i style={{ width: 14, height: 10, background: 'var(--x-supply)' }} />Running</span><span><i style={{ width: 14, height: 10, border: '1px dashed var(--muted)' }} />Announced target</span></div>
       <figcaption className="muted small">{c.note}</figcaption>
     </figure>
   );

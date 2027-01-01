@@ -1,7 +1,7 @@
 /** The pieces every research page is made of. They only draw what they are given, so the server and the browser can both use them. */
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
-import { ICONS, MARKS, VIEW_ICONS, type IconName, type MarkName } from '@/lib/explore/icons';
+import { ICONS, iconId, MARKS, VIEW_ICONS, type IconName, type MarkName } from '@/lib/explore/icons';
 import type { Group } from '@/lib/explore/model';
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
@@ -19,7 +19,7 @@ export function Sprite() {
     </svg>
   );
 }
-export const Ico = ({ n, className }: { n: IconName | MarkName | keyof typeof VIEW_ICONS; className?: string }) => <svg className={cx('x-i', className)} aria-hidden="true"><use href={`#${n in ICONS ? 'i' : n in MARKS ? 'm' : 'v'}-${n}`} /></svg>;
+export const Ico = ({ n, className }: { n: IconName | MarkName | keyof typeof VIEW_ICONS; className?: string }) => <svg className={cx('x-i', className)} aria-hidden="true"><use href={`#${iconId(n)}`} /></svg>;
 /** The coloured square in front of a heading. Without a tone it is a plain icon in the same place. */
 export const Tile = ({ n, tone }: { n: IconName | MarkName; tone?: Group | 'link' }) => <span className={cx('x-tile', tone ? `t-${tone}` : 'plain')}><Ico n={n} /></span>;
 

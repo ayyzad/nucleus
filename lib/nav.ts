@@ -1,6 +1,6 @@
 import type { IndustryConfig } from '@/industries/types';
 
-export interface NavItem { href: string; label: string }
+export interface NavItem { href: string; label: string; /** Kept under More, so that the row of pages fits. */ more?: boolean }
 export function nav(ind: IndustryConfig): { group: string; items: NavItem[] }[] {
   const b = `/${ind.slug}`;
   return [
@@ -15,8 +15,8 @@ export function nav(ind: IndustryConfig): { group: string; items: NavItem[] }[] 
     ] },
     { group: 'Keep current', items: [{ href: `${b}/updates`, label: 'Updates' }] },
     { group: 'Reference', items: [
-      { href: `${b}/entities`, label: 'All entities' }, { href: `${b}/people`, label: 'People' }, { href: `${b}/links`, label: 'Links' }, { href: `${b}/metrics`, label: 'Metrics' },
-      { href: `${b}/research`, label: 'Open questions' }, { href: `${b}/coverage`, label: 'Coverage' }, { href: `${b}/sources`, label: 'Sources' }, { href: `${b}/model`, label: 'Data model' },
+      { href: `${b}/people`, label: 'People' }, { href: `${b}/research`, label: 'Open questions', more: true }, { href: `${b}/entities`, label: 'All entities', more: true }, { href: `${b}/links`, label: 'Links', more: true }, { href: `${b}/metrics`, label: 'Metrics', more: true },
+      { href: `${b}/coverage`, label: 'Coverage', more: true }, { href: `${b}/sources`, label: 'Sources', more: true }, { href: `${b}/model`, label: 'Data model', more: true },
     ] },
   ];
 }
@@ -25,4 +25,4 @@ export const DESK = '/research';
 /** The first part of the address of each page that the Library opens. */
 export const SHELVES = ['numbers', 'news', 'methods', 'videos', 'track-record', 'market', 'principles', 'programs', 'reports'];
 /** Shown once signed in. The pages check the password themselves; leaving them out of the menu is only tidiness. */
-export const adminNav = (slug: string): { group: string; items: NavItem[] } => (`/${slug}` === DESK ? { group: 'Admin', items: [{ href: `${DESK}/admin`, label: 'Load research' }] } : { group: 'Admin', items: [{ href: `/${slug}/admin`, label: 'Review' }, { href: `/${slug}/admin/ask`, label: 'Ask' }] });
+export const adminNav = (slug: string): NavItem[] => (`/${slug}` === DESK ? [{ href: `${DESK}/admin`, label: 'Load research' }] : [{ href: `/${slug}/admin`, label: 'Review' }, { href: `/${slug}/admin/ask`, label: 'Ask' }]);

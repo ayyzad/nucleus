@@ -55,7 +55,7 @@ export function EventsView({ rows, years }: { rows: EventRow[]; years: [number, 
         {dirty && <Button kind="ghost" onClick={reset}>Clear filters</Button>}
         <Button kind="ghost" onClick={save}><Icon name="down" />CSV ({list.length})</Button>
       </Bar>
-      <Grid><Cell title="Events by quarter" action={<div className="key"><span><i style={{ width: 12, height: 10, background: 'var(--muted)' }} />Happened, or date passed</span><span><i style={{ width: 12, height: 10, background: 'repeating-linear-gradient(135deg, var(--accent) 0 1.5px, transparent 1.5px 4px)', boxShadow: 'inset 0 0 0 1px var(--accent)' }} />Ahead</span></div>}>
+      <Grid><Cell title="Events by quarter" action={<div className="key"><span><i style={{ width: 12, height: 10, background: 'var(--muted)' }} />Happened, or date passed</span><span><i style={{ width: 12, height: 10, border: '1px dashed var(--muted)' }} />Ahead</span></div>}>
         <div className="hist">{bins.map(b => { const n = b.past + b.next; const tip = `${b.id}: ${b.past} happened, ${b.next} ahead`; return (
           <Tip key={b.id} as={Toggle} text={tip} aria-label={tip} pressed={f.at === b.id} disabled={!n} onPressedChange={(on: boolean) => set({ at: on ? b.id : '' })}>
             {n > 0 && <span className="num xs muted" style={{ lineHeight: 1.1 }}>{n}</span>}{b.next > 0 && <i className="f" style={{ height: `${(b.next / max) * 78}%` }} />}{b.past > 0 && <i className="p" style={{ height: `${(b.past / max) * 78}%` }} />}

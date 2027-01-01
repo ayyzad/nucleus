@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { join, type Dataset } from '@/industries/types';
-import { along, around, chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, type Placed } from '@/components/graph/layout';
+import { along, around, chainLayout, columnLayout, egoLayout, forceLayout, groupLayout, hopSet, shortestPaths, shortLayout, steps, type Placed } from '@/components/graph/layout';
 import { configCheck, integrity } from '@/lib/check';
 import { capacityBars, pairings, supplyFlow } from '@/lib/focus';
 import { fmtDate, human, metricValue, money, toCSV } from '@/lib/format';
@@ -129,6 +129,10 @@ test('events are split at the as-of date', () => {
 test('layouts place every entity once with no overlapping cards', () => {
   const nodes = m.nodes.filter(n => n.type !== 'stage'), edges = m.edges.filter(e => !e.hub);
   for (const l of [chainLayout(nodes, lanes), groupLayout(nodes, g => g)]) { assert.equal(l.placed.length, nodes.length); assert.equal(overlaps(l.placed), 0); }
+  for (const canvas of [{ w: 1170, h: 480 }, { w: 360, h: 520 }]) { // a picture of a few per step leaves nobody uncounted
+    const l = shortLayout(nodes, steps(lanes), canvas);
+    assert.equal(overlaps(l.placed), 0); assert.equal(l.placed.length + l.frames.reduce((n, x) => n + x.left!, 0), nodes.length);
+  }
   const f = forceLayout(nodes, edges, lanes);
   assert.ok(f.placed.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
   assert.deepEqual(f, forceLayout(nodes, edges, lanes), 'same input, same picture');

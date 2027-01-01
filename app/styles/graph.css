@@ -6,6 +6,7 @@
 .flow .react-flow__node-frame { cursor: default; pointer-events: none !important; }
 .frame { width: 100%; height: 100%; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); }
 .frame > div { padding: var(--sp-3) var(--sp-3); font-size: 15.5px; font-weight: var(--w-head); letter-spacing: -.01em; white-space: nowrap; display: flex; gap: var(--sp-2); align-items: baseline; }
+.frame > div > span:first-child { overflow: hidden; text-overflow: ellipsis; } .frame > div:has(> .frame-more) { padding-right: var(--sp-2); } .frame-more { flex: none; margin-left: auto; padding: 0 var(--sp-8); border: 1px solid var(--line-strong); background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: var(--w-text); line-height: 22px; letter-spacing: 0; pointer-events: auto; } button.frame-more { cursor: pointer; } button.frame-more:hover { color: var(--text); background: var(--surface-3); }
 .flow[data-lod='low'] .frame > div { font-size: 21px; padding-top: var(--sp-2); }
 .frame > div i { font: 400 14px var(--font-mono); color: var(--faint); font-style: normal; }
 .card-n { width: 100%; height: 100%; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2); background: var(--surface-2); border: 1px solid var(--line-strong); font-size: 14px; font-weight: var(--w-name); }
@@ -14,9 +15,7 @@
 .card-n:hover { border-color: var(--text); }
 .flow[data-lod='low'] .card-n { font-size: 17px; gap: var(--sp-2); padding: 0 var(--sp-2); } .flow[data-lod='low'] .card-n .tick, .flow[data-lod='low'] .card-n .fm { display: none; }
 .dot-n { width: 100%; height: 100%; position: relative; }
-.dot-n > .k { width: 100%; height: 100%; box-sizing: border-box; display: block; }
-.dot-n > .k-private { box-shadow: inset 0 0 0 2.5px var(--text); background: var(--bg); }
-.dot-n.focus::after { content: ''; position: absolute; inset: -5px; border: 1.5px solid var(--accent); border-radius: 50%; }
+.dot-n.focus::after { content: ''; position: absolute; inset: -5px; border: 1px solid var(--muted); }
 .dot-n span.lb { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: var(--w-name); font-size: calc(12px * var(--inv, 1)); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); }
 .dot-n .lb { display: none; } .lb-on .lb { display: block; }
 /* a name that lights up under the pointer does not take it from the dot it is on */
@@ -25,8 +24,7 @@
 .lb-t .dot-n span.lb { top: auto; bottom: calc(100% + 6px); }
 .lb-r .dot-n span.lb, .lb-l .dot-n span.lb { top: 50%; transform: translateY(-50%); }
 .lb-r .dot-n span.lb { left: calc(100% + 8px); } .lb-l .dot-n span.lb { left: auto; right: calc(100% + 8px); }
-.is-sel .card-n { background: var(--accent); color: var(--on-accent); border-color: var(--accent); } .is-sel .card-n .tick, .is-sel .card-n .fm { color: inherit; }
-.is-sel .card-n .k-listed { background: currentColor; } .is-sel .card-n .k-private { box-shadow: inset 0 0 0 1.75px currentColor; }
+.is-sel .card-n { background: var(--accent); color: var(--on-accent); border-color: var(--accent); } .is-sel .card-n .tick, .is-sel .card-n .fm { color: inherit; } .is-sel .card-n .k { color: inherit; }
 .is-sel .dot-n .lb { color: var(--accent); }
 .dot-n .lb .tick { font-size: inherit; }
 .e { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: .62; }
@@ -43,8 +41,8 @@
 .flow .react-flow__attribution { color: var(--faint); font-size: 10px; } .flow .react-flow__attribution a { color: var(--faint); }
 
 .net:has(> .flow-read) > .net-key { visibility: hidden; }
-.net { position: relative; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
-.net.full { border: 0; height: 100dvh; }
+.net { position: relative; border: 1px solid var(--line); background: var(--x-grid); display: flex; flex-direction: column; }
+.net.full { border: 0; height: calc(100dvh - var(--bar) - 2 * var(--sp-5)); min-height: 560px; }
 .net-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; padding: var(--sp-3) var(--sp-3); border-bottom: 1px solid var(--line); }
 .net-body { flex: 1; display: flex; min-height: 0; position: relative; }
 .net-canvas { flex: 1; min-width: 0; position: relative; }
