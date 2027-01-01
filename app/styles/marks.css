@@ -21,16 +21,16 @@ a.tag:hover { color: var(--accent); }
 .tags.ents { gap: var(--sp-1) var(--sp-3); font-size: var(--t-body); }
 .line { display: flex; align-items: center; gap: var(--sp-2); } .line.apart { justify-content: space-between; } .line.top { align-items: flex-start; } .line.wrap { flex-wrap: wrap; } .end { margin-left: auto; }
 .inset { padding: var(--sp-4); }
-.panels .foot { padding-top: var(--sp-3); font-weight: 500; } .foot .xs { display: block; font-weight: 400; }
+.panels .foot { padding-top: var(--sp-3); font-weight: var(--w-name); } .foot .xs { display: block; font-weight: var(--w-text); }
 .srcs { columns: 340px; column-gap: var(--sp-5); } .srcs li { break-inside: avoid; padding: var(--sp-1) 0; }
 .tick { font: 400 var(--t-detail) var(--font-mono); color: var(--muted); white-space: nowrap; } a.tick { color: var(--accent); } a.tick:hover { text-decoration: underline; }
 .ent { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; vertical-align: bottom; }
 /* the subject of a row; every other name in it stays regular */
-:is(td.subj, td:first-child, .rows > li, .rows .ev > div, .rows .line.apart > div, .signals > li > div, .evt > .line, td:has(> .star) + td) > .ent:first-child { font-size: var(--t-row); font-weight: 500; }
+:is(td.subj, td:first-child, .rows > li, .rows .ev > div, .rows .line.apart > div, .signals > li > div, .evt > .line, td:has(> .star) + td) > .ent:first-child { font-size: var(--t-row); font-weight: var(--w-name); }
 .ent > :not(.nm) { flex: none; } .ent > .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.ent:hover .nm { color: var(--accent); }
 td > .ent, td > span > .ent, .many .ent { max-width: calc(var(--cut, 260px) - 24px); } table.set td .ent { max-width: 100%; }
-.ent.fwd .nm { font-weight: 400; color: var(--muted); }
+.ent.fwd .nm { font-weight: var(--w-text); color: var(--muted); }
 .src { font: var(--t-detail) var(--font-mono); color: var(--faint); margin-right: var(--sp-1); }
 .src:hover { color: var(--accent); text-decoration: underline; }
 .star { background: none; border: 0; padding: var(--sp-1); color: var(--faint); line-height: 0; }
