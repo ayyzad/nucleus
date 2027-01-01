@@ -11,6 +11,8 @@ import { industries } from '@/industries';
 import type { Dataset, IndustryConfig } from '@/industries/types';
 import { getDesk, whole, type Kept } from '@/lib/desk/store';
 import type { Desk } from '@/lib/desk/types';
+import { briefOf, type Brief } from '@/lib/found/pick';
+import { getFound, type Found, type Month } from '@/lib/found/store';
 import { pgStore, stampOf, type PgStore } from './updates/pg';
 import { getStore, type Held, type Store } from './updates/store';
 
@@ -31,8 +33,8 @@ const database = (): PgStore | null => (process.env.DATABASE_URL ? pgStore(proce
 /** The store for the site's own routes. A job that starts on a fresh server takes its copy from the host, not from the database. */
 export const liveStore = (): Store => database() ?? getStore();
 
-interface Index { data: Held[]; desk: Kept | null }
-const INDEX = 'index', ask = async (): Promise<Index> => ({ data: await liveStore().list(), desk: await getDesk().held() });
+interface Index { data: Held[]; desk: Kept | null; /** Facts from articles, by month. Missing in a copy the host kept from before there were any. */ found?: Month[] }
+const INDEX = 'index', ask = async (): Promise<Index> => ({ data: await liveStore().list(), desk: await getDesk().held(), found: await getFound().held() });
 /** Asked for again after a save, and once a day in case something was changed from the command line. */
 const known = unstable_cache(ask, [INDEX], { tags: [INDEX], revalidate: 86_400 });
 /** What there is, and at which version. While developing, and with files, it is looked up every time. */
@@ -41,6 +43,22 @@ export const index = cache((): Promise<Index> => (process.env.DATABASE_URL && pr
 export const dataAt = (ind: IndustryConfig, h: Held): Promise<Dataset> => database()?.at(ind, h) ?? getStore().read(ind);
 /** A copy the host packed before a new part was added does not have that part, and it outlives a publish, so the gaps are filled here too. */
 export const deskAt = async (h: Kept): Promise<Desk> => (process.env.DATABASE_URL ? whole(await kept(`desk ${stampOf(h)}`, () => getDesk().read())) : getDesk().read());
+
+/** What this server opened last, so that one visit after another does not unpack the same month again. */
+const opened = new Map<string, Promise<unknown>>(), OPEN = 60;
+function once<T>(name: string, make: () => Promise<T>): Promise<T> {
+  const had = opened.get(name) as Promise<T> | undefined, now = had ?? (process.env.DATABASE_URL ? kept(name, make) : make());
+  opened.delete(name); opened.set(name, now);
+  if (!had) now.catch(() => opened.delete(name));
+  if (opened.size > OPEN) opened.delete(opened.keys().next().value!);
+  return now;
+}
+export interface FoundMonth { month: string; brief: Brief; open: () => Promise<Found[]> }
+/** The facts from articles, newest month first. Each month is kept twice: whole, and as a short count that every page can read. */
+export const foundMonths = cache(async (): Promise<FoundMonth[]> => Promise.all(((await index()).found ?? []).map(async m => {
+  const open = () => once(`found ${m.month} ${m.stamp}`, () => getFound().read(m.month));
+  return { month: m.month, open, brief: await once(`found brief ${m.month} ${m.stamp}`, async () => briefOf(await open())) };
+})));
 
 /**
  * Pages are kept between visits, so a save has to say that they are out of date. Every page looks at the index, so clearing
@@ -51,10 +69,15 @@ export async function refresh() {
   for (const i of industries) await database()?.shelve(i.slug);
   revalidateTag(INDEX, { expire: 0 });
 }
-/** For a job: only if there is something the pages do not show yet, whoever saved it. Making every page again for nothing costs too. */
+/**
+ * For a job: only if there is something the pages do not show yet, whoever saved it. Making every page again for nothing costs too.
+ * The host keeps a note for each state the pages were cleared for. Asking what the pages hold would not do: every bundle has its
+ * own copy of the index, so after a publish a job would look at one it has just made, and find nothing new.
+ */
 export async function refreshIfNew(): Promise<boolean> {
-  const stamps = (x: Index) => JSON.stringify([...x.data.map(h => [h.industry, stampOf(h)]), x.desk && stampOf(x.desk)]), now = stamps(await ask());
-  if (process.env.DATABASE_URL && now === stamps(await known().catch(ask))) return false;
-  await refresh();
-  return true;
+  const x = await ask(), now = JSON.stringify([...x.data.map(h => [h.industry, stampOf(h)]), x.desk && stampOf(x.desk), ...(x.found ?? []).map(m => [m.month, m.stamp])]);
+  let fresh = !process.env.DATABASE_URL;
+  if (!fresh) await unstable_cache(async () => { fresh = true; return true; }, ['cleared for', createHash('sha256').update(now).digest('hex')])();
+  if (fresh) await refresh();
+  return fresh;
 }

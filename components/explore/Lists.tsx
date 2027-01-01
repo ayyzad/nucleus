@@ -98,9 +98,9 @@ function Places({ s, q }: { s: Scope; q: Query }) {
 }
 
 const titleOf = (s: Scope, kind: Kind) => { const t = themeAt(s.x, s.theme), l = LISTS.find(o => o.kind === kind)!; return `${kind === 'forecast' ? 'Forecasts by others' : l.label}${t ? ` in ${t.name}` : ''}`; };
-const None = ({ text, all }: { text: string; all: { label: string; href: string } }) => <><div className="x-prose"><p>{text}</p><p><Link className="x-more" href={all.href}>{all.label}</Link></p></div></>;
-function Frame({ kind, title, note, right, tabs, back, children }: { kind: Kind; title: string; note?: string; right: string; tabs?: ReactNode; back?: { label: string; href: string }; children: ReactNode }) {
-  return <div className="x-grid" data-kind={kind}><Panel><Head top mark={LISTS.find(l => l.kind === kind)!.icon} title={title} note={note} right={back ? undefined : right} />{(tabs || back) && <div className="x-tabs-at">{tabs}{back && <Link className="x-more" href={back.href}>{back.label}</Link>}</div>}{children}</Panel></div>;
+export const None = ({ text, all }: { text: string; all: { label: string; href: string } }) => <><div className="x-prose"><p>{text}</p><p><Link className="x-more" href={all.href}>{all.label}</Link></p></div></>;
+export function Frame({ kind, title, note, right, tabs, back, children }: { /** Left out for a list that is not one of our own kinds. */ kind?: Kind; title: string; note?: string; right: string; tabs?: ReactNode; back?: { label: string; href: string }; children: ReactNode }) {
+  return <div className="x-grid" data-kind={kind}><Panel><Head top mark={LISTS.find(l => l.kind === kind)?.icon ?? 'fact'} title={title} note={note} right={back ? undefined : right} />{(tabs || back) && <div className="x-tabs-at">{tabs}{back && <Link className="x-more" href={back.href}>{back.label}</Link>}</div>}{children}</Panel></div>;
 }
 
 const NOTES: Partial<Record<Kind, string>> = { idea: 'The case for one stock, with what speaks for it and what speaks against it', belief: 'Views of the future that people share or dispute. Our numbers decide the grade, never what people say', topic: 'Things we follow because business depends on them', signal: 'What all the news on one topic adds up to', forecast: 'What others expect by a certain day. Not our view', gov: 'Countries, public agencies, programs and laws', place: 'Mines, plants, ports and other sites that companies and countries depend on' };

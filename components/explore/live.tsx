@@ -12,7 +12,7 @@ import { Chip, cx, Foot, Fx, Ico, Leg, Tie, Tile, type Name } from './parts';
 export interface Names { i: Record<string, [icon: IconName, name: string, href?: string]>; l: Record<string, { /** All of them, also those left out here. */ n: number; rows: [say: string, to: string, past?: 1][] }> }
 export type Cell =
   /** A sentence. One line until the row opens. */
-  | { t: 'text'; v: string; day?: string; read?: 1; src?: { url: string; host: string } | null; soft?: 1; /** Shown under it once open. */ more?: string[] }
+  | { t: 'text'; v: string; day?: string; read?: 1; src?: { url: string; host: string } | null; soft?: 1; /** Shown under it once open. */ more?: string[]; /** Everywhere it was read, if that is more than one page. */ from?: { url: string; host: string; title: string; quote?: string }[] }
   /** Findings with a source each. One short answer until the row opens. */
   | { t: 'found'; v: string; all: { v: string; src: { url: string; host: string } | null }[] }
   /** An item. `about` shows under its name once the row is open. */
@@ -49,6 +49,17 @@ function AllLinks({ of, n }: { of: string[]; n: number }) {
   );
 }
 
+/** Every article something was read in, with the words it was read from. */
+const AllSources = ({ of }: { of: { url: string; host: string; title: string; quote?: string }[] }) => (
+  <Popover.Root>
+    <Popover.Trigger className="x-n-more" aria-label={`${of.length - 1} more articles`}>+{of.length - 1}</Popover.Trigger>
+    <Popover.Portal><Popover.Positioner className="x-pop-at" sideOffset={6} align="end" collisionPadding={12}><Popover.Popup className="x-pop">
+      <div className="x-pop-h"><Popover.Title className="x-pop-t">All {of.length} articles</Popover.Title><Popover.Close className="x-pop-x" aria-label="Close"><Ico n="contradicts" /></Popover.Close></div>
+      <div className="x-pop-b">{of.map(f => <div key={f.url}>{f.title}{f.quote && <span className="x-sub">“{f.quote}”</span>}<Foot src={f} /></div>)}</div>
+    </Popover.Popup></Popover.Positioner></Popover.Portal>
+  </Popover.Root>
+);
+
 function Effects({ v, open }: { v: [string, MarkName, Group, string[]][]; open: boolean }) {
   const name = useName(), what = (ks: string[]) => { const one = name(ks[0]), w = WORDS[one.icon]; return ks.length === 1 ? <Named n={one} /> : <span className="x-name"><Ico n={one.icon} /><span>{ks.length} {w ? w[1] : 'items'}</span></span>; };
   if (!v.length) return <span className="x-none">–</span>;
@@ -70,7 +81,7 @@ function Links({ c, open }: { c: Extract<Cell, { t: 'links' }>; open: boolean })
 function Body({ c, open, first }: { c: Cell; open: boolean; first: ReactNode }) {
   const name = useName();
   switch (c.t) {
-    case 'text': return <>{first ?? (c.v ? <span className={cx('x-text', !c.soft && 'plain')}>{c.v}</span> : <span className="x-none">–</span>)}{open && c.more?.map(m => <span className="x-sub" key={m}>{m}</span>)}{open && (c.day || c.src) && <Foot day={c.day} read={!!c.read} src={c.src} />}</>;
+    case 'text': return <>{first ?? (c.v ? <span className={cx('x-text', !c.soft && 'plain')}>{c.v}</span> : <span className="x-none">–</span>)}{open && c.more?.map(m => <span className="x-sub" key={m}>{m}</span>)}{open && (c.day || c.src) && <Foot day={c.day} read={!!c.read} src={c.src}>{c.from && <AllSources of={c.from} />}</Foot>}</>;
     case 'name': return <>{first}{open && c.about && <span className="x-sub in">{c.about}</span>}{open && c.src && <span className="in"><Foot src={c.src} /></span>}</>;
     case 'fx': return <Effects v={c.v} open={open} />;
     case 'chips': return !c.v.length ? <span className="x-none">–</span> : open ? <span className="x-stack">{c.v.map(k => <Chip key={k} i={name(k)} />)}</span> : <span className="x-one"><Chip i={name(c.v[0])} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
