@@ -1,4 +1,5 @@
 /** The update path: changes in, gate, store, checks and the Ask page's reading of a session. No network. */
+import { generateKeyPairSync, sign } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +11,7 @@ import { BASE_PATH, full } from '@/lib/site';
 import { applyChangeset, ChangesetError, urlKey } from '@/lib/updates/apply';
 import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
-import { authMode, COOKIE, cronOk, HINT, isAdmin, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, tokenOk, tries } from '@/lib/updates/auth';
+import { authMode, COOKIE, cronOk, HINT, isAdmin, localPath, newToken, passwordOk, readNeedsPassword, sameOrigin, senderOk, tokenOk, tries } from '@/lib/updates/auth';
 import { openCalls, readState, review } from '@/lib/updates/ask';
 import { fold, runChecks, sameName, type Get } from '@/lib/updates/checks';
 import { parseDataset } from '@/lib/updates/gate';
@@ -95,6 +96,16 @@ test('quotes: found, missing, unreadable', async () => {
   assert.equal(out[0].check, 'found');
   for (const ip of ['127.0.0.1', '10.1.1.1', '169.254.169.254', '172.20.0.1', '192.168.1.1', '::1', 'fd00::1', '::ffff:10.0.0.1']) assert.ok(isPrivate(ip), ip);
   for (const ip of ['8.8.8.8', '2606:4700::1111']) assert.ok(!isPrivate(ip), ip);
+});
+
+test('who sends new data can say so, and nobody else', () => {
+  const t0 = Date.parse(NOW), pair = generateKeyPairSync('ed25519'), key = pair.publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+  const signed = (at: number, by = pair.privateKey) => `Signed ${at}.${sign(null, Buffer.from(`show new ${at}`), by).toString('base64url')}`, good = signed(t0);
+  assert.ok(senderOk(good, key, t0)); assert.ok(senderOk(good, key, t0 + 60_000));
+  for (const now of [t0 + 6 * 60_000, t0 - 6 * 60_000]) assert.ok(!senderOk(good, key, now));
+  assert.ok(!senderOk(signed(t0, generateKeyPairSync('ed25519').privateKey), key, t0)); assert.ok(!senderOk(good.replace(String(t0), String(t0 + 1)), key, t0));
+  for (const h of [null, '', 'Signed', 'Bearer undefined', `${good}a`]) assert.ok(!senderOk(h, key, t0), String(h));
+  assert.ok(!senderOk(good, '', t0)); assert.ok(!senderOk(good, 'not a key', t0));
 });
 
 test('sign-in', () => {
