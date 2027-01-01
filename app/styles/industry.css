@@ -12,6 +12,7 @@ html:has(.x-ind) {
 .x-ind .page .stat .v, .x-ind .duel .v { font-family: var(--font-body); font-weight: var(--w-head); } .x-ind .hero h1 { font-size: var(--t-key); line-height: 36px; }
 /* what stands loose on a page keeps the same distance from the edge as a heading does */
 .x-ind .page > :is(p:not(.empty), .key), .x-ind .page > div > p.muted:not([class*='empty']), .x-ind .page section > :is(.key, p.muted), .x-ind .page .fc ~ .key, .x-ind .page .chips { max-width: none; padding: var(--sp-3) var(--sp-11); }
+.x-ind .page .map-side section > p.muted { padding: 0; }
 .x-ind .page .cell.flush > :is(p, .tags) { padding-inline: var(--sp-11); } .x-ind .page .cell.flush > .cell-h + p { padding-top: var(--sp-3); } .x-ind .page .fold-b { margin: var(--sp-3) var(--sp-11); }
 .x-ind .page > .filters + *, .x-ind .page > .chips + * { margin-top: 0; border-top-width: 0; }
 /* a graph, the map and the chain run to the edges of the frame they stand in */

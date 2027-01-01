@@ -20,8 +20,7 @@ const word = (n: number) => WORDS[n] ?? String(n);
 /** The big stories of the last weeks: what happened, what it could mean and who it reaches. Each opens its own graph. */
 export function NewsPanel({ m, base, rows }: { m: Model; base: string; rows: NewsItem[] }) {
   return (
-    <section>
-      <h2>Latest news</h2>
+    <Section title="Latest news">
       <Grid cols={3} className="news">{rows.map(x => {
         const r = reach(m, x), sides = ([['Buyers', r.buys], ['Suppliers', r.feeds], ['Competitors', r.rivals], ['Partners', r.partners]] as const).filter(s => s[1].length).slice(0, 3);
         return (
@@ -32,7 +31,7 @@ export function NewsPanel({ m, base, rows }: { m: Model; base: string; rows: New
             {sides.length > 0 && <dl>{sides.map(([name, ids]) => <div key={name}><dt>{name}</dt><dd>{ids.slice(0, 3).map(id => m.nodeById.get(id)!.short).join(', ')}{ids.length > 3 && ` and ${ids.length - 3} more`}</dd></div>)}</dl>}
           </Cell>);
       })}</Grid>
-    </section>
+    </Section>
   );
 }
 
@@ -58,7 +57,7 @@ export function RacePanel({ m, rows }: { m: Model; rows: Runner[] }) {
   const at = (d: string) => (100 * (idx(d) - from + (+d.slice(8, 10) - .5) / new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate())) / n;
   const say = (r: Runner) => `${/zero[- ]power/i.test(r.label) ? 'Critical at zero power' : /critical/i.test(r.label) ? 'Critical' : 'Cleared to run'}, ${fmtDate(r.date).replace(/ \d{4}$/, '')}`;
   return (
-    <Table look="race" before={<div className="stack-y inset"><h2>{o.title}: {word(rows.length)} milestones in {word(n)} months</h2><p className="muted small">{o.note}</p></div>}>
+    <Section title={<>{o.title}: {word(rows.length)} milestones in {word(n)} months</>} note={o.note}><Table look="race">
       <thead><HeadRow><th>Company and reactor</th><th className="when"><div className="months" style={v({ '--m': n })}>{months.map(d => <span key={+d}>{d.toLocaleString('en', { month: 'short', timeZone: 'UTC' })}</span>)}</div></th><th>Fuel from</th><th>Raised to date</th><th>Buyers and partners</th><th>Next date</th></HeadRow></thead>
         <tbody>{rows.map(r => { const x = at(r.date); return (
           <Row key={r.id}>
@@ -68,7 +67,7 @@ export function RacePanel({ m, rows }: { m: Model; rows: Runner[] }) {
             <td data-l="Raised" className="num">{r.raised ? cash(r.raised) : <span className="none">–</span>}</td>
             <td data-l="Buyers and partners">{r.buyers.length + r.partners.length ? <Many>{r.buyers.map(b => <Ent key={b} {...ent(m, b, true)} mark={false} focus={false} />)}{r.partners.map(p => <div key={p.id}><Ent {...ent(m, p.id, true)} mark={false} focus={false} /><Tip as="div" className="xs muted" text={p.note}>Partner, no order on file</Tip></div>)}</Many> : <span className="none">–</span>}</td>
             <td data-l="Next">{r.next ? <><span className="num">{r.next.date}</span><div className="xs muted">{r.next.label}</div></> : <span className="none">–</span>}</td>
-          </Row>); })}</tbody></Table>
+          </Row>); })}</tbody></Table></Section>
   );
 }
 
