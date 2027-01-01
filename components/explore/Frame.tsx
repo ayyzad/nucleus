@@ -53,7 +53,7 @@ function Inside({ menu, themes, areas, briefs, industries, pages, params, childr
     window.addEventListener('keydown', key); window.addEventListener('nucleus:find', ask);
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('nucleus:find', ask); };
   }, []);
-  const broad = themes.find(t => t.id === theme || t.in.some(o => o.id === theme)), known = broad?.in.find(o => o.id === theme) ?? broad, shown = themes.filter(t => t.top || t === broad);
+  const broad = themes.find(t => t.id === theme || t.in.some(o => o.id === theme)), known = (pages ? undefined : broad?.in.find(o => o.id === theme)) ?? broad, shown = themes.filter(t => t.top || t === broad);
   // a page about one thing is never "All": it lights the theme that thing belongs to, unless the reader came by way of another
   const [home, setHome] = useState<string>(), about = ONE.test(path) || params.has('about') || params.has('cause'), lit = broad ?? (about ? themes.find(t => t.id === home || t.in.some(o => o.id === home)) : undefined);
   const bar = useRef<HTMLElement>(null);
