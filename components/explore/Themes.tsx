@@ -1,14 +1,18 @@
 /** All themes beside each other: how much each one holds, and which of them have the most in common. */
 import type { IconName } from '@/lib/explore/icons';
 import { inTheme, linkCount, LISTS, themeAt, type Item, type Kind } from '@/lib/explore/model';
+import { within } from '@/lib/explore/menu';
 import { go, to, type Scope } from '@/lib/explore/scope';
+import { sum } from '@/lib/found/pick';
+import { foundMonths } from '@/lib/live';
 import { nameOf, plural } from './build';
 import { Hero, type Box } from './Item';
 import { Bands, share } from './Page';
 import { Chip, cx, Head, Ico, Panel, Row, Tie } from './parts';
 
 const SHOWN: [Kind, IconName, string, string][] = [['idea', 'idea', 'idea', 'ideas'], ['company', 'company', 'company', 'companies'], ['topic', 'topic', 'topic', 'topics'], ['fact', 'news', 'fact', 'facts']];
-export function Themes({ s }: { s: Scope }) {
+export async function Themes({ s }: { s: Scope }) {
+  const read = (await foundMonths()).flatMap(m => m.brief.tally);
   const { x } = s, all = LISTS.filter(l => l.kind !== 'theme').flatMap(l => x.all[l.kind]);
   const list = x.broad.length ? x.broad : x.themes, inside = (id: string) => x.themes.filter(t => t.in === id), small = x.themes.filter(t => t.in).length;
   const held = (i: Item) => all.filter(o => inTheme(o, i.id)), fine = x.themes.map(t => themeAt(x, t.id)!).map(i => ({ i, items: held(i) }));
@@ -24,7 +28,7 @@ export function Themes({ s }: { s: Scope }) {
       </Hero>
       <Bands rows={share(themes, 3).map(row => <Row key={row[0].i.key} cols={row.map(() => 1)}>{row.map(({ i, items, links, most }) => (
         <Panel key={i.key}><Head mark="theme" title={i.name} note={i.about} right={plural(links, 'link')} open={to(`themes/${i.id}`)} />
-          <div className="x-theme"><ul>{SHOWN.map(([kind, icon, word, many]) => { const n = items.filter(o => o.kind === kind).length; return <li key={kind} className={cx(!n && 'zero')}><Ico n={icon} />{plural(n, word, many)}</li>; })}</ul>{most && <Tie say="most linked" i={{ ...nameOf(s, most), href: go(s, most) }} />}{inside(i.id).length > 0 && <div className="x-inside"><span>Open just</span>{inside(i.id).map(t => <Chip key={t.id} i={{ icon: 'theme', name: t.name, href: to(`themes/${t.id}`) }} />)}</div>}</div>
+          <div className="x-theme"><ul>{SHOWN.map(([kind, icon, word, many]) => { const n = items.filter(o => o.kind === kind).length; return <li key={kind} className={cx(!n && 'zero')}><Ico n={icon} />{plural(n, word, many)}</li>; })}{read.length > 0 && <li><Ico n="fact" />{sum(read, { themes: within(x, i.id) }).toLocaleString('en-US')} from articles</li>}</ul>{most && <Tie say="most linked" i={{ ...nameOf(s, most), href: go(s, most) }} />}{inside(i.id).length > 0 && <div className="x-inside"><span>Open just</span>{inside(i.id).map(t => <Chip key={t.id} i={{ icon: 'theme', name: t.name, href: to(`themes/${t.id}`) }} />)}</div>}</div>
         </Panel>))}</Row>)} />
     </div>
   );

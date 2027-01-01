@@ -38,9 +38,10 @@ function latest(s: Scope): Fact[] {
   return out;
 }
 /** Everything there is, by kind. Each number opens its list. */
-export function Kinds({ s }: { s: Scope }) {
-  const ks = LISTS.filter(l => l.kind !== 'theme' && l.kind !== 'forecast'), half = Math.ceil(ks.length / 2);
-  return <Counts list={ks.slice(0, half).flatMap((k, n) => [k, ks[n + half]]).filter(Boolean).map(l => ({ icon: l.icon, label: l.kind === 'fact' ? 'Facts' : l.label, n: big(within(s, l.kind).length), href: listOf(s, l.kind) }))} />;
+export function Kinds({ s, read = 0 }: { s: Scope; /** How many facts from articles. */ read?: number }) {
+  const ks = LISTS.filter(l => l.kind !== 'theme' && l.kind !== 'forecast').map(l => ({ icon: l.icon, label: l.kind === 'fact' ? 'Facts' : l.label, all: within(s, l.kind).length, href: listOf(s, l.kind) }));
+  const list = [...ks, { icon: 'fact' as const, label: 'In articles', all: read, href: to('articles', s.theme) }].filter(k => k.all), half = Math.ceil(list.length / 2);
+  return <Counts list={(list.length > 4 ? list.slice(0, half).flatMap((k, n) => [k, list[n + half]]).filter(Boolean) : list).map(({ all, ...k }) => ({ ...k, n: big(all) }))} />;
 }
 
 /** The item of each kind with the most links. */
@@ -77,14 +78,17 @@ function CompanyTable({ s, items }: { s: Scope; items: Item[] }) {
   return <Rows label="Companies" cols={[{ name: 'Name', w: 260 }, { name: 'What the company does', w: 424, late: true }, { name: 'Links', w: 100, right: true }]} rows={rows} names={book.names} />;
 }
 
-export function Home({ s }: { s: Scope }) {
+/** A theme that grew out of the data by itself says since when it is here and why. */
+const grown = (s: Scope) => { const t = s.x.d.themes.find(o => o.id === s.theme); return t?.since ? [`Here since ${day(s.x, t.since)}.`, t.why].filter(Boolean).join(' ') : undefined; };
+
+export function Home({ s, found }: { s: Scope; /** What articles say about it. */ found?: { n: number; panel: ReactNode } }) {
   const t = themeAt(s.x, s.theme), count = `${big(total(s))} items`, title = t?.name ?? 'All research', about = t ? t.about : 'Every idea, company, topic and piece of news here, and how they are linked';
   if (s.view === 'map') return <div className="x-grid" data-kind={t ? 'theme' : 'all'}><MapView center={{ icon: 'theme', word: t ? 'Theme' : 'All themes', right: count, name: title, about }} {...around(s)} second={second(s.x, s.theme)} /></div>;
-  const top = <Hero icon="theme" word={t ? 'Theme' : 'All themes'} side={`Updated ${day(s.x, s.x.m.asOf)}`} title={title} about={about} boxes={latest(s)} sum={count}><Kinds s={s} /></Hero>;
+  const top = <Hero icon="theme" word={t ? 'Theme' : 'All themes'} side={`Updated ${day(s.x, s.x.m.asOf)}`} title={title} about={about} why={grown(s)} boxes={latest(s)} sum={count}><Kinds s={s} read={found?.n} /></Hero>;
   if (!t) {
     const ideas = within(s, 'idea').slice(0, SEVEN), companies = within(s, 'company').slice(0, SEVEN);
     return <div className="x-grid" data-kind="all">{top}<Bands rows={[
-      <Most s={s} kinds={['topic', 'company', 'idea', 'place', 'gov', 'belief']} />, <News s={s} n={SEVEN} />, ...side(s, [...pressing(s), dates(s)]),
+      Most({ s, kinds: ['topic', 'company', 'idea', 'place', 'gov', 'belief'] }), News({ s, n: SEVEN }), ...side(s, [...pressing(s), dates(s)]),
       ideas.length + companies.length > 0 && <Row cols={ideas.length && companies.length ? [2, 1] : [1]}>
         {ideas.length > 0 && <Panel><Head mark="idea" title="Ideas" {...all(s, 'idea', SEVEN)} /><IdeaTable s={s} items={ideas} /></Panel>}
         {companies.length > 0 && <Panel><Head mark="company" title="Companies" {...all(s, 'company', SEVEN)} /><NameTable s={s} label="Companies" items={companies} /></Panel>}
@@ -97,9 +101,10 @@ export function Home({ s }: { s: Scope }) {
   // the longest first, so that lists of about the same length stand beside each other
   const lists: (ListProps | false)[] = [...pressing(s), near[1].length > 2 && beliefs(s), disputed(s), { mark: gov.length ? 'gov' : 'person', title: !who.length ? 'Government' : gov.length ? 'Government and people' : 'People', note: gov.length ? 'Who decides, who pays and who leads' : 'Leaders, founders, officials and researchers', right: people.length, rows: counted(s, people.slice(0, FIVE)) }, { mark: 'place', title: 'Places', note: 'Plants, campuses and sites', ...all(s, 'place', FIVE), rows: counted(s, places.slice(0, FIVE)) }, dates(s), forecasts(s)];
   return <div className="x-grid" data-kind="theme">{top}<Bands rows={[
-    <Most s={s} kinds={['company', 'idea', 'topic', 'gov', 'belief', 'place', 'person']} />,
+    Most({ s, kinds: ['company', 'idea', 'topic', 'gov', 'belief', 'place', 'person'] }),
     companies.length + mixed.length > 0 && <Row cols={companies.length && mixed.length ? [2, 1] : [1]}>{companies.length > 0 && <Panel><Head mark="company" title="Companies" {...all(s, 'company', SEVEN - 1)} /><CompanyTable s={s} items={companies} /></Panel>}{mixed.length > 0 && <ListPanel s={s} mark="link" tone="link" title="Ideas, beliefs and topics" right={near.reduce((n, l) => n + l.length, 0)} rows={counted(s, mixed)} />}</Row>,
-    <News s={s} n={SEVEN} />,
+    News({ s, n: SEVEN }),
+    found?.panel,
     ...side(s, lists.filter((l): l is ListProps => !!l).sort((a, b) => b.rows.length - a.rows.length)),
   ]} /></div>;
 }
