@@ -2,7 +2,7 @@
 /** The frame of the research pages: every kind of item on the left, the themes across the top, and the ways to look at an item on the right. */
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Drawer } from '@base-ui/react/drawer';
 import { Press, Tip, TipPopup } from '@/components/controls';
@@ -15,6 +15,7 @@ import type { Tab } from '@/lib/explore/menu';
 import { to } from '@/lib/explore/scope';
 import { DESK, SHELVES } from '@/lib/nav';
 import { HINT } from '@/lib/updates/session';
+import { Tell } from './Belongs';
 import { cx, Ico, Sprite } from './parts';
 
 export interface MenuItem { kind: string; path: string; label: string; icon: IconName; /** How many there are, in all and by theme. */ n: Record<string, number> }
@@ -45,6 +46,10 @@ export function Frame({ menu, themes, areas, briefs, children }: FrameProps) {
     return () => window.removeEventListener('keydown', key);
   }, []);
   const broad = themes.find(t => t.id === theme || t.in.some(o => o.id === theme)), known = broad?.in.find(o => o.id === theme) ?? broad, shown = themes.filter(t => t.top || t === broad);
+  // a page about one thing is never "All": it lights the theme that thing belongs to, unless the reader came by way of another
+  const [home, setHome] = useState<string>(), about = ONE.test(path) || params.has('about') || params.has('cause'), lit = broad ?? (about ? themes.find(t => t.id === home || t.in.some(o => o.id === home)) : undefined);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => { const b = bar.current, a = b?.querySelector('[aria-current]'); if (b && a) b.scrollLeft += a.getBoundingClientRect().left - b.getBoundingClientRect().left - (b.clientWidth - a.clientWidth) / 2; }, [lit?.id]);
   const at = (p: string) => (path === `/${p}` ? 'page' as const : p === 'briefs' && path.startsWith('/briefs/') || p === 'library' && SHELVES.includes(path.split('/')[1]) ? 'true' as const : undefined);
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
     <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n.toLocaleString('en-US')}</span>}</Link>
@@ -75,15 +80,15 @@ export function Frame({ menu, themes, areas, briefs, children }: FrameProps) {
           <Drawer.Portal><Drawer.Backdrop className="scrim" /><Drawer.Viewport className="x-menu-at"><Drawer.Popup className="x-menu" aria-label="Menu">{side}</Drawer.Popup></Drawer.Viewport></Drawer.Portal>
         </Drawer.Root>
         <header className="x-bar-t">
-          <nav className="x-themes" aria-label="Themes">
-            <Link href={tab()} aria-current={!known && path !== '/themes' ? 'true' : undefined}>All</Link>
-            {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t === broad ? 'true' : undefined}>{t.name}</Link>)}
+          <nav className="x-themes" ref={bar} aria-label="Themes">
+            <Link href={tab()} aria-current={!known && !about && path !== '/themes' ? 'true' : undefined}>All</Link>
+            {shown.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t === lit ? 'true' : undefined}>{t.name}</Link>)}
           </nav>
           {map && <Tip as={Press} className="x-full" text={full ? 'Leave full screen' : 'Full screen'} aria-label={full ? 'Leave full screen' : 'Full screen'} onClick={() => fill(!full)}><Ico n={full ? 'vsmall' : 'vfull'} /></Tip>}
           {views.length > 0 && <nav className="x-views" aria-label="Ways to look at it">{views.map(v => <Tip key={v} href={to(here, onTheme ? undefined : known?.id, v)} text={LOOK[v][1]} aria-label={LOOK[v][1]} aria-current={v === view ? 'true' : undefined}><Ico n={LOOK[v][0]} /></Tip>)}</nav>}
         </header>
         {!!broad?.in.length && <nav className="x-inner" aria-label={`Themes in ${broad.name}`}>{broad.in.map(t => <Link key={t.id} href={tab(t.id)} aria-current={t === known ? 'true' : undefined}>{t.name}</Link>)}</nav>}
-        <main className={cx('x-main')}>{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}{children}</main>
+        <main className={cx('x-main')}>{sample && <p className="sample">Sample data. Every name and number here is made up. <Link className="link" href="https://github.com/ayyzad/nucleus#readme">Use your own</Link></p>}<Tell value={setHome}>{children}</Tell></main>
       </div>
       <Dialog.Root open={find} onOpenChange={setFind}><Dialog.Portal><Dialog.Backdrop className="scrim" /><Dialog.Popup className="cmd" aria-label="Search"><Command areas={areas} close={() => setFind(false)} /></Dialog.Popup></Dialog.Portal></Dialog.Root>
       <TipPopup />
