@@ -12,7 +12,9 @@ export interface Src { url: string; quote?: string }
 /** How near an item is to each theme. main: what it is about. in: it belongs there too. also: it only touches it. */
 export type Near = Record<string, 'main' | 'in' | 'also'>;
 /** A broad field that groups many topics. The ones with the lowest `order` come first. */
-export interface Theme { id: string; name: string; about?: string; order: number; /** Shown across the top. It holds the themes that name it in `in`, or its own items if none does. */ broad?: boolean; /** The broad theme it is a part of. */ in?: string; /** The day it appeared, for one that grew out of the data by itself. */ since?: string; /** Why it appeared. */ why?: string }
+export interface Theme { id: string; name: string; about?: string; order: number; /** Shown across the top. It holds the themes that name it in `in`, or its own items if none does. */ broad?: boolean; /** The broad theme it is a part of. */ in?: string; /** The day it appeared, for one that grew out of the data by itself. */ since?: string; /** Why it appeared. */ why?: string; /** What people buy that is affected by it, the strongest first. */ leads_to?: LeadsTo[] }
+/** The way from a theme to something to invest in: what is affected, how, what shows it, who sells it, and what we make of it. */
+export interface LeadsTo { thing: string; /** What happens to it, in the words for effects: Supply risk, Demand up. The strongest first. */ how: string[]; /** What shows it, the newest first. */ facts: string[]; companies: string[]; /** Ideas and leads. */ ideas: string[] }
 
 export type ThingType = 'company' | 'topic' | 'person' | 'agency' | 'program' | 'law' | 'country' | 'facility';
 /** Anything the research links: a company, something the world needs, a law. */

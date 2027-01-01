@@ -6,7 +6,8 @@ import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
 import { pointOf } from '@/components/explore/build';
-import { explore, GROUPS, homeOf, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
+import { loose } from '@/lib/desk/check';
+import { explore, GROUPS, homeOf, inTheme, keyOf, LISTS, look, maker, said, siteSort } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { contested, count, holders, stands } from '@/lib/explore/sides';
@@ -179,4 +180,13 @@ test('the top row takes seven or eight broad themes, and one that grew may say s
     assert.equal(tabs(y).filter(t => t.top).length, n);
     assert.equal(menu(y).find(i => i.kind === 'theme')!.n[''], n);
   }
+});
+
+test('a theme leads from what is affected to the companies and ideas, and a wrong id does not pass', () => {
+  const d = raw(), t = d.themes.find(o => o.leads_to)!;
+  assert.deepEqual(loose(d), []);
+  for (const l of t.leads_to!) assert.ok(x.item.has(keyOf(x.m, l.thing)) && l.companies.every(c => x.item.has(keyOf(x.m, c))), l.thing);
+  const bad = (change: object) => loose({ ...d, themes: d.themes.map(o => (o === t ? { ...o, leads_to: [{ ...t.leads_to![0], ...change }] } : o)) }).length;
+  for (const c of [{ thing: 'nobody' }, { facts: ['nobody'] }, { companies: ['nobody'] }, { ideas: ['nobody'] }]) assert.equal(bad(c), 1, JSON.stringify(c));
+  assert.deepEqual(look(undefined, 'Supply risk'), { mark: 'risk', tone: 'more' }); assert.equal(look(undefined, 'Demand up').tone, 'bull'); assert.equal(look({ economy: 'main' }, 'Price up').tone, 'more');
 });

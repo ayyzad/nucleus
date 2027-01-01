@@ -189,7 +189,9 @@
     {"title": "Forty storms", "what": "How the storm test was done.", "url": "https://example.com/report-storms", "group": "Tests"}
   ],
   "themes": [
-    {"id": "cold", "name": "Cold storage", "about": "Keeping food and medicine cold", "order": 1},
+    {"id": "cold", "name": "Cold storage", "about": "Keeping food and medicine cold", "order": 1, "leads_to": [
+      {"thing": "cold_space", "how": ["Shortage", "Demand up"], "facts": ["f3"], "companies": ["frostmere", "thistledown"], "ideas": ["idea-frostmere", "lead-cold"]},
+      {"thing": "cooling_units", "how": ["Supply up"], "facts": ["f14"], "companies": ["kestrelbay"], "ideas": []}]},
     {"id": "sea", "name": "Ports and ferries", "about": "Moving people and goods by water", "order": 2},
     {"id": "building", "name": "Building materials", "about": "What walls and floors are made of", "order": 3}
   ],
