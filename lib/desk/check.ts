@@ -12,7 +12,7 @@ export function loose(d: Desk): string[] {
   const need = (from: string, kind: string, have: Set<string>, ids: (string | undefined)[]) => ids.forEach(id => { if (id !== undefined && !have.has(id)) bad.push(`${from}: no ${kind} called ${id}`); });
   const both = new Set([...things, ...ideas]);
   for (const t of d.world.ties) { need(`tie ${t.from} ${t.type} ${t.to}`, 'thing', things, [t.from, t.to]); if (!d.world.verbs[t.type]) bad.push(`tie ${t.from} ${t.type} ${t.to}: no words for ${t.type}`); }
-  for (const f of d.facts) need(`fact ${f.id}`, 'thing or idea', both, f.about);
+  for (const f of d.facts) { need(`fact ${f.id}`, 'thing or idea', both, f.about); need(`fact ${f.id}`, 'thing', things, (f.does ?? []).map(e => e.thing)); }
   for (const i of d.ideas.ideas) { const at = `idea ${i.id}`; need(at, 'fact', facts, [...i.for, ...i.against, ...i.market]); need(at, 'thing', things, [i.company, ...i.needs]); need(at, 'belief', beliefs, i.beliefs); need(at, 'lead', leads, [i.lead]); }
   for (const l of d.ideas.leads) { const at = `lead ${l.id}`; need(at, 'fact', facts, [...l.for, ...l.against, ...l.market]); need(at, 'thing', things, [l.need, ...l.companies]); }
   for (const n of d.needs) { need(`need ${n.thing}`, 'thing', things, [n.thing]); need(`need ${n.thing}`, 'fact', facts, n.events.map(e => e.fact)); }

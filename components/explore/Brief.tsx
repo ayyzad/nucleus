@@ -15,7 +15,7 @@ function Piece({ s, n }: { s: Scope; n: Note }) {
   return (
     <li>
       <h3>{n.facts[0] ? <Link href={go(s, `facts/${n.facts[0]}`)} prefetch={false}>{n.title}</Link> : n.title}</h3>
-      {i && (top.e ? <Fx tone={top.e.group} mark={top.e.mark} word={top.e.word}><Link className="x-name" href={i.href!} prefetch={false}><Ico n={i.icon} /><span>{i.name}</span></Link></Fx> : <Tie say="about" i={i} />)}
+      {i && (top.e ? <Fx tone={top.e.tone} mark={top.e.mark} word={top.e.word}><Link className="x-name" href={i.href!} prefetch={false}><Ico n={i.icon} /><span>{i.name}</span></Link></Fx> : <Tie say="about" i={i} />)}
     </li>
   );
 }

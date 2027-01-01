@@ -70,7 +70,7 @@ export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   const title = i.name.endsWith('…') && i.full.length <= 90 ? i.full : i.name, c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== title ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, point = pointOf(s, i), tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
   return (
     <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={title} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
-      side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.group} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
+      side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.tone} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
       {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
     </Hero>
   );

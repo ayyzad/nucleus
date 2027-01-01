@@ -61,6 +61,14 @@ test('every item lights a theme it is in, and a cause the one most of its news i
   assert.ok(x.all.cause.some(c => homeOf(x, c)), 'some cause has a theme');
 });
 
+test('a fact shows what it does to a topic without a signal, and that reads from both ends', () => {
+  const d = raw(), f = d.facts.find(o => o.kind === 'event')!, t = d.world.things.find(o => o.type === 'topic' && !d.needs.some(n => n.thing === o.id)) ?? d.world.things.find(o => !d.needs.some(n => n.thing === o.id))!;
+  f.does = [{ thing: t.id, way: 'eases', how: 'Supply up' }, { thing: t.id, way: 'presses', how: 'Risk up' }];
+  const y = explore(deskModel(d, true)), of = (w: string) => y.effects.get(f.id)!.find(o => o.on.endsWith(`:${t.id}`) && o.word === w)!, e = of('Supply up');
+  assert.equal(e.group, 'less'); assert.equal(e.tone, 'less'); assert.ok(y.links.get(e.on)!.some(l => l.to === `fact:${f.id}` && l.group === 'less'));
+  assert.equal(of('Risk up').tone, 'more', 'a risk can be an opening or a problem');
+});
+
 test('a company goes by the name people say', () => {
   for (const [long, short] of [['Alpha Neuro, Inc.', 'Alpha Neuro'], ['The Beta Company', 'Beta'], ['Gamma & Co., Inc.', 'Gamma'], ['Delta Corporation Ltd.', 'Delta'], ['Epsilon N.V.', 'Epsilon'], ['Zeta Energy Group Ltd', 'Zeta Energy Group'], ['Incline', 'Incline'], ['Eta plc', 'Eta'], ['Company', 'Company']]) assert.equal(said(long), short);
 });
