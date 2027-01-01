@@ -152,13 +152,22 @@ export interface Note {
   /** The facts it was written from. */ facts: string[];
 }
 /** One subject in the text of a brief. */
-export interface Passage { head: string; say: string }
+export interface Passage { head: string; say: string; /** What it may mean. A reading, never a fact. */ reading?: string; /** Words of the text that lead somewhere. */ links?: PassageLink[] }
+/** Leads to an item or fact of ours, or to a page elsewhere. */
+export interface PassageLink { words: string; to?: string; url?: string }
+/** A text cut up at its links. Each link stands where its words come first; words that are not there are no link. */
+export function linked(text: string, links: PassageLink[] = []): (string | PassageLink)[] {
+  const spots = links.map(l => ({ l, at: text.indexOf(l.words) })).filter(o => o.at >= 0).sort((a, b) => a.at - b.at || b.l.words.length - a.l.words.length), out: (string | PassageLink)[] = [];
+  let end = 0;
+  for (const { l, at } of spots) if (at >= end) { if (at > end) out.push(text.slice(end, at)); out.push(l); end = at + l.words.length; }
+  return end < text.length ? [...out, text.slice(end)] : out;
+}
 /** The news of a day in at most BRIEF_WORDS words. */
 export interface Brief { on: string; /** The day the news is from, where that is not the day of the brief. */ news?: string; title: string; lead?: string; /** The brief itself, to be read from top to bottom. */ text?: Passage[]; /** Changes in what was followed already. */ updates: Note[]; /** Seen for the first time. */ fresh: Note[] }
 export const BRIEF_WORDS = 500;
 /** What there is to read. The first briefs had no text, only a sentence or two for each piece of news. */
 export const textOf = (b: Brief): Passage[] => b.text ?? [...b.updates, ...b.fresh].flatMap(n => (n.say ? [{ head: n.title, say: n.say }] : []));
-export const wordsIn = (b: Brief) => [b.title, b.lead ?? '', ...textOf(b).flatMap(p => [p.head, p.say])].join(' ').split(/\s+/).filter(Boolean).length;
+export const wordsIn = (b: Brief) => [b.title, b.lead ?? '', ...textOf(b).flatMap(p => [p.head, p.say, p.reading ?? ''])].join(' ').split(/\s+/).filter(Boolean).length;
 
 /** Each key is a part. */
 export interface Desk {

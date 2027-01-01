@@ -214,7 +214,7 @@
   "briefs": [
     {"on": "2026-12-01", "news": "2026-11-25", "title": "New ferry berths are coming, and cold rooms stay full",
       "text": [
-        {"head": "Ferries", "say": "The Ports Agency will open three new berths in June 2027. A storm closed two of the five on the north shore for the winter."},
+        {"head": "Ferries", "say": "The Ports Agency will open three new berths in June 2027. A storm closed two of the five on the north shore for the winter.", "reading": "Until June a sailing may be harder to book than a cold room.", "links": [{"words": "three new berths", "to": "f6"}, {"words": "A storm", "url": "https://example.com/berths-storm"}, {"words": "a cold room", "to": "cold_space"}]},
         {"head": "Cold rooms", "say": "Food makers must keep a full temperature record from March 2027. The Food Safety Act asks for it. Kestrel Bay opens a second factory in April 2027."}
       ],
       "updates": [

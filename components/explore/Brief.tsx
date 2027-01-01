@@ -1,7 +1,7 @@
 /** The news of one day as a text to read. Beside it, in one line each, what it was written from. */
 import Link from 'next/link';
 import { fmtDate } from '@/lib/format';
-import { textOf, type Brief, type Note } from '@/lib/desk/types';
+import { linked, textOf, type Brief, type Note, type Passage } from '@/lib/desk/types';
 import { effectOf, itemOf } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { day, nameOf } from './build';
@@ -20,6 +20,16 @@ function Piece({ s, n }: { s: Scope; n: Note }) {
   );
 }
 
+/** A text whose links lead on: to the page of what it mentions, or to the article in a new tab. What has no page here stays plain. */
+function Linked({ s, text, p }: { s: Scope; text: string; p: Passage }) {
+  return linked(text, p.links).map((l, n) => {
+    if (typeof l === 'string') return l;
+    if (l.url) return <a key={n} className="x-on" href={l.url} target="_blank" rel="noopener noreferrer">{l.words}<Ico n="out" /></a>;
+    const k = itemOf(s.x, l.to!), href = k ? nameOf(s, k).href : s.x.m.fact.has(l.to!) ? go(s, `facts/${l.to}`) : undefined;
+    return href ? <Link key={n} className="x-on" href={href} prefetch={false}>{l.words}</Link> : l.words;
+  });
+}
+
 /** How many other days stand under the text at once: the ones around this one, so every day can be reached. */
 const FEW = 7;
 export function BriefPage({ s, b }: { s: Scope; b: Brief }) {
@@ -34,7 +44,10 @@ export function BriefPage({ s, b }: { s: Scope; b: Brief }) {
           <article className="x-story">
             <h1>{b.title}</h1>
             {b.lead && <p>{b.lead}</p>}
-            {textOf(b).map(p => <section key={p.head}><h2>{p.head}</h2><p>{p.say}</p></section>)}
+            {textOf(b).map(p => <section key={p.head}>
+              <h2>{p.head}</h2><p><Linked s={s} text={p.say} p={p} /></p>
+              {p.reading && <div className="x-may"><h3>What it may mean <span>A reading, not a fact</span></h3><p><Linked s={s} text={p.reading} p={p} /></p></div>}
+            </section>)}
           </article>
           {rest.length > 0 && <div className="x-other"><Strip /><Head mark="date" title="Other days" right={rest.length} />{list(rest.slice(from, from + FEW))}</div>}
         </Panel>
