@@ -10,9 +10,11 @@ import { Chip, cx, Foot, Fx, Ico, Leg, Tie, Tile, type Name } from './parts';
 
 /** Every item the rows name: its icon, its name and where it opens. And the links of the items that show theirs. */
 export interface Names { i: Record<string, [icon: IconName, name: string, href?: string]>; l: Record<string, { /** All of them, also those left out here. */ n: number; rows: [say: string, to: string, past?: 1][] }> }
+/** An article something was read in. `as` says what it is, where that matters. */
+interface Read { url: string; host: string; title: string; quote?: string; as?: string }
 export type Cell =
   /** A sentence. One line until the row opens. */
-  | { t: 'text'; v: string; day?: string; read?: 1; src?: { url: string; host: string } | null; soft?: 1; /** Shown under it once open. */ more?: string[]; /** Everywhere it was read, if that is more than one page. */ from?: { url: string; host: string; title: string; quote?: string }[] }
+  | { t: 'text'; v: string; day?: string; read?: 1; src?: { url: string; host: string } | null; soft?: 1; /** Shown under it once open. */ more?: string[]; /** Everywhere it was read, if that is more than one page. */ from?: Read[] }
   /** Findings with a source each. One short answer until the row opens. */
   | { t: 'found'; v: string; all: { v: string; src: { url: string; host: string } | null }[] }
   /** An item. `about` shows under its name once the row is open. */
@@ -26,7 +28,7 @@ export type Cell =
   | { t: 'tie'; v: [say: string, past?: 1][]; k: string }
   /** Only words: the first one and how many more, then all. */
   | { t: 'words'; v: [word: string, mark: MarkName, tone: Group][] }
-  | { t: 'badge'; mark: MarkName; tone: Group; v: string; k?: string; more?: string }
+  | { t: 'badge'; mark: MarkName | IconName; /** `thin` has no fill: not settled yet. */ tone: Group | 'thin'; v: string; k?: string; more?: string }
   /** A coloured square with a number beside it. */
   | { t: 'mark'; mark: MarkName; tone: Group; n: number }
   | { t: 'num'; v: string | number };
@@ -52,12 +54,12 @@ function AllLinks({ of, n }: { of: string[]; n: number }) {
 }
 
 /** Every article something was read in, with the words it was read from. */
-const AllSources = ({ of }: { of: { url: string; host: string; title: string; quote?: string }[] }) => (
+const AllSources = ({ of }: { of: Read[] }) => (
   <Popover.Root>
     <Popover.Trigger className="x-n-more" aria-label={`${of.length - 1} more articles`}>+{of.length - 1}</Popover.Trigger>
     <Popover.Portal><Popover.Positioner className="x-pop-at" sideOffset={6} align="end" collisionPadding={12}><Popover.Popup className="x-pop">
       <div className="x-pop-h"><Popover.Title className="x-pop-t">All {of.length} articles</Popover.Title><Popover.Close className="x-pop-x" aria-label="Close"><Ico n="contradicts" /></Popover.Close></div>
-      <div className="x-pop-b">{of.map(f => <div key={f.url}>{f.title}{f.quote && <span className="x-sub">“{f.quote}”</span>}<Foot src={f} /></div>)}</div>
+      <div className="x-pop-b">{of.map(f => <div key={f.url}>{f.title}{f.quote && <span className="x-sub">“{f.quote}”</span>}<Foot day={f.as} src={f} /></div>)}</div>
     </Popover.Popup></Popover.Positioner></Popover.Portal>
   </Popover.Root>
 );
