@@ -158,6 +158,9 @@
   .x-cards:is(.n2, .n3, .n4) { grid-template-columns: minmax(0, 1fr); } .x-cards > *:nth-child(n) { border-left: 0; } .x-cards > .x-fill, .x-row > .x-panel > .x-fill { display: none; }
   .x-boxes { grid-template-columns: minmax(0, 1fr); } .x-boxes > * + * { border-left: 0; border-top: 1px solid var(--line); }
   .x-title { padding: var(--sp-4) var(--sp-4) var(--sp-5); } .x-kind { padding-inline: var(--sp-4); } .x-ph { padding-right: var(--sp-4); }
+  /* what a piece of news does gets a line of its own, with room for the whole name */
+  .x-kind:has(> .x-side > .x-fx) { flex-wrap: wrap; row-gap: var(--sp-1); padding-block: var(--sp-3); } .x-kind > .x-side:has(> .x-fx) { display: contents; } .x-side:has(> .x-fx)::after { content: ''; flex: 0 0 100%; order: 1; } .x-side > .x-fx { order: 2; } .x-side > .x-fx + .x-chip { margin-left: auto; }
+  .x-counts.two { font-size: var(--t-detail); }
   /* a row becomes a block: the sentence, then what it does, and the rest once it is open */
   .x-cols { display: none; } .x-tr, .x-tr.open { display: block; height: auto; padding: var(--sp-3) var(--sp-4); } .x-tr:not(.open) { display: flex; flex-direction: column; justify-content: center; min-height: var(--row); } .x-tr .x-td:nth-child(n), .x-tr.open .x-td:nth-child(n) { padding: 0; text-align: left; } .x-td + .x-td { margin-top: var(--sp-2); } .x-press.text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } .x-tr.open .x-press.text { display: block; }
   .x-tr:not(.open) .x-td.late, .x-td:has(> .x-none:only-child) { display: none; }

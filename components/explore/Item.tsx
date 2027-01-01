@@ -13,9 +13,14 @@ export const Boxes = ({ boxes }: { boxes: Box[] }) => <div className="x-boxes">{
 
 /** How many links there are in each group, in the order of the page. */
 export const counts = (s: Scope, k: string) => ORDER.map(g => ({ g, n: linksOf(s.x, k, g).length })).filter(c => c.n);
+/** What one piece of news does, in its own words such as "Price down". The name of the group only says which way. */
+export const doing = (s: Scope, i: Item, g: Group) => { const of = new Map<string, { label: string; tone: Group; mark: MarkName; n: number }>(); for (const e of s.x.effects.get(i.id) ?? []) if (e.group === g) { const o = of.get(e.word); if (o) o.n++; else of.set(e.word, { label: e.word, tone: e.tone, mark: e.mark, n: 1 }); } return [...of.values()]; };
+/** Fewer links than this are quicker to read than to see. */
+const PICTURE = 15;
 /** What a group is called on the page of this item. */
 export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key, g)): string {
-  if (i.kind === 'fact') return ({ bull: 'Bullish for', bear: 'Bearish for', supports: 'Supports', contradicts: 'Contradicts', more: 'More pressure on', less: 'Less pressure on', mentions: 'What it mentions' } as Partial<Record<Group, string>>)[g] ?? GROUPS[g].title;
+  if (i.kind === 'fact' && (g === 'more' || g === 'less')) return doing(s, i, g).map((o, n) => (n ? o.label.toLowerCase() : o.label)).join(', ') || GROUPS[g].short;
+  if (i.kind === 'fact') return ({ bull: 'Bullish for', bear: 'Bearish for', supports: 'Supports', contradicts: 'Contradicts', mentions: 'What it mentions' } as Partial<Record<Group, string>>)[g] ?? GROUPS[g].title;
   if (g === 'bull' || g === 'bear') { const co = stockOf(s.x, i.key); return `${GROUPS[g].short} for ${co ? s.x.item.get(co)!.name : i.name}`; }
   if (i.kind === 'idea' && (g === 'supports' || g === 'contradicts')) return `Facts that ${g === 'supports' ? 'support' : 'contradict'} the idea`;
   if (g === 'facts' && i.word === 'Country') return 'News and facts';
@@ -73,7 +78,7 @@ export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   return (
     <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={title} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
       side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.tone} mark={fx.mark} word={fx.word}><span className="x-name"><Ico n={itemAt(s, fx.on).icon} /><span>{itemAt(s, fx.on).name}</span></span></Fx>}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
-      {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, ...(i.kind !== 'fact' && (o.g === 'bull' || o.g === 'bear') ? { label: titleOf(s, i, o.g), wide: true } : { label: GROUPS[o.g].short }), n: o.n, href: `#${o.g}` }))} /></>}
+      {c.length > 0 && <>{c.reduce((n, o) => n + o.n, 0) >= PICTURE && <div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div>}<Counts list={c.flatMap(o => { const href = `#${o.g}`, does = i.kind === 'fact' && (o.g === 'more' || o.g === 'less') ? doing(s, i, o.g) : []; return does.length ? does.map(({ label, tone, n }) => ({ label, tone, n, href })) : [{ tone: o.g, ...(i.kind !== 'fact' && (o.g === 'bull' || o.g === 'bear') ? { label: titleOf(s, i, o.g), wide: true } : { label: GROUPS[o.g].short }), n: o.n, href }]; })} /></>}
     </Hero>
   );
 }

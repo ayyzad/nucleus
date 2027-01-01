@@ -6,7 +6,7 @@ import { GROUPS, linksOf, second, type Group, type Item, type Kind, type Link as
 import { go, type Scope } from '@/lib/explore/scope';
 import { OPEN_HEAD } from '@/lib/explore/ties';
 import { day, joined, linkWord, nameOf, type Joined } from './build';
-import { counts, titleOf } from './Item';
+import { counts, doing, titleOf } from './Item';
 import { MapView } from './MapView';
 
 /** Titles that say exactly how the names under them are linked to the item in the middle. */
@@ -23,7 +23,7 @@ function boxesOf(s: Scope, i: Item): { boxes: Box[]; above?: Box; below?: Box } 
   const { x } = s, all = counts(s, i.key).map(c => c.g), me = nameOf(s, i), person = i.kind === 'person', top = [...TOP, ...(person ? ['agree' as Group] : [])].find(g => all.includes(g)), end = [...END, ...(person ? ['disagree' as Group] : [])].find(g => all.includes(g)), out: Box[] = [];
   const full = (g: Group) => `${go(s, i, 'page')}#${g}`;
   const row = (j: Joined, plain: boolean): Box['rows'][number] => ({ icon: j.i.icon, name: j.i.name, href: nameOf(s, j.i).href, right: j.i.kind === 'date' ? day(x, j.i.on!) : undefined, ...(!plain && { leg: { say: j.links[0].back, i: me, past: j.links[0].when === 'past', more: j.links.length - 1 } }) });
-  const box = (g: Group, title: string, links: L[], plain: boolean, mark: Box['mark'] = GROUPS[g].mark, most = ROWS, id = g as string): Box => { const list = joined(s, links); return { id, tone: g, mark, title, n: list.length, href: full(g), rows: list.slice(0, most).map(j => row(j, plain)) }; };
+  const box = (g: Group, title: string, links: L[], plain: boolean, mark: Box['mark'] = GROUPS[g].mark, most = ROWS, id = g as string): Box => { const list = joined(s, links), does = i.kind === 'fact' && (g === 'more' || g === 'less') ? doing(s, i, g) : [], [only] = does.length === 1 ? does : []; return { id, tone: only?.tone ?? g, mark: only?.mark ?? mark, title, n: list.length, href: full(g), rows: list.slice(0, most).map(j => row(j, plain)) }; };
   const one = (g: Group) => box(g, titleOf(s, i, g), linksOf(x, i.key, g), true);
   for (const g of all) {
     if (g === top || g === end) continue;
