@@ -3,16 +3,16 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { Need } from '@/lib/desk/types';
 import { ROWS, type Box } from '@/lib/explore/fit';
-import { inTheme, isCity, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
+import { inTheme, isCity, keyOf, linkCount, linksOf, LISTS, second, themeAt, type Group, type Item, type Kind } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { contested } from '@/lib/explore/sides';
-import { Book, day, itemAt, linksCell, linkWord, plural } from './build';
+import { Book, day, itemAt, linksCell, linkWord, lower, plural } from './build';
 import { Counts, Hero, sidesOf, type Box as Fact } from './Item';
 import { Rows, type RowOf } from './live';
 import { MapView } from './MapView';
 import { Bands, share, Wide } from './Page';
 import { Head, Line, Lines, Panel, Row, Ticks } from './parts';
-import { FactTable, NameTable } from './tables';
+import { FactTable, LeadsTable, NameTable } from './tables';
 
 /** All items of a kind in the open theme. */
 export const within = (s: Scope, kind: Kind) => s.x.all[kind].filter(i => inTheme(i, s.theme));
@@ -30,11 +30,15 @@ export function pushed(s: Scope, way: 'pressed' | 'eased') {
 /** News is what happened. Everything else is what we found when we looked something up. */
 export const isNews = (s: Scope, i: Item) => s.x.m.fact.get(i.id)!.kind === 'event';
 
+/** The ways from the open theme to something to invest in. */
+const leadsOf = (s: Scope) => s.x.d.themes.find(t => t.id === s.theme)?.leads_to ?? [];
 /** Next date and latest news: the two things that change from one day to the next. */
 function latest(s: Scope): Fact[] {
   const d = within(s, 'date')[0], f = within(s, 'fact').find(i => isNews(s, i)), out: Fact[] = [];
   if (d) out.push({ icon: 'date', label: `Next date, ${day(s.x, d.on!)}`, value: d.name, href: go(s, d) });
   if (f) out.push({ icon: 'news', label: `Latest news, ${day(s.x, f.on!)}`, value: f.name, href: go(s, f) });
+  const l = leadsOf(s)[0], i = l && itemAt(s, keyOf(s.x.m, l.thing));
+  if (i && out.length < 2) out.unshift({ icon: 'idea', label: 'Where it leads first', value: `${i.name}, ${lower(l.how[0])}`, href: go(s, i) });
   return out;
 }
 /** Everything there is, by kind. Each number opens its list. */
@@ -96,11 +100,12 @@ export function Home({ s, found }: { s: Scope; /** What articles say about it. *
       ...side(s, [beliefs(s), disputed(s), forecasts(s)]),
     ]} /></div>;
   }
-  const near = (['idea', 'belief', 'topic'] as const).map(k => within(s, k)), most = [...near[0].slice(0, 3), ...near[1].slice(0, 2)], mixed = [...most, ...near[2].slice(0, SEVEN - most.length)], companies = within(s, 'company').slice(0, SEVEN - 1);
+  const leads = leadsOf(s), near = (['idea', 'belief', 'topic'] as const).map(k => within(s, k)), most = [...near[0].slice(0, 3), ...near[1].slice(0, 2)], mixed = [...most, ...near[2].slice(0, SEVEN - most.length)], companies = within(s, 'company').slice(0, SEVEN - 1);
   const gov = within(s, 'gov'), who = within(s, 'person'), people = [...gov, ...who].sort((a, b) => linkCount(s.x, b.key) - linkCount(s.x, a.key)), places = within(s, 'place');
   // the longest first, so that lists of about the same length stand beside each other
   const lists: (ListProps | false)[] = [...pressing(s), near[1].length > 2 && beliefs(s), disputed(s), { mark: gov.length ? 'gov' : 'person', title: !who.length ? 'Government' : gov.length ? 'Government and people' : 'People', note: gov.length ? 'Who decides, who pays and who leads' : 'Leaders, founders, officials and researchers', right: people.length, rows: counted(s, people.slice(0, FIVE)) }, { mark: 'place', title: 'Places', note: 'Plants, campuses and sites', ...all(s, 'place', FIVE), rows: counted(s, places.slice(0, FIVE)) }, dates(s), forecasts(s)];
   return <div className="x-grid" data-kind="theme">{top}<Bands rows={[
+    leads.length > 0 && <Wide><Head mark="idea" title="Where it leads" note="What people buy that this touches, who sells it, and our idea" right={leads.length} /><LeadsTable s={s} leads={leads} /></Wide>,
     Most({ s, kinds: ['company', 'idea', 'topic', 'gov', 'belief', 'place', 'person'] }),
     companies.length + mixed.length > 0 && <Row cols={companies.length && mixed.length ? [2, 1] : [1]}>{companies.length > 0 && <Panel><Head mark="company" title="Companies" {...all(s, 'company', SEVEN - 1)} /><CompanyTable s={s} items={companies} /></Panel>}{mixed.length > 0 && <ListPanel s={s} mark="link" tone="link" title="Ideas, beliefs and topics" right={near.reduce((n, l) => n + l.length, 0)} rows={counted(s, mixed)} />}</Row>,
     News({ s, n: SEVEN }),
@@ -113,5 +118,6 @@ export function Home({ s, found }: { s: Scope; /** What articles say about it. *
 function around(s: Scope): { boxes: Box[]; above?: Box; below?: Box } {
   const TONE: Partial<Record<Kind, Group>> = { belief: 'rules', company: 'comp', topic: 'supply', gov: 'fund', place: 'own', person: 'rules', date: 'dates', forecast: 'forecasts' };
   const box = (kind: Kind, tone: Group): Box | undefined => { const l = LISTS.find(o => o.kind === kind)!, list = kind === 'fact' ? within(s, kind).filter(i => isNews(s, i)) : within(s, kind); return list.length ? { id: kind, tone, mark: l.icon, title: kind === 'fact' ? 'Latest news' : l.label, n: list.length, href: kind === 'fact' ? to('facts?type=news', s.theme) : listOf(s, kind), rows: list.slice(0, ROWS).map(i => ({ icon: i.icon, name: i.name, href: go({ ...s, view: 'explore' }, i, 'map'), right: i.kind === 'date' ? day(s.x, i.on!) : undefined })) } : undefined; };
-  return { above: box('idea', 'ideas'), below: box('fact', 'facts'), boxes: (Object.entries(TONE) as [Kind, Group][]).map(([k, t]) => box(k, t)).filter((b): b is Box => !!b) };
+  const leads = leadsOf(s), lead: Box | undefined = leads.length ? { id: 'leads', tone: 'supply', mark: 'idea', title: 'Where it leads', n: leads.length, rows: leads.slice(0, ROWS).map(l => { const i = itemAt(s, keyOf(s.x.m, l.thing)); return { icon: i.icon, name: i.name, href: go({ ...s, view: 'explore' }, i, 'map'), right: l.how[0] }; }) } : undefined;
+  return { above: box('idea', 'ideas'), below: box('fact', 'facts'), boxes: [lead, ...(Object.entries(TONE) as [Kind, Group][]).map(([k, t]) => box(k, t))].filter((b): b is Box => !!b) };
 }

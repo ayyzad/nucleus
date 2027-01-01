@@ -19,11 +19,13 @@ export type Cell =
   | { t: 'name'; k: string; about?: string; tag?: string; src?: { url: string; host: string } | null }
   | { t: 'fx'; v: [word: string, mark: MarkName, tone: Group, items: string[]][] }
   /** Badges: the first one and how many more, then all. */
-  | { t: 'chips'; v: string[] }
+  | { t: 'chips'; v: string[]; /** A word that stands before some of them. */ fx?: Record<string, [word: string, mark: MarkName, tone: Group]> }
   /** The links of the row's items. `at` says which one to show while closed. */
   | { t: 'links'; of: string[]; at?: [item: number, link: number]; own?: 1 }
   /** How it is linked to one item, in one way or several. */
   | { t: 'tie'; v: [say: string, past?: 1][]; k: string }
+  /** Only words: the first one and how many more, then all. */
+  | { t: 'words'; v: [word: string, mark: MarkName, tone: Group][] }
   | { t: 'badge'; mark: MarkName; tone: Group; v: string; k?: string; more?: string }
   /** A coloured square with a number beside it. */
   | { t: 'mark'; mark: MarkName; tone: Group; n: number }
@@ -78,15 +80,19 @@ function Links({ c, open }: { c: Extract<Cell, { t: 'links' }>; open: boolean })
   return <span className="x-open-link"><span className="x-one"><Chip i={name(from)} />{more}</span><Leg say={say} i={name(to)} past={!!past} /></span>;
 }
 
+/** An item, with what a fact says about it in front where there is one. */
+function Marked({ k, fx }: { k: string; fx?: [string, MarkName, Group] }) { const n = useName()(k); return fx ? <Fx tone={fx[2]} mark={fx[1]} word={fx[0]}><Named n={n} /></Fx> : <Chip i={n} />; }
+
 function Body({ c, open, first }: { c: Cell; open: boolean; first: ReactNode }) {
   const name = useName();
   switch (c.t) {
     case 'text': return <>{first ?? (c.v ? <span className={cx('x-text', !c.soft && 'plain')}>{c.v}</span> : <span className="x-none">–</span>)}{open && c.more?.map(m => <span className="x-sub" key={m}>{m}</span>)}{open && (c.day || c.src) && <Foot day={c.day} read={!!c.read} src={c.src}>{c.from && <AllSources of={c.from} />}</Foot>}</>;
     case 'name': return <>{first}{open && c.about && <span className="x-sub in">{c.about}</span>}{open && c.src && <span className="in"><Foot src={c.src} /></span>}</>;
     case 'fx': return <Effects v={c.v} open={open} />;
-    case 'chips': return !c.v.length ? <span className="x-none">–</span> : open ? <span className="x-stack">{c.v.map(k => <Chip key={k} i={name(k)} />)}</span> : <span className="x-one"><Chip i={name(c.v[0])} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
+    case 'chips': return !c.v.length ? <span className="x-none">–</span> : open ? <span className="x-stack">{c.v.map(k => <Marked key={k} k={k} fx={c.fx?.[k]} />)}</span> : <span className="x-one"><Marked k={c.v[0]} fx={c.fx?.[c.v[0]]} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
     case 'links': return <Links c={c} open={open} />;
     case 'tie': return open ? <span className="x-stack">{c.v.map(([say, past]) => <Tie key={say} say={say} i={name(c.k)} past={!!past} />)}</span> : <span className="x-one"><Tie say={c.v[0][0]} i={name(c.k)} past={!!c.v[0][1]} />{c.v.length > 1 && <span className="x-chip soft count">+{c.v.length - 1}</span>}</span>;
+    case 'words': { const all = c.v.map(([word, mark, tone]) => <Fx key={word} tone={tone} mark={mark} word={word} />); return open ? <span className="x-stack">{all}</span> : <span className="x-one">{all[0]}{all.length > 1 && <span className="x-chip soft count">+{all.length - 1}</span>}</span>; }
     case 'badge': return <><Fx tone={c.tone} mark={c.mark} word={c.v}>{c.k && <Named n={name(c.k)} />}</Fx>{open && c.more && <span className="x-sub">{c.more}</span>}</>;
     case 'mark': return <span className="x-mark"><Tile n={c.mark} tone={c.tone} />{c.n}</span>;
     case 'found': return !open || !c.all.length ? <span className="x-text">{c.v}</span> : <>{c.all.map(f => <span className="x-found" key={f.v}>{f.v}{f.src && <Foot src={f.src} />}</span>)}</>;

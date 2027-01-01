@@ -69,6 +69,14 @@ const TONE: Record<string, Group> = { 'demand up': 'bull', 'price up': 'bull', '
 /** Interest, prices in the shops and tariffs: nobody sells them, and everybody pays them. */
 const COST: Record<string, Group> = { 'price up': 'more', 'price down': 'less' };
 
+/** Where a company, topic or other thing is among the items. */
+export const keyOf = (m: DeskModel, id: string) => `${OF[m.thing.get(id)!.type][0]}:${id}`;
+/** The badge for what happens to a topic. A word we do not know gets no colour of its own. */
+export function look(theme: Near | undefined, word: string, other: Group = 'facts'): { mark: MarkName; tone: Group } {
+  const w = word.toLowerCase();
+  return { mark: HOW[w] ?? 'changed', tone: (theme?.economy === 'main' && COST[w]) || TONE[w] || other };
+}
+
 export interface Explore {
   m: DeskModel; d: Desk;
   item: Map<string, Item>; links: Map<string, Link[]>; effects: Map<string, Effect[]>;
@@ -197,11 +205,10 @@ function build(m: DeskModel): Explore {
   }
 
   // ── what each fact does, and to what ──
-  const tone = (on: string, w: string) => (m.thing.get(item.get(on)!.id)?.themes?.economy === 'main' && COST[w]) || TONE[w];
   const effect = (f: string, on: string | null, word: string, mark: MarkName, group: Group) => {
     if (!on || !item.has(on) || !m.fact.has(f)) return;
     const had = effects.get(f) ?? [];
-    if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group, tone: tone(on, word.toLowerCase()) ?? group }]);
+    if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group, tone: look(m.thing.get(item.get(on)!.id)?.themes, word, group).tone }]);
   };
   // good or bad for a company is one question, whether it speaks for a claim is another, so an idea without a stock only has the second
   const stock = (f: string, co: string | null, good: boolean, idea?: string) => {

@@ -1,7 +1,7 @@
 /** Tables of facts, links, quotes and companies. Each one turns research into the plain rows that live.tsx opens and closes. */
-import type { Fact, Quote } from '@/lib/desk/types';
+import type { Fact, LeadsTo, Quote } from '@/lib/desk/types';
 import { hostOf } from '@/lib/desk/model';
-import { maker, linkCount, linksOf, source, type Item, type Link } from '@/lib/explore/model';
+import { keyOf, look, maker, linkCount, linksOf, seen, source, type Item, type Link } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
 import { Book, day, FACT_COLS, factRow, itemAt, joined, linksCell, siteOf } from './build';
 import { Rows, type Cell, type Col, type RowOf } from './live';
@@ -39,6 +39,24 @@ export function ItemTable({ s, items, label, about = 'What it is', links = 'Link
 export function NameTable({ s, items, label, right = i => linkCount(s.x, i.key), head = 'Links' }: { s: Scope; items: Item[]; label: string; right?: (i: Item) => string | number; head?: string }) {
   const book = new Book(s), rows = items.map((i): RowOf => ({ id: i.key, href: go(s, i), cells: [{ t: 'name', k: book.add(i.key), about: i.about, src: siteOf(s, i) }, { t: 'num', v: right(i) }] }));
   return <Rows label={label} cols={[{ name: 'Name', w: 3 }, { name: head, w: 1, right: true }]} rows={rows} names={book.names} />;
+}
+
+/** From what a theme touches to something to invest in: what happens to it, what shows that, who sells it, and our idea. */
+export function LeadsTable({ s, leads }: { s: Scope; leads: LeadsTo[] }) {
+  const book = new Book(s), { x } = s;
+  const rows = leads.map((l): RowOf => {
+    const t = x.m.thing.get(l.thing)!, i = itemAt(s, keyOf(x.m, l.thing)), facts = l.facts.map(id => x.m.fact.get(id)!);
+    // the newest one that shows the effect named first
+    const f = facts.find(o => x.effects.get(o.id)?.some(e => e.on === i.key && e.word === l.how[0])) ?? facts[0], all = f ? [f, ...facts.filter(o => o !== f)] : [], from = all.flatMap(o => { const src = source(o.src); return src ? [{ ...src, title: o.title ?? o.text }] : []; });
+    // Bullish and bearish only where one of these facts says so, and not where they disagree
+    const fx: Extract<Cell, { t: 'chips' }>['fx'] = {}, co = l.companies.map(c => book.add(keyOf(x.m, c)));
+    for (const k of co) { const said = facts.flatMap(o => (x.effects.get(o.id) ?? []).filter(e => e.on === k)); if (said.length && said.every(e => e.word === said[0].word)) fx[k] = [said[0].word, said[0].mark, said[0].tone]; }
+    return { id: i.key, href: go(s, i), cells: [
+      { t: 'name', k: book.add(i.key), about: i.about }, { t: 'words', v: l.how.map(w => { const { mark, tone } = look(t.themes, w); return [w, mark, tone]; }) },
+      { t: 'text', v: f ? f.title ?? f.text : '', soft: 1, ...(f && { day: day(x, f.on), ...(seen(f) && { read: 1 as const }), src: source(f.src), ...(from.length > 1 && { from }) }) },
+      { t: 'chips', v: [...co.filter(k => fx[k]), ...co.filter(k => !fx[k])], fx }, { t: 'chips', v: l.ideas.map(k => book.add(x.m.idea.has(k) ? `idea:${k}` : `lead:${k}`)) }] };
+  });
+  return <Rows label="Where it leads" cols={[{ name: 'What is affected', w: 232 }, { name: 'Effect', w: 152 }, { name: 'What shows it', w: 282, late: true }, { name: 'Companies', w: 260 }, { name: 'Our idea', w: 250 }]} rows={rows} names={book.names} />;
 }
 
 export const TURNED = { right: ['Right', 'supports', 'supports'], wrong: ['Wrong', 'wrong', 'contradicts'], mixed: ['Partly right', 'changed', 'facts'], late: ['Late', 'late', 'facts'], open: ['Still open', 'open', 'facts'] } as const;

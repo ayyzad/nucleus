@@ -30,6 +30,8 @@ export function loose(d: Desk): string[] {
   const sided = new Set([...ideas, ...views, ...facts, ...d.calls.map(c => c.id)]);
   const near = (from: string, x: { themes?: Near }) => need(from, 'theme', themes, Object.keys(x.themes ?? {}));
   for (const t of d.themes) need(`theme ${t.id}`, 'broad theme', new Set(d.themes.filter(o => o.broad).map(o => o.id)), t.in ? [t.in] : []);
+  const ours = new Set([...ideas, ...leads]);
+  for (const t of d.themes) for (const l of t.leads_to ?? []) { const at = `theme ${t.id} leads to ${l.thing}`; need(at, 'thing', things, [l.thing, ...l.companies]); need(at, 'fact', facts, l.facts); need(at, 'idea or lead', ours, l.ideas); }
   for (const t of d.world.things) near(`thing ${t.id}`, t);
   for (const f of d.facts) near(`fact ${f.id}`, f);
   for (const i of [...d.ideas.ideas, ...d.ideas.leads, ...d.calls]) near(i.id, i);
