@@ -36,7 +36,7 @@ export const Tie = ({ say, i, past }: { say: string; i: Name; past?: boolean }) 
 export const Leg = ({ say, i, past, children }: { say: string; i: Name; past?: boolean; children?: ReactNode }) => <span className="x-leg"><Tie say={say} i={i} past={past} />{children}</span>;
 
 /** What a fact does and to what, in one badge. */
-export function Fx({ tone, mark, word, children }: { tone: Group; mark: MarkName; word: string; children?: ReactNode }) {
+export function Fx({ tone, mark, word, children }: { tone: Group | 'thin'; mark: MarkName | IconName; word: string; children?: ReactNode }) {
   return <span className="x-fx"><span className={`x-fx-w t-${tone}`}><Ico n={mark} />{word}</span>{children && <span className="x-fx-i">{children}</span>}</span>;
 }
 
