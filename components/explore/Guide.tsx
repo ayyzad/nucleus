@@ -31,7 +31,7 @@ const Step = ({ icon, word, next, name, href, children, foot }: { icon: IconName
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a className="x-src" href={href} target="_blank" rel="noopener noreferrer">{children}<Ico n="out" /></a>;
 
 const LABELS: [[string, MarkName, Group][], string][] = [
-  [[['Bullish', 'bull', 'bull']], 'Good for the stock behind an idea'], [[['Bearish', 'bear', 'bear']], 'Bad for the stock behind an idea'],
+  [[['Bullish', 'bull', 'bull']], 'Good for the company named beside it'], [[['Bearish', 'bear', 'bear']], 'Bad for the company named beside it'],
   [[['Supports', 'supports', 'supports'], ['Contradicts', 'contradicts', 'contradicts']], 'What a fact does to a belief or a forecast'], [[['Agrees', 'supports', 'agree'], ['Disagrees', 'contradicts', 'disagree']], 'What a person, a forecast, an idea or another belief says about a belief'],
   [[['Demand up', 'up', 'bull'], ['Demand down', 'down', 'bear']], 'More or fewer buyers'], [[['Price up', 'up', 'bull'], ['Price down', 'down', 'bear']], 'Good or bad for whoever sells it. Amber if all pay it, like interest'],
   [[['Progress', 'progress', 'bull'], ['Risk down', 'down', 'bull']], 'It works better, or less can go wrong'], [[['Shortage', 'shortage', 'more'], ['Supply down', 'down', 'more']], 'Too little of it: good for some, bad for others'],

@@ -23,7 +23,7 @@ export interface Verb { say: string; back: string; cat: string; out: LensGroup; 
 export interface World { verbs: Record<string, Verb>; things: Thing[]; ties: Tie[] }
 
 /** One checked statement. `event`: something that happened. `market`: what investors or analysts think. */
-export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean; /** A few words that make sense alone. */ title?: string; /** What is behind it, where several events share it. */ cause?: string; themes?: Near; /** What it does to topics that have no signal of their own. Those with one keep it in `Need`. */ does?: { thing: string; way: 'presses' | 'eases'; how?: string }[] }
+export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean; /** A few words that make sense alone. */ title?: string; /** What is behind it, where several events share it. */ cause?: string; themes?: Near; /** Companies it is good or bad for as an investment. */ bullish?: string[]; bearish?: string[]; /** What it does to topics that have no signal of their own. Those with one keep it in `Need`. */ does?: { thing: string; way: 'presses' | 'eases'; how?: string }[] }
 
 export type Verdict = 'candidate' | 'watch' | 'rejected';
 export interface Idea {
@@ -31,6 +31,8 @@ export interface Idea {
   company?: string; name?: string; ticker?: string; price?: { at: number; on: string; currency: string };
   /** Facts, by id. */
   for: string[]; against: string[]; market: string[];
+  /** Facts about the claim in the title. `for` and `against` are about the stock, if there is one. */
+  supports?: string[]; contradicts?: string[];
   /** Most of the market already believes it. */
   agreed?: boolean;
   /** What the price asks for, in words. */

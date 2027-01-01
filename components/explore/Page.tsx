@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Fact, Outlook, View } from '@/lib/desk/types';
 import type { IconName, MarkName } from '@/lib/explore/icons';
-import { LOOKS, GROUPS, linkCount, linksOf, ORDER, others, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
+import { LOOKS, GROUPS, linkCount, linksOf, ORDER, others, source, stockOf, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, to, type Scope } from '@/lib/explore/scope';
 import { stands } from '@/lib/explore/sides';
 import { Book, day, factsIn, itemAt, joined, lower, nameOf, nextDates, plural } from './build';
@@ -24,13 +24,13 @@ export function share<T>(list: T[], most: number): T[][] { const rows = Math.cei
 const SIDES: [Group, Group][] = [['bull', 'bear'], ['supports', 'contradicts'], ['more', 'less']];
 /** What speaks one way beside what speaks the other way. The shorter side ends with the next date, if there is room. */
 function Sides({ s, i, date }: { s: Scope; i: Item; date?: boolean }) {
-  return <>{SIDES.map(([a, b]) => {
+  return <>{(i.kind === 'idea' ? [SIDES[1], SIDES[0], SIDES[2]] : SIDES).map(([a, b]) => {
     const all = [a, b].map(g => ({ g, facts: factsIn(s, i.key, g) })), full = all.filter(x => x.facts.length), next = date ? nextDates(s, i.key)[0] : undefined;
     if (!full.length) return null;
     const gap = Math.abs(all[0].facts.length - all[1].facts.length), short = all[0].facts.length <= all[1].facts.length ? 0 : 1;
-    if (full.length === 1) { const { g, facts } = full[0], cols = Math.min(2, facts.length); return <div key={a} className="x-band"><Strip /><Wide id={g}><Head mark={GROUPS[g].mark} tone={g} title={titleOf(s, i, g)} right={facts.length} /><Cards cols={cols}>{facts.map(f => <FactCard key={f.id} s={s} id={f.id} self={i.key} />)}{facts.length % cols === 1 && cols > 1 && <li className="x-fill" aria-hidden="true" />}</Cards></Wide></div>; }
+    if (full.length === 1) { const { g, facts } = full[0], cols = Math.min(2, facts.length); return <div key={a} className="x-band"><Strip /><Wide id={g}><Head mark={GROUPS[g].mark} tone={g} title={titleOf(s, i, g)} right={facts.length} /><Cards cols={cols}>{facts.map(f => <FactCard key={f.id} s={s} id={f.id} self={i.key} named={g === 'bull' || g === 'bear'} />)}{facts.length % cols === 1 && cols > 1 && <li className="x-fill" aria-hidden="true" />}</Cards></Wide></div>; }
     return <div key={a} className="x-band"><Strip /><Row cols={[1, 1]}>{all.map(({ g, facts }, n) => (
-      <Panel key={g} id={g}><Head mark={GROUPS[g].mark} tone={g} title={titleOf(s, i, g)} right={facts.length} /><ul className="x-facts">{facts.map(f => <FactCard key={f.id} s={s} id={f.id} self={i.key} />)}</ul>
+      <Panel key={g} id={g}><Head mark={GROUPS[g].mark} tone={g} title={titleOf(s, i, g)} right={facts.length} /><ul className="x-facts">{facts.map(f => <FactCard key={f.id} s={s} id={f.id} self={i.key} named={g === 'bull' || g === 'bear'} />)}</ul>
         {next && gap > 0 && n === short && <NextDate s={s} i={next} self={i} />}
       </Panel>))}</Row></div>;
   })}</>;
@@ -90,11 +90,12 @@ function market(s: Scope, i: Item): ReactNode[] {
 /* ---------- Pages with a shape of their own ---------- */
 function IdeaPage({ s, i }: { s: Scope; i: Item }) {
   const { x } = s, d = x.m.idea.get(i.id)!, near = joined(s, linksOf(x, i.key, 'ideas')), rest = factsIn(s, i.key, 'facts'), said = joined(s, linksOf(x, i.key, 'forecasts')), none = new Book(s).names, SEVEN = 7;
-  const text = (v: string): RowOf['cells'][number] => ({ t: 'text', v }), would = x.d.calls.flatMap(c => c.would.filter(w => w.idea === i.id).map(w => ({ c, w }))), book = new Book(s);
+  const text = (v: string): RowOf['cells'][number] => ({ t: 'text', v }), would = x.d.calls.flatMap(c => c.would.filter(w => w.idea === i.id).map(w => ({ c, w }))), book = new Book(s), co = stockOf(x, i.key);
+  const gain = (good: boolean): RowOf['cells'][number] => (co ? { t: 'fx', v: [[good ? 'Bullish' : 'Bearish', good ? 'bull' : 'bear', good ? 'bull' : 'bear', [book.add(co)]]] } : { t: 'badge', v: good ? 'Supports' : 'Contradicts', mark: good ? 'supports' : 'contradicts', tone: good ? 'supports' : 'contradicts' });
   return <><Sides s={s} i={i} /><Bands rows={[
     (d.breaks.length > 0 || d.act.length > 0) && <Row cols={d.breaks.length && d.act.length ? [2, 1] : [1]}>
-      {d.breaks.length > 0 && <Panel><Head mark="warning" tone="bear" title="What would prove this idea wrong" right={d.breaks.length} /><Rows label="What would prove this idea wrong" names={none} cols={[{ name: 'What happens', w: 4 }, { name: 'By', w: 1, right: true }]} rows={[...d.breaks].map((b, n) => ({ id: `${n}`, cells: [text(b.what), { t: 'num', v: day(x, b.by) }] }))} /></Panel>}
-      {d.act.length > 0 && <Panel><Head mark="bull" tone="bull" title="What would make this idea stronger" right={d.act.length} /><Rows label="What would make this idea stronger" names={none} cols={[{ name: 'What happens', w: 1 }]} rows={d.act.map((a, n) => ({ id: `${n}`, cells: [text(a)] }))} /></Panel>}
+      {d.breaks.length > 0 && <Panel><Head mark="contradicts" tone="contradicts" title="What would prove this idea wrong" right={d.breaks.length} /><Rows label="What would prove this idea wrong" names={none} cols={[{ name: 'What happens', w: 4 }, { name: 'By', w: 1, right: true }]} rows={[...d.breaks].map((b, n) => ({ id: `${n}`, cells: [text(b.what), { t: 'num', v: day(x, b.by) }] }))} /></Panel>}
+      {d.act.length > 0 && <Panel><Head mark="supports" tone="supports" title="What would make this idea stronger" right={d.act.length} /><Rows label="What would make this idea stronger" names={none} cols={[{ name: 'What happens', w: 1 }]} rows={d.act.map((a, n) => ({ id: `${n}`, cells: [text(a)] }))} /></Panel>}
     </Row>,
     <Row cols={linksOf(x, i.key, 'dates').length ? [1, 1] : [1]}>
       <Panel id="ideas"><Head mark="topic" title="Topics and beliefs" right={near.length} /><Lines>{near.map(j => <Line key={j.i.key} icon={j.i.icon} name={j.i.name} href={go(s, j.i)} right={plural(linkCount(x, j.i.key), 'link')} />)}</Lines></Panel>
@@ -106,9 +107,9 @@ function IdeaPage({ s, i }: { s: Scope; i: Item }) {
       {d.worth && <Text mark="money" title="What the whole company costs"><p>{d.worth}</p></Text>}
       {d.leader && <Text mark="person" title="Who runs it" right={d.leader.grade}><p><b>{d.leader.name}.</b> {d.leader.why}</p></Text>}
     </Row>,
-    (d.since_then?.length ?? 0) > 0 && <Wide><Head mark="news" title="What later news did to it" right={d.since_then!.length} /><Rows label="What later news did to it" names={none} cols={[{ name: 'What happened', w: 5 }, { name: 'Effect', w: 1 }, { name: 'Day', w: 1, right: true }]} rows={d.since_then!.map((o, n) => ({ id: `${n}`, cells: [text(o.why), { t: 'badge', v: o.how === 'helps' ? 'Bullish' : 'Bearish', mark: o.how === 'helps' ? 'bull' : 'bear', tone: o.how === 'helps' ? 'bull' : 'bear' }, { t: 'num', v: day(x, o.on) }] }))} /></Wide>,
+    (d.since_then?.length ?? 0) > 0 && <Wide><Head mark="news" title="What later news did to it" right={d.since_then!.length} /><Rows label="What later news did to it" names={book.names} cols={[{ name: 'What happened', w: 4 }, { name: 'Effect', w: 1.4 }, { name: 'Day', w: 1, right: true }]} rows={d.since_then!.map((o, n) => ({ id: `${n}`, cells: [text(o.why), gain(o.how === 'helps'), { t: 'num', v: day(x, o.on) }] }))} /></Wide>,
     rest.length > 0 && <OtherFacts s={s} i={i} facts={rest} title="Also read for this idea" />,
-    said.length > 0 && <Wide id="forecasts"><Head mark="forecast" title="Forecasts by others that would change it" note="Not our view. Each one is followed until its day" right={would.length} /><Rows label="Forecasts by others that would change it" cols={[{ name: 'Forecast', w: 520 }, { name: 'If it comes true', w: 200 }, { name: 'Why', w: 456, late: true }]} rows={would.map(({ c, w }): RowOf => ({ id: c.id, href: go(s, itemAt(s, `forecast:${c.id}`)), cells: [{ t: 'text', v: c.says, day: `By ${day(x, c.by)}` }, { t: 'badge', v: w.how === 'helps' ? 'Bullish' : 'Bearish', mark: w.how === 'helps' ? 'bull' : 'bear', tone: w.how === 'helps' ? 'bull' : 'bear' }, { t: 'text', v: w.why ?? '', soft: 1 }] }))} names={book.names} /></Wide>,
+    said.length > 0 && <Wide id="forecasts"><Head mark="forecast" title="Forecasts by others that would change it" note="Not our view. Each one is followed until its day" right={would.length} /><Rows label="Forecasts by others that would change it" cols={[{ name: 'Forecast', w: 520 }, { name: 'If it comes true', w: 260 }, { name: 'Why', w: 396, late: true }]} rows={would.map(({ c, w }): RowOf => ({ id: c.id, href: go(s, itemAt(s, `forecast:${c.id}`)), cells: [{ t: 'text', v: c.says, day: `By ${day(x, c.by)}` }, gain(w.how === 'helps'), { t: 'text', v: w.why ?? '', soft: 1 }] }))} names={book.names} /></Wide>,
     ...linkBands(s, i, ['comp']),
   ]} /></>;
 }
@@ -164,14 +165,16 @@ function PersonPage({ s, i }: { s: Scope; i: Item }) {
   ]} />;
 }
 
+/** What a fact says about an idea itself comes before what it means for the stock of the idea, which has a card of its own. */
+const mainLink = (links: L[]) => links.find(l => l.group === 'supports' || l.group === 'contradicts') ?? links[0];
 /** A card for each thing one piece of news touches: what it does to it, what that is, and how much more is linked there. */
 export function Touches({ s, i }: { s: Scope; i: Item }) {
   const { x } = s, fx = x.effects.get(i.id) ?? [], list = joined(s, linksOf(x, i.key)), title = (j: (typeof list)[number]) => {
-    const e = fx.filter(o => o.on === j.i.key), l = j.links[0], up = (t: string) => t.replace(/^./, c => c.toUpperCase()), kind = j.i.word.toLowerCase();
+    const e = fx.filter(o => o.on === j.i.key), l = mainLink(j.links), up = (t: string) => t.replace(/^./, c => c.toUpperCase()), kind = j.i.word.toLowerCase();
     if (e.length && !['bull', 'bear', 'supports', 'contradicts'].includes(e[0].group)) return e.map((o, n) => (n ? lower(o.word) : o.word)).join(', ');
-    return l.group === 'bull' || l.group === 'bear' ? `${up(l.say)} this ${kind}` : l.group === 'supports' || l.group === 'contradicts' ? `${up(l.say)} this ${kind}` : l.say === 'mentions' ? `${j.i.word} mentioned` : l.to.startsWith('cause:') ? 'Cause' : `${up(l.say)} this ${kind}`;
+    return l.group === 'bull' || l.group === 'bear' ? (j.i.kind === 'idea' ? up(l.say).replace(/ in$/, '') : `${up(l.say)} this ${kind}`) : l.group === 'supports' || l.group === 'contradicts' ? `${up(l.say)} this ${kind}` : l.say === 'mentions' ? `${j.i.word} mentioned` : l.to.startsWith('cause:') ? 'Cause' : `${up(l.say)} this ${kind}`;
   };
-  return <Bands rows={share(list, 4).map((row, n) => <Row key={n} cols={row.map(() => 1)}>{row.map(j => { const g = j.links[0].group, e = fx.find(o => o.on === j.i.key), n = linkCount(x, j.i.key), at = nameOf(s, j.i); return (
+  return <Bands rows={share(list, 4).map((row, n) => <Row key={n} cols={row.map(() => 1)}>{row.map(j => { const g = mainLink(j.links).group, e = fx.find(o => o.on === j.i.key), n = linkCount(x, j.i.key), at = nameOf(s, j.i); return (
     <Panel key={j.i.key}><Head mark={e?.mark ?? (g === 'mentions' ? 'link' : GROUPS[g].mark)} tone={e?.tone ?? (g === 'mentions' ? 'link' : g)} title={title(j)} /><Card big icon={j.i.icon} name={j.i.name} about={j.i.about ?? (j.i.full !== j.i.name ? j.i.full : '')} href={at.href} foot={<><span>{plural(n, 'link')}</span><Ticks plain groups={[{ tone: 'plain', n: Math.min(n, 40) }]} /></>} /></Panel>); })}</Row>)} />;
 }
 /** The item a piece of news says the most about: the one it has an effect on, or else the one with the most links. The country it happened in comes last. */
