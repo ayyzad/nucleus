@@ -12,6 +12,9 @@ alter table research.findings
   add column amount_usd numeric,
   add column amount_is text check (amount_is in ('exact', 'up_to', 'at_least')),
   add column amount_shared boolean,
+  add column money_kind text check (money_kind in ('order', 'shares', 'loan', 'grant', 'takeover', 'investment', 'spending', 'other')),
+  add column announced text check (announced ~ '^20[0-9]{2}(-[0-9]{2}){0,2}$'),
+  add column retold boolean,
   add column about_price boolean,
   add column expected text,
   add column previous text,
@@ -21,6 +24,9 @@ comment on column research.findings.first_seen_at is 'The time of the first arti
 comment on column research.findings.amount_usd is 'amount in US dollars, at the exchange rate of the day before the news. Not always an amount of the company it names';
 comment on column research.findings.amount_is is 'up_to: a ceiling, such as a contract worth up to this much. at_least: a floor. exact: everything else, rounded numbers too';
 comment on column research.findings.amount_shared is 'Several companies share this amount, so it is not the size for any one of them';
+comment on column research.findings.money_kind is 'What the money is for. order: a customer buys. shares: new shares are sold. grant: awards and tax credits too. spending: own plans';
+comment on column research.findings.announced is 'When the deal was first announced, as the article says it: 2026, 2026-10 or 2026-10-14. Empty when it is the news itself or not said';
+comment on column research.findings.retold is 'The article only tells an older deal again. Empty when we cannot tell';
 comment on column research.findings.about_price is 'Whether it reports a share price or another market price';
 comment on column research.findings.expected is 'What was expected before, in the words of the article. Empty when the article does not say';
 comment on column research.findings.previous is 'The number before this one, in the words of the article. Empty when the article does not say';
