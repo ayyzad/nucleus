@@ -1,6 +1,6 @@
 /* The Library, and how the pages behind it stand in the same grid as the rest of the research. They keep the parts of components/layout.tsx and components/Table.tsx. */
 .x-shelf { padding: var(--sp-2) 0; } .x-shelf li { display: flex; align-items: center; gap: var(--sp-3); height: 32px; padding: 0 var(--sp-11) 0 var(--sp-4); font-size: var(--t-detail); line-height: 18px; color: var(--muted); }
-.x-shelf span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .x-shelf b { flex: none; font-weight: 400; }
+.x-shelf span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .x-shelf b { flex: none; font-weight: var(--w-text); }
 .x-kind > a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- One frame. The dotted ground shows between the blocks, so each keeps its own ---------- */
@@ -12,14 +12,14 @@
 
 /* ---------- Headings as in every other panel ---------- */
 .x-main .page :is(.section-h, .cell.flush > .cell-h) { align-items: center; align-content: center; gap: 0 var(--sp-3); min-height: 48px; padding: var(--sp-3) var(--sp-11); border-bottom: 1px solid var(--line); }
-.x-main .page :is(.section-h, .cell-h) h2 { font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; } .x-main .page :is(.section-h, .cell-h) p { font-size: var(--t-detail); line-height: 18px; max-width: none; }
+.x-main .page :is(.section-h, .cell-h) h2 { font-size: var(--t-body); font-weight: var(--w-name); line-height: var(--lh); letter-spacing: 0; } .x-main .page :is(.section-h, .cell-h) p { font-size: var(--t-detail); line-height: 18px; max-width: none; }
 .x-main .page > section > * + *, .x-main .page > .stack-y > * + *, .x-main .page > section > .stack-y > * + * { margin-top: 0; }
 .x-main .page > section > * + :is(.cells, .tw, .stack-y, div) { border-top: 0; } .x-main .page > section > :is(.cells, .stack-y, .tw) + :is(.cells, .stack-y, .tw) { border-top: 1px solid var(--line); }
-.x-main .page .stack-y > :is(h3, p) { padding: var(--sp-3) var(--sp-11) 0; font-size: var(--t-body); font-weight: 500; line-height: 20px; } .x-main .page .stack-y > p { padding-top: 0; font-size: var(--t-detail); font-weight: 400; } .x-main .page .stack-y > .tw { border-top: 1px solid var(--line); } .x-main .page .stack-y > :is(h3, p) + .tw { margin-top: var(--sp-3); } .x-main .page .stack-y > .tw + p { padding: var(--sp-3) var(--sp-11); border-top: 1px solid var(--line); }
+.x-main .page .stack-y > :is(h3, p) { padding: var(--sp-3) var(--sp-11) 0; font-size: var(--t-body); font-weight: var(--w-name); line-height: var(--lh); } .x-main .page .stack-y > p { padding-top: 0; font-size: var(--t-detail); font-weight: var(--w-text); } .x-main .page .stack-y > .tw { border-top: 1px solid var(--line); } .x-main .page .stack-y > :is(h3, p) + .tw { margin-top: var(--sp-3); } .x-main .page .stack-y > .tw + p { padding: var(--sp-3) var(--sp-11); border-top: 1px solid var(--line); }
 
 /* ---------- Boxes, lists and controls ---------- */
 .x-main .page .cells { border: 0; } .x-main .page > .cells { border: solid var(--line); border-width: 1px 0; } .x-main .page > .cells:last-child { border-bottom: 0; }
-.x-main .page .cell { background: var(--x-grid); } .x-main .page .cell:not(.flush) { padding: var(--sp-4) var(--sp-11) var(--sp-11); } .x-main .page .cell h3 { font-size: var(--t-body); font-weight: 500; line-height: 20px; letter-spacing: 0; }
+.x-main .page .cell { background: var(--x-grid); } .x-main .page .cell:not(.flush) { padding: var(--sp-4) var(--sp-11) var(--sp-11); } .x-main .page .cell h3 { font-size: var(--t-body); font-weight: var(--w-name); line-height: var(--lh); letter-spacing: 0; }
 .x-main .page .cell-h + .muted, .x-main .page .cell p { text-wrap: pretty; } .x-main .page .stat .v { font-size: var(--t-section); }
 .x-main .page .rows > li { padding: var(--sp-3) var(--sp-11); } .x-main .page .rows > li:first-child { border-top: 0; } .x-main .page .rows :is(.link, .head-l) { font-size: var(--t-body); }
 .x-main .page .filters { padding: var(--sp-3) var(--sp-11); } .x-main .page .filters :is(.inp, .btn:not(.primary)) { background: var(--x-grid); }
@@ -33,15 +33,15 @@
 
 /* ---------- Tables: the same rows as the lists. A click opens one, so there is no arrow ---------- */
 .x-main .page .tw { border: 0; background: none; } .x-main .page > div > .tw, .x-main .page > .tw { border: 0; }
-.x-main .page th { height: 40px; padding: 0 var(--sp-11); background: none; color: var(--muted); font-weight: 400; } .x-main .page td { padding: var(--sp-3) var(--sp-11); line-height: 20px; }
+.x-main .page th { height: 40px; padding: 0 var(--sp-11); background: none; color: var(--muted); font-weight: var(--w-text); } .x-main .page td { padding: var(--sp-3) var(--sp-11); line-height: var(--lh); }
 .x-main .page tr:has(> :nth-child(7)) > :is(td, th) { padding-inline: var(--sp-3); } .x-main .page tr:has(> :nth-child(7)) > :first-child { padding-left: var(--sp-11); }
-.x-main .page tr.row-group th { height: 40px; background: var(--surface-2); font-size: var(--t-body); font-weight: 500; } .x-main .page tr.row.on td, .x-main .page tr.row-more td { background: var(--surface-2); }
-.x-main .page :is(td.subj, td:first-child) > :is(.ent:first-child, .head-l) { font-size: var(--t-body); font-weight: 500; } .x-main .page td.subj { font-weight: 500; }
+.x-main .page tr.row-group th { height: 40px; background: var(--surface-2); font-size: var(--t-body); font-weight: var(--w-name); } .x-main .page tr.row.on td, .x-main .page tr.row-more td { background: var(--surface-2); }
+.x-main .page :is(td.subj, td:first-child) > :is(.ent:first-child, .head-l) { font-size: var(--t-body); font-weight: var(--w-name); } .x-main .page td.subj { font-weight: var(--w-name); }
 .x-main .page :is(th, tr.row > td).opener { width: 1px; min-width: 1px; max-width: 1px; padding: 0; overflow: hidden; } .x-main .page .opener button { opacity: 0; } .x-main .page tr:has(.opener button:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 .x-main .page tr.row:not(.on) .cites { display: flex; flex-wrap: nowrap; gap: var(--sp-1); } .x-main .page tr.row:not(.on) .cites > .src { flex: none; } .x-main .page tr.row:not(.on) .many { gap: var(--sp-8); } .x-main .page tr.row:not(.on) .many > .many-n { margin: 0; }
 .x-main .page tr.row > td:has(.x-chip, .x-fx) { padding-block: var(--sp-9); }
 .x-main .page .pager { border: 0; border-top: 1px solid var(--line); background: none; padding: var(--sp-2) var(--sp-11); }
 /* a long text beside its headings, so that it fills the frame */
 @media (min-width: 1181px) { .x-main .page > .md.report { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--sp-6); } .x-main .page > .md.report > * { grid-column: 2; } .x-main .page > .md.report > :is(h2, h3) { grid-column: 1; } .x-main .page > .md.report > :is(h2, h3) + * { margin-top: var(--sp-5); } .x-main .page > .md.report > :first-child, .x-main .page > .md.report > :first-child + * { margin-top: 0; } }
-.x-main .page .md :is(th, td):first-child { padding-left: 0; } .x-main .page .md h3 { font-size: var(--t-body); font-weight: 500; line-height: 21px; }
+.x-main .page .md :is(th, td):first-child { padding-left: 0; } .x-main .page .md h3 { font-size: var(--t-body); font-weight: var(--w-name); line-height: 21px; }
 @media (max-width: 820px) { .x-main .page tr.row-group { padding: 0; border: 0; } .x-main .page tr.row-group th { height: auto; padding: var(--sp-9) var(--sp-4); } .x-main .page .cards thead tr { padding: 0 var(--sp-1); } .x-main .page .cards thead:has(button) { border-bottom: 1px solid var(--line); } .x-main .page .cards thead th { border: 0; } .x-main .page > .md, .x-main > .page > .head { padding-inline: var(--sp-4); } .x-main .page tr.row > td:nth-child(n) { padding: 0; } .x-main .page tbody tr:not(.row-group) { padding: var(--sp-3) var(--sp-4); } }

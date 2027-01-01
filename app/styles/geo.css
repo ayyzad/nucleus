@@ -2,7 +2,7 @@
 .x-geo { height: clamp(320px, calc(100dvh - 400px), 640px); border-bottom: 1px solid var(--line); }
 .x-geo.full { position: fixed; inset: 0; z-index: 45; height: auto; border: 0; }
 .x-geo > .react-flow { position: absolute; inset: 0; }
-.x-geo .x-spot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 0; color: var(--text); font-size: var(--t-detail); line-height: 16px; font-weight: 500; }
+.x-geo .x-spot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 0; color: var(--text); font-size: var(--t-detail); line-height: 16px; font-weight: var(--w-name); }
 .x-spot i { width: 10px; height: 10px; background: var(--text); outline: 2px solid var(--x-grid); } .x-spot.near i { background: var(--x-grid); border: 1px dashed var(--text); outline: 0; width: 12px; height: 12px; }
 .pin .x-spot.many { width: auto; min-width: 24px; padding: 0 var(--sp-1); background: var(--x-grid); border: 1px solid var(--muted); } .x-geo .pin.on .pin-l { color: var(--text); } .x-geo .pin button:hover, .x-geo .pin.on button { outline: 1px solid var(--text); outline-offset: 0; }
 .x-geo-find { position: absolute; left: var(--sp-11); top: var(--sp-3); width: 240px; } .x-geo-find .pick-in { background: var(--x-grid); }

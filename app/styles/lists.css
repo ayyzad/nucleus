@@ -7,7 +7,7 @@
 .ev p { color: var(--muted); font-size: var(--t-body); overflow-wrap: anywhere; }
 .ev .up { color: var(--text); }
 /* headlines read as text until you point at them */
-:is(.ev, .signals) .link, .head-l { color: var(--text); font-size: var(--t-row); font-weight: 500; } :is(.ev, .signals) .link:hover, .head-l:hover { color: var(--accent); text-decoration: none; }
+:is(.ev, .signals) .link, .head-l { color: var(--text); font-size: var(--t-row); font-weight: var(--w-name); } :is(.ev, .signals) .link:hover, .head-l:hover { color: var(--accent); text-decoration: none; }
 .rank { grid-template-columns: minmax(0, 1fr) auto; }
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); font-size: var(--t-body); }
 .kv dt { color: var(--muted); } .kv dd { overflow-wrap: anywhere; }
