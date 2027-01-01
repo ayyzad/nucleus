@@ -14,7 +14,7 @@ import { Icon } from '@/components/ui';
 import { fmtDate } from '@/lib/format';
 import type { IconName } from '@/lib/explore/icons';
 import type { Tab } from '@/lib/explore/menu';
-import { to } from '@/lib/explore/scope';
+import { to, type ViewName } from '@/lib/explore/scope';
 import { adminNav, DESK, SHELVES, type NavItem } from '@/lib/nav';
 import { HINT } from '@/lib/updates/session';
 import { Tell } from './Belongs';
@@ -64,15 +64,18 @@ function Inside({ menu, themes, areas, briefs, industries, pages, params, childr
   const entry = (href: string, label: string, icon: IconName, p: string, more: { n?: number; kind?: string } = {}) => (
     <Link key={p} href={href} aria-current={at(p)} data-kind={more.kind} className={more.n === 0 ? 'none' : undefined}><Ico n={icon} />{label}{more.n !== undefined && <span className="n">{more.n.toLocaleString('en-US')}</span>}</Link>
   );
-  const one = (i: MenuItem) => entry(to(i.path, i.kind === 'theme' ? undefined : known?.id), i.label, i.icon, i.path, { n: i.n[i.kind === 'theme' ? '' : known?.id ?? ''] ?? 0, kind: i.kind });
+  // the menu counts one theme only while the reader stands in it. The pages of an industry light a theme but can't be read without it, so there it counts everything
+  const only = pages ? undefined : known, one = (i: MenuItem) => entry(to(i.path, i.kind === 'theme' ? undefined : only?.id), i.label, i.icon, i.path, { n: i.n[i.kind === 'theme' ? '' : only?.id ?? ''] ?? 0, kind: i.kind });
+  const free = list ? to(list.path) : path === '/network' ? to('network') : onTheme || path === '/' ? DESK : to(path.slice(1), undefined, view as ViewName);
   const brand = <Brand className="x-brand" href={DESK} />;
   const side = <>
     {brand}
     <Press className="x-find" onClick={() => { setOpen(false); setFind(true); }}><Ico n="search" />Search<kbd>/</kbd></Press>
     <nav aria-label="Main">
+      {only && <Link className="x-sole" href={free} aria-label={`Showing only ${only.name}. Show all`}><span>Showing only</span><u>Show all</u><b>{only.name}</b></Link>}
       <div>{briefs && entry(to('briefs'), 'Briefs', 'brief', 'briefs')}{menu.filter(i => i.kind !== 'forecast').map(one)}</div>
       <div>{menu.filter(i => i.kind === 'forecast').map(one)}{entry(to('library'), 'Library', 'library', 'library')}</div>
-      <div>{entry(to('network', known?.id), 'Whole map', 'map', 'network')}{industries.map(([s, name]) => <Link key={s} href={`/${s}/supply-chain`} aria-current={pages && s === slug ? 'true' : undefined}><Ico n="chain" />{name} supply chain</Link>)}{entry(to('how-it-works'), 'How This All Works', 'help', 'how-it-works')}</div>
+      <div>{entry(to('network', only?.id), 'Whole map', 'map', 'network')}{industries.map(([s, name]) => <Link key={s} href={`/${s}/supply-chain`} aria-current={pages && s === slug ? 'true' : undefined}><Ico n="chain" />{name} supply chain</Link>)}{entry(to('how-it-works'), 'How This All Works', 'help', 'how-it-works')}</div>
     </nav>
     <div className="x-menu-b">{pages && <p>Data as of {fmtDate(asOf)}</p>}{(owner || on(`${base}/admin`)) && adminNav(slug).map(i => <Link key={i.href} href={i.href} aria-current={on(i.href) ? 'page' : undefined}><Ico n="pen" />{i.label}</Link>)}<Press onClick={flipTheme}><Ico n="sun" />Dark or light</Press></div>
   </>;
