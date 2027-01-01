@@ -16,7 +16,7 @@
   /* What covers what, for things that float over the page. Inside one picture, small numbers do. */
   --z-top: 40; --z-list: 50; --z-scrim: 55; --z-menu: 60; --z-search: 100; --z-tip: 110;
   --scrim: rgba(0, 0, 0, .55);
-  /* What a colour means on the research pages, the same in the dark and in the light. Green and red only ever say good or bad for a stock. */
+  /* What a colour means on the research pages, the same in the dark and in the light. Green points to a good place to invest, red points away from one. Amber says tight or at risk, blue says more of it. */
   --x-bull: #24824d; --x-bear: #d62d1e; --x-supports: #7c4ff0; --x-contradicts: #a8368a; --x-more: #d9962c; --x-less: #0f6fb4;
   --x-supply: #56728c; --x-own: #587a66; --x-fund: #7d6c4e; --x-comp: #75648a; --x-rules: #8a6072; --x-tie: #5c6b75; --x-ideas: #4a7780; --x-on: #ffffff; --x-on-more: #140d00;
   /* CSS cannot use a constant for a screen width. The steps are 1180 (columns stack), 820 (the menu folds away) and 760 (phone). */

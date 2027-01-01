@@ -16,14 +16,14 @@ export interface Theme { id: string; name: string; about?: string; order: number
 
 export type ThingType = 'company' | 'topic' | 'person' | 'agency' | 'program' | 'law' | 'country' | 'facility';
 /** Anything the research links: a company, something the world needs, a law. */
-export interface Thing { id: string; name: string; type: ThingType; /** What sort of place it is, such as a copper mine or a city. */ kind?: string; lat?: number; lon?: number; /** Whether the point is the site itself or only near it. */ spot?: 'exact' | 'approximate'; /** Where the point was read. */ spot_src?: string; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near }
+export interface Thing { id: string; name: string; type: ThingType; /** What sort of place it is, such as a copper mine or a city. */ kind?: string; lat?: number; lon?: number; /** Whether the point is the site itself or only near it. */ spot?: 'exact' | 'approximate'; /** Where the point was read. */ spot_src?: string; ticker?: string; about?: string; /** Its own website. */ site?: string; src?: Src[]; themes?: Near; }
 export interface Tie { from: string; type: string; to: string; state: Modality; conf: Confidence; note?: string; usd?: number; start?: string; end?: string; src?: Src[] }
 /** How a link reads from each end, its colour, and where it goes in a picture of either end. */
 export interface Verb { say: string; back: string; cat: string; out: LensGroup; in: LensGroup; /** The same in the few words that fit beside a badge, from each end. */ short?: [string, string]; /** The heading over what it leads to, from each end, with {name} for the item it starts at. */ heads?: [string, string] }
 export interface World { verbs: Record<string, Verb>; things: Thing[]; ties: Tie[] }
 
 /** One checked statement. `event`: something that happened. `market`: what investors or analysts think. */
-export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean; /** A few words that make sense alone. */ title?: string; /** What is behind it, where several events share it. */ cause?: string; themes?: Near }
+export interface Fact { id: string; text: string; kind: 'fact' | 'event' | 'market'; /** The day it happened, or the day we read it. It may stop at the month. */ on: string; field?: string; about: string[]; src: Src[]; /** We worked it out ourselves from other figures. */ sum?: boolean; /** A few words that make sense alone. */ title?: string; /** What is behind it, where several events share it. */ cause?: string; themes?: Near; /** What it does to topics that have no signal of their own. Those with one keep it in `Need`. */ does?: { thing: string; way: 'presses' | 'eases'; how?: string }[] }
 
 export type Verdict = 'candidate' | 'watch' | 'rejected';
 export interface Idea {
@@ -63,7 +63,7 @@ export type Against = 'more' | 'less' | 'same' | 'cannot_tell';
 export interface View { id: string; title: string; on: string; about: string[]; ours: string; analysts: Against; price: Against; strength: string; missing?: string; would_change?: string; facts: string[] }
 export interface Market { outlooks: Outlook[]; views: View[] }
 
-export interface Due { on: string; what: string; short?: string; guess?: boolean; about: string[]; src?: Src[]; themes?: Near }
+export interface Due { on: string; what: string; short?: string; guess?: boolean; about: string[]; src?: Src[]; themes?: Near; }
 
 export interface Bet { idea?: string; group: string; name: string; ticker?: string; said: string; theme: string; on: string; from: number; now: number; currency: string; change?: number; similar?: number; index?: number; state: string }
 export interface Score {

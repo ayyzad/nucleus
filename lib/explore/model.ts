@@ -18,7 +18,7 @@ export type Group = 'bull' | 'bear' | 'supports' | 'contradicts' | 'more' | 'les
 /** One link as seen from one end: `say` reads from here to the other item, `back` from the other item to here. */
 export interface Link { to: string; say: string; back: string; group: Group; /** A heading that says exactly what this kind of link leads to. */ head?: string; note?: string; /** It ended, or it has not started. */ when?: 'past' | 'plan' }
 /** What one fact does to one item. */
-export interface Effect { on: string; word: string; mark: MarkName; group: Group }
+export interface Effect { on: string; word: string; mark: MarkName; group: Group; /** The colour of its badge. */ tone: Group }
 
 export const GROUPS: Record<Group, { /** For small counts. */ short: string; title: string; mark: MarkName | IconName }> = {
   bull: { short: 'Bullish', title: 'Bullish facts', mark: 'bull' }, bear: { short: 'Bearish', title: 'Bearish facts', mark: 'bear' },
@@ -64,6 +64,10 @@ export const siteSort = (x: Explore, i: Item): SiteSort => SITES.find(([, , fits
 export const isCity = (x: Explore, i: Item) => i.kind === 'place' && siteSort(x, i) === 'cities';
 /** How each word for an effect on a topic looks. */
 const HOW: Record<string, MarkName> = { shortage: 'shortage', progress: 'progress', 'supply risk': 'risk', 'risk up': 'risk', 'supply up': 'up', 'supply down': 'down', 'demand up': 'up', 'demand down': 'down', 'price up': 'up', 'price down': 'down', 'risk down': 'down' };
+/** Colours are read by somebody who looks for a place to invest in the thing named. Green points to it, red away from it. Amber says tight or at risk, which can be an opening or a problem, and blue that there is more of it. Who wins from an amber one is never guessed: where an idea says so, its Bullish or Bearish badge comes first. */
+const TONE: Record<string, Group> = { 'demand up': 'bull', 'price up': 'bull', 'risk down': 'bull', progress: 'bull', 'demand down': 'bear', 'price down': 'bear', shortage: 'more', 'supply down': 'more', 'supply risk': 'more', 'risk up': 'more', 'supply up': 'less' };
+/** Interest, prices in the shops and tariffs: nobody sells them, and everybody pays them. */
+const COST: Record<string, Group> = { 'price up': 'more', 'price down': 'less' };
 
 export interface Explore {
   m: DeskModel; d: Desk;
@@ -193,10 +197,11 @@ function build(m: DeskModel): Explore {
   }
 
   // ── what each fact does, and to what ──
+  const tone = (on: string, w: string) => (m.thing.get(item.get(on)!.id)?.themes?.economy === 'main' && COST[w]) || TONE[w];
   const effect = (f: string, on: string | null, word: string, mark: MarkName, group: Group) => {
     if (!on || !item.has(on) || !m.fact.has(f)) return;
     const had = effects.get(f) ?? [];
-    if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group }]);
+    if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group, tone: tone(on, word.toLowerCase()) ?? group }]);
   };
   for (const i of m.idea.values()) for (const [side, word] of [['for', 'Bullish'], ['against', 'Bearish']] as const) for (const f of i[side]) {
     const g = side === 'for' ? 'bull' as const : 'bear' as const, co = i.company ? at(i.company) : null;
@@ -206,10 +211,11 @@ function build(m: DeskModel): Explore {
   const sides = (k: string, x: { for: string[]; against: string[] }) => { for (const [side, word, g] of [['for', 'Supports', 'supports'], ['against', 'Contradicts', 'contradicts']] as const) for (const f of x[side]) { effect(f, k, word, g, g); tie(key('fact', f), k, word.toLowerCase(), side === 'for' ? 'supported by' : 'contradicted by', g, g); } };
   d.grades.forEach(g => sides(key('belief', g.id), g));
   d.calls.forEach(c => sides(key('forecast', c.id), c));
-  for (const n of d.needs) for (const e of n.events) {
+  const moves = [...d.needs.flatMap(n => n.events.map(e => ({ ...e, thing: n.thing }))), ...d.facts.flatMap(f => (f.does ?? []).map(e => ({ ...e, fact: f.id })))];
+  for (const e of moves) {
     const presses = e.way === 'presses', word = e.how?.split(',')[0].trim() || (presses ? 'More pressure' : 'Less pressure'), g = presses ? 'more' as const : 'less' as const;
-    effect(e.fact, at(n.thing), word, HOW[word.toLowerCase()] ?? g, g);
-    tie(key('fact', e.fact), at(n.thing), word.toLowerCase(), word.toLowerCase(), g, g);
+    effect(e.fact, at(e.thing), word, HOW[word.toLowerCase()] ?? g, g);
+    tie(key('fact', e.fact), at(e.thing), word.toLowerCase(), word.toLowerCase(), g, g);
   }
   d.ideas.leads.forEach(l => sides(key('lead', l.id), l));
   /** A plain mention, unless the fact already says more about the item. */
@@ -239,7 +245,7 @@ export const itemOf = (x: Explore, id: string) => [maker(x, id), ...(['idea', 'l
 /** What some facts do to an item. A fact says it about the stock of an idea, so for the idea itself the link tells. */
 export function effectOf(x: Explore, facts: string[], k: string): Effect | undefined {
   const g = facts.flatMap(f => linksOf(x, key('fact', f), 'bull', 'bear')).find(l => l.to === k)?.group as 'bull' | 'bear' | undefined;
-  return facts.flatMap(f => x.effects.get(f) ?? []).find(e => e.on === k) ?? (g && { on: k, word: GROUPS[g].short, mark: g, group: g });
+  return facts.flatMap(f => x.effects.get(f) ?? []).find(e => e.on === k) ?? (g && { on: k, word: GROUPS[g].short, mark: g, group: g, tone: g });
 }
 /** Our reading of a forecast. It weighs how near its own test is, so it is not a count of what supports it. */
 export const LOOKS = { for: 'Looks likely', against: 'Looks unlikely', mixed: 'Could go either way', early: 'Too early to tell' } as const;

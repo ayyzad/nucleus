@@ -62,11 +62,11 @@ function pick(s: Scope, book: Book, f: Fact, of: string[]): [number, number] | u
 
 const isCountry = (s: Scope, k: string) => itemAt(s, k).word === 'Country';
 type FactCol = 'fx' | 'mentions' | 'links';
-/** One fact as a row. `self` is the item whose page it is on: it is not named again. */
+/** One fact as a row. `self` is the item whose page it is on: it is not named again, unless the fact does nothing to anything else. */
 export function factRow(s: Scope, book: Book, f: Fact, { self, cols = ['fx', 'mentions', 'links'] }: { self?: string; cols?: FactCol[] } = {}): RowOf {
-  const { x } = s, k = `fact:${f.id}`, fx = (x.effects.get(f.id) ?? []).filter(e => e.on !== self);
+  const { x } = s, k = `fact:${f.id}`, every = x.effects.get(f.id) ?? [], rest = every.filter(e => e.on !== self), fx = rest.length ? rest : every;
   const groups = new Map<string, Extract<Cell, { t: 'fx' }>['v'][number]>();
-  fx.forEach(e => { const g = `${e.word}|${e.on.split(':')[0]}`, had = groups.get(g); book.add(e.on); if (had) had[3].push(e.on); else groups.set(g, [e.word, e.mark, e.group, [e.on]]); });
+  fx.forEach(e => { const g = `${e.word}|${e.on.split(':')[0]}`, had = groups.get(g); book.add(e.on); if (had) had[3].push(e.on); else groups.set(g, [e.word, e.mark, e.tone, [e.on]]); });
   const said = new Set(cols.includes('fx') ? fx.map(e => e.on) : []), ment = [...new Set((x.links.get(k) ?? []).map(l => l.to))].filter(t => t !== self && !said.has(t)).sort((a, b) => +isCountry(s, a) - +isCountry(s, b)).map(t => book.add(t));
   // a country is linked to everyone based there, so its links stand in only where there are no others
   const ends = [...new Set([...fx.map(e => e.on), ...ment])].filter(t => t !== self && !/^(cause|belief|forecast|lead):/.test(t)), near = ends.filter(t => !isCountry(s, t)), own = (near.length ? near : ends).map(t => book.links(t)).filter(t => book.names.l[t].n);
