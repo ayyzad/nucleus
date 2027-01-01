@@ -8,7 +8,7 @@ import { isFit, PAGE, pageOf, sum, type Want } from '@/lib/found/pick';
 import type { Found } from '@/lib/found/store';
 import { foundMonths } from '@/lib/live';
 import { Book, day, plural } from './build';
-import { Frame, None, Tabs, type Tab } from './Lists';
+import { choice, Frame, None, Tabs, type Tab } from './Lists';
 import { Rows, type Cell, type Col, type RowOf } from './live';
 import { Bands, Wide } from './Page';
 import { Head } from './parts';
@@ -43,13 +43,14 @@ export async function Articles({ s, q }: { s: Scope; q: Query }) {
   const href = (o: { kind?: string; when?: string; page?: number }) => { const p = new URLSearchParams(); if (self) p.set('about', self.key); if (o.kind) p.set('type', o.kind); if (o.when) p.set('when', o.when); if (o.page && o.page > 1) p.set('page', `${o.page}`); return to(`articles${p.size ? `?${p}` : ''}`, s.theme); };
   const list = speak ? speak.filter(isFit(want)).slice((page - 1) * PAGE, page * PAGE) : await pageOf(months, want, page);
   const tabs: Tab[] = [{ id: 'all', label: 'All', n: count({ ...want, kind: undefined }), href: href({ when }), on: !kind }, ...KINDS.map(([id, , label]) => ({ id, label, n: count({ ...want, kind: id }), href: href({ kind: id, when }), on: kind === id }))];
+  const parts = choice(tabs);
   // the last days one by one, then whole months
   const had = { ...want, when: undefined }, days = [...new Set((speak ? speak.map(f => f.on) : tally.map(t => t[0])))].sort().reverse().slice(0, 14), spans: [string, string][] = [...days.map((d): [string, string] => [d, day(s.x, d)]), ...months.map((m): [string, string] => [m.month, monthName(m.month)])];
   if (when && !spans.some(o => o[0] === when)) spans.unshift([when, when.length > 7 ? day(s.x, when) : monthName(when)]);
   const whens = [['', 'Any day', href({ kind })], ...spans.filter(([w]) => w === when || count({ ...had, when: w }) > 0).map(([w, name]) => [w, name, href({ kind, when: w })])] as [string, string, string][], where = themeAt(s.x, s.theme)?.name;
   return (
-    <Frame title={self ? `Articles about: ${self.name}` : `Facts from articles${where ? ` in ${where}` : ''}`} note="A program reads these out of news articles every night. They never count toward the grade of a belief" right={`Newest first, all ${all.toLocaleString('en-US')}`} back={self && { label: `Open ${self.name}`, href: go(s, self) }}
-      tabs={<><Tabs tabs={tabs.filter(t => t.n || t.on)} label="Which ones" />{whens.length > 1 && <When value={when ?? ''} options={whens} />}</>}>
+    <Frame title={`Facts from articles${where ? ` in ${where}` : ''}`} note="A program reads these out of news articles every night. They never count toward the grade of a belief" right={`Newest first, all ${all.toLocaleString('en-US')}`} only={self && { s, i: self, word: 'From articles about', says: `${plural(all, 'fact')}, read by a program. Newest first` }}
+      tabs={(parts.length > 0 || whens.length > 1) && <>{parts.length > 0 && <Tabs tabs={parts} label="Which ones" />}{whens.length > 1 && <When value={when ?? ''} options={whens} />}</>}>
       {list.length ? <FoundTable s={s} facts={list} /> : <None text="No facts from articles here yet." all={{ label: 'All facts from articles', href: to('articles') }} />}
       {pages > 1 && <nav className="x-pages" aria-label="Pages">{page > 1 ? <Link href={href({ kind, when, page: page - 1 })}>Newer</Link> : <span />}<span>Page {page.toLocaleString('en-US')} of {pages.toLocaleString('en-US')}</span>{page < pages ? <Link href={href({ kind, when, page: page + 1 })}>Older</Link> : <span />}</nav>}
     </Frame>

@@ -6,7 +6,7 @@ import { deskModel } from '@/lib/desk/model';
 import type { Desk } from '@/lib/desk/types';
 import { menu, tabs } from '@/lib/explore/menu';
 import { pointOf } from '@/components/explore/build';
-import { explore, GROUPS, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
+import { explore, GROUPS, homeOf, inTheme, LISTS, maker, said, siteSort } from '@/lib/explore/model';
 import { go, scope, to } from '@/lib/explore/scope';
 import { shelves } from '@/lib/explore/shelf';
 import { contested, count, holders, stands } from '@/lib/explore/sides';
@@ -52,6 +52,13 @@ test('an address keeps the theme and the way of looking, and drops what is not k
   assert.equal(to('ideas'), '/research/ideas'); assert.equal(to('ideas', 'ai'), '/research/ideas?theme=ai'); assert.equal(to('facts?cause=war', 'ai', 'map'), '/research/facts?cause=war&theme=ai&view=map'); assert.equal(to('themes/ai', 'nuclear'), '/research/themes/ai');
   const s = scope(x, { theme: 'nowhere', view: 'sideways' }); assert.equal(s.theme, undefined); assert.equal(s.view, 'explore');
   assert.ok(go(scope(x, { view: 'map' }), 'ideas/a').endsWith('view=map')); assert.ok(!go(scope(x, { view: 'page' }), 'ideas/a').includes('view'), 'a link on a page opens in Explore');
+});
+
+test('every item lights a theme it is in, and a cause the one most of its news is in', () => {
+  const broadOf = (id?: string) => x.themes.find(t => t.id === id)?.in ?? id;
+  for (const i of x.item.values()) { const t = homeOf(x, i); if (i.kind !== 'cause' && i.kind !== 'theme') assert.ok(t === undefined || inTheme(i, t), i.key); }
+  for (const c of x.all.cause) { const t = homeOf(x, c), news = x.all.fact.filter(f => x.m.fact.get(f.id)!.cause === c.name); assert.ok(t ? news.some(f => x.themes.some(o => inTheme(f, o.id) && broadOf(o.id) === t)) : true, c.name); }
+  assert.ok(x.all.cause.some(c => homeOf(x, c)), 'some cause has a theme');
 });
 
 test('a company goes by the name people say', () => {

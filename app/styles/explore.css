@@ -102,10 +102,10 @@
 .x-card.note > p { position: relative; overflow: visible; white-space: normal; text-wrap: pretty; font-size: var(--t-detail); line-height: 18px; min-height: 0; } .x-card.note > p::before { content: ''; position: absolute; left: -20px; top: 0; bottom: -4px; width: 1px; background: var(--line-strong); }
 
 /* ---------- Lists: which part is open, and the rest of a long one ---------- */
-.x-tabs-at { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: 0 var(--sp-11) 0 var(--sp-9); border-bottom: 1px solid var(--line); } .x-tabs-at > .x-more { margin-left: auto; }
+.x-tabs-at { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: 0 var(--sp-11) 0 var(--sp-9); border-bottom: 1px solid var(--line); } .x-title + :is(.x-tabs-at, .x-table, .x-prose) { border-top: 1px solid var(--line); }
 .x-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); } .x-tabs a { display: flex; align-items: center; gap: var(--sp-8); height: 32px; padding: 0 var(--sp-9); line-height: var(--lh); color: var(--muted); white-space: nowrap; } .x-tabs a > span { font: var(--t-detail) var(--font-mono); color: var(--faint); } .x-tabs a:hover { color: var(--text); } .x-tabs a[aria-current] { background: var(--surface-3); color: var(--text); } .x-tabs a[aria-current] > span { color: var(--muted); }
 .x-show { display: grid; place-items: center; height: 48px; border-top: 1px solid var(--line); color: var(--muted); } .x-show:hover { background: var(--surface-2); color: var(--text); }
-.x-tabs-at > .x-when { flex: none; margin-left: auto; } .x-tabs-at > .x-when + .x-more { margin-left: 0; } .x-when { height: 32px; padding: 0 var(--sp-9); background: var(--x-grid); }
+.x-tabs-at > .x-when { flex: none; margin-left: auto; } .x-when { height: 32px; padding: 0 var(--sp-9); background: var(--x-grid); }
 .x-pages { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 48px; border-top: 1px solid var(--line); color: var(--muted); } .x-pages > :first-child { justify-self: start; } .x-pages > :last-child { justify-self: end; } .x-pages a { padding: var(--sp-10) var(--sp-11); } .x-pages a:hover { color: var(--text); }
 
 /* ---------- Text, short lists of numbers, a bigger card ---------- */

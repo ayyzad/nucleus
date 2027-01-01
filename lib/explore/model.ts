@@ -262,6 +262,14 @@ export const themeAt = (x: Explore, id?: string) => (id ? x.item.get(key('theme'
 /** Whether an open theme brings a second row of themes, those of its broad theme. */
 export const second = (x: Explore, id?: string) => !!id && x.themes.some(t => t.in && (t.in === id || t.id === id));
 export const themesOf = (x: Explore, i: Item) => x.themes.filter(t => inTheme(i, t.id)).sort((a, b) => +(i.themes[b.id] === 'main') - +(i.themes[a.id] === 'main') || a.order - b.order);
+/** The theme an item belongs to most. A cause has none of its own, so it goes with most of its news. */
+export function homeOf(x: Explore, i: Item): string | undefined {
+  if (i.kind === 'theme') return i.id;
+  if (i.kind !== 'cause') return themesOf(x, i)[0]?.id;
+  const n = new Map<string, number>();
+  for (const f of x.all.fact) { const t = x.m.fact.get(f.id)?.cause === i.name && themesOf(x, f)[0]; if (t) n.set(t.in ?? t.id, (n.get(t.in ?? t.id) ?? 0) + 1); }
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
 export const linksOf = (x: Explore, k: string, ...groups: Group[]) => (x.links.get(k) ?? []).filter(l => !groups.length || groups.includes(l.group));
 export const linkCount = (x: Explore, k: string) => x.links.get(k)?.length ?? 0;
 /** Links to things with a name. Facts and dates are shown in places of their own. */
