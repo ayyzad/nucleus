@@ -4,12 +4,13 @@ import '@xyflow/react/style.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Panel, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, ViewportPortal, type Node, type NodeProps } from '@xyflow/react';
 import { Toolbar } from '@base-ui/react/toolbar';
-import { KIND_LABEL } from '@/lib/kinds';
+import { KIND_ICON, KIND_LABEL, KIND_TONE } from '@/lib/kinds';
 import { MAP, named as roomFor, pins, type Pin, type Spot } from '@/lib/places';
 import type { Kind } from '@/lib/types';
 import { useCard } from '../Card';
 import { Button, byCountry, Choose, Pick, Press, Reveal, Tip } from '../controls';
 import { useInd } from '../ctx';
+import { Ico } from '../explore/parts';
 import { Finder } from '../Finder';
 import { Bar, Stack } from '../layout';
 import { useFilters } from '../store';
@@ -32,7 +33,7 @@ function PinMark({ data: { pin, on, named, pick } }: NodeProps<PinNode>) {
     <div className={`pin${on ? ' on' : ''}`}>
       <Tip as={Press} className={one ? 'pin-1' : 'pin-n num'} data-size={pin.items.length > 14 ? 'l' : pin.items.length > 4 ? 'm' : 's'} style={one ? undefined : { ['--ring' as string]: `conic-gradient(${ring})` }}
         aria-label={one ? `${one.name}, ${pin.name}` : `${label}: ${pin.items.length} names`} text={one ? <><b>{one.name}</b><br />{pin.name}</> : <><b>{label}</b><br />{pin.items.slice(0, 5).map(i => i.short).join(', ')}{pin.items.length > 5 && ` and ${pin.items.length - 5} more`}</>} onClick={() => pick(pin)}>
-        {one ? <KindMark kind={one.kind} /> : <span>{pin.items.length}</span>}
+        {one ? <span className={`x-spot t-${KIND_TONE[one.kind]}`}><Ico n={KIND_ICON[one.kind]} /></span> : <span>{pin.items.length}</span>}
       </Tip>
       {named && <span className="pin-l">{label}</span>}
     </div>

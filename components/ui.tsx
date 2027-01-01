@@ -1,14 +1,16 @@
 'use client';
 import type { ReactNode } from 'react';
 import { human, toneOf } from '@/lib/format';
-import { KIND_LABEL } from '@/lib/kinds';
+import { iconId } from '@/lib/explore/icons';
+import { KIND_ICON, KIND_LABEL } from '@/lib/kinds';
 import type { Kind, SrcLite } from '@/lib/types';
 import { Tip } from './controls';
 import { useInd } from './ctx';
 import { Cell } from './layout';
 
 
-export const KindMark = ({ kind }: { kind: Kind }) => <span className={`k k-${kind}`} role="img" aria-label={KIND_LABEL[kind]} />;
+/** The icon of each kind, the same as on the research pages. A company nobody can buy a share of is fainter than a listed one. */
+export const KindMark = ({ kind }: { kind: Kind }) => <svg className={`k k-${kind}`} role="img" aria-label={KIND_LABEL[kind]}><use href={`#${iconId(KIND_ICON[kind])}`} /></svg>;
 
 /** A coated particle in cross-section. Marks everything in the industry's focus. */
 export function FocusMark({ label }: { label?: string }) {

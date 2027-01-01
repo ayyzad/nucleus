@@ -1,7 +1,7 @@
 /* Topic cards and the overview: chain, race, build-out. */
 /* ---------- Topics ---------- */
 .topics { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
-.topic { background: var(--surface); padding: var(--sp-4); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-3); align-content: start; }
+.topic { background: var(--x-grid); padding: var(--sp-4); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-3); align-content: start; }
 .topic:hover { background: var(--surface-2); } .topic:hover h3 { color: var(--accent); }
 .topic p { grid-column: 1; color: var(--muted); font-size: var(--t-body); }
 .topic .num { text-align: right; font-size: var(--t-body); color: var(--muted); }
@@ -15,30 +15,30 @@
 .chips .chip-set button:hover { border-color: var(--accent); color: var(--text); }
 .chips .chip-set button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--w-name); }
 .find-lg { width: 320px; max-width: 100%; margin: 0; padding: var(--sp-3) var(--sp-3); }
-.fc { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: var(--h); border: 1px solid var(--line); background: var(--surface); }
+.fc { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: var(--h); border: 1px solid var(--line); background: var(--x-grid); }
 .fc-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fc-lines path { fill: none; vector-effect: non-scaling-stroke; transition: opacity .15s; }
 .fc-col { position: relative; border-left: 1px solid var(--surface-3); padding: var(--sp-3) 6% 0 12%; }
-.fc-col:first-of-type { border-left: 0; } .fc-col::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.fc-col:first-of-type { border-left: 0; }
 /* an empty step sits under the lines, so deals that skip it still read as one line */
-.fc-col.none-here { z-index: -1; background: repeating-linear-gradient(135deg, transparent 0 11px, color-mix(in srgb, var(--line) 55%, transparent) 11px 12px); }
+.fc-col.none-here { z-index: -1; background: radial-gradient(circle, var(--line-strong) .6px, transparent .9px) 0 0 / 8px 12px, radial-gradient(circle, var(--line-strong) .6px, transparent .9px) 4px 6px / 8px 12px; } .fc-col.none-here > :is(h3, p, .fc-gap) { background: var(--x-grid); }
 .fc-col.none-here h3 { color: var(--muted); }
-.fc-col h3 { font-size: var(--t-body); font-weight: var(--w-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fc-col h3 .num { color: var(--faint); font-weight: var(--w-text); margin-right: var(--sp-2); }
+.fc-col h3::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-2); background: var(--c); } .fc-col h3 { font-size: var(--t-body); font-weight: var(--w-name); line-height: var(--lh); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fc-col h3 .num { color: var(--faint); font-weight: var(--w-text); margin-right: var(--sp-2); }
 .fc-col > p { font-size: var(--t-detail); color: var(--muted); white-space: nowrap; } .fc-col > p b { color: var(--text); font-weight: var(--w-name); }
-.fc-n { position: absolute; left: 12%; width: 76%; top: var(--y); height: 27px; transform: translateY(-50%); padding: 0 var(--sp-2); text-align: left; font-size: var(--t-detail); background: var(--bg); border: 1px solid var(--line); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--c) 45%, var(--bg)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fc-n.in { box-shadow: inset 3px 0 0 var(--c); background: var(--surface-3); border-color: var(--line-strong); color: var(--text); font-weight: var(--w-name); }
-.fc-n.lit { border-color: var(--c); box-shadow: inset 3px 0 0 var(--c); color: var(--text); }
-.fc-n.far { background: var(--bg); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); box-shadow: none; color: var(--muted); font-weight: var(--w-text); }
+.fc-n { position: absolute; left: 12%; width: 76%; top: var(--y); height: 27px; transform: translateY(-50%); padding: 0 var(--sp-2); text-align: left; font-size: var(--t-detail); background: var(--bg); border: 1px solid var(--line); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-n.in { padding: 0 var(--sp-2); background: var(--surface-2); border-color: var(--line-strong); color: var(--text); font-weight: var(--w-name); }
+.fc-n.lit { border-color: var(--c); color: var(--text); }
+.fc-n.far { background: var(--bg); border: 1px dashed var(--line-strong); color: var(--muted); font-weight: var(--w-text); }
 /* With a name picked, whatever it has nothing to do with is a faint name without a box, so a lit line runs on through it. */
-.fc-n.off { background: none; border-color: transparent; box-shadow: none; color: var(--faint); font-weight: var(--w-text); opacity: .45; transition: opacity .15s; }
+.fc-n.off { background: none; border-color: transparent; color: var(--faint); font-weight: var(--w-text); opacity: .45; transition: opacity .15s; }
 .fc-n.off:hover, .fc-n.off:focus-visible { opacity: 1; background: var(--bg); border-color: var(--line-strong); }
 .picked .fc-more { opacity: .5; } .picked .fc-more:hover, .picked .fc-more:focus-visible { opacity: 1; }
 .picked .fc-col:not(:has(.lit, [aria-pressed='true'])) > :is(h3, p) { opacity: .5; }
 .fc-n:hover { border-color: var(--text); color: var(--text); }
-.fc-n[aria-pressed='true'], .fc-n.hub { background: var(--c); border-color: var(--c); color: var(--on-accent); font-weight: var(--w-head); }
-.fc-gap { position: absolute; left: 12%; right: 6%; top: var(--y); transform: translateY(-50%); font-size: var(--t-detail); color: var(--muted); display: grid; gap: var(--sp-2); } .fc-gap b { color: var(--warn); font-weight: var(--w-name); }
+.fc-n[aria-pressed='true'], .fc-n.hub { background: var(--c); border-color: var(--c); color: var(--x-on); font-weight: var(--w-name); }
+.fc-gap { position: absolute; left: 12%; right: 6%; top: var(--y); transform: translateY(-50%); font-size: var(--t-detail); color: var(--muted); display: grid; gap: var(--sp-2); } .fc-gap b { color: var(--x-more); font-weight: var(--w-name); }
 .fc-more { position: absolute; left: 12%; bottom: 8px; font-size: var(--t-detail); color: var(--accent); }
-.strip { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line); border-top: 0; background: var(--surface-3); }
+.strip { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line); border-top: 0; background: var(--x-grid); }
 .strip > div { flex: 1 1 140px; font-size: var(--t-detail); color: var(--muted); } .strip > .about { flex: 1.5 1 220px; } .strip > .go { flex: 0 0 auto; align-self: center; display: flex; gap: var(--sp-2); }
 .strip b { display: block; font-size: var(--t-body); font-weight: var(--w-name); color: var(--text); margin: 2px 0; } .strip h2 { color: var(--text); margin: 2px 0; } .strip b a:hover { color: var(--accent); }
 .ln { width: 18px; height: 0; border-top: 3px solid var(--c, var(--muted)); display: inline-block; } .ln.bit { width: 10px; } .ln.thin { border-top-width: 1.5px; opacity: .6; } .ln.dash { border-top: 2px dashed var(--muted); }
@@ -46,7 +46,7 @@
 
 .race { width: 100%; } .race td { vertical-align: middle; } .race .when { width: 38%; min-width: 300px; padding-block: 0; }
 .lane-t { position: relative; height: 52px; background: linear-gradient(90deg, var(--surface-3) 1px, transparent 1px) 0 0 / calc(100% / var(--m)) 100%; }
-.lane-t i { position: absolute; left: 0; top: 25px; height: 2px; background: var(--accent); width: var(--x); } .lane-t i::after { content: ''; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; background: var(--accent); }
+.lane-t i { position: absolute; left: 0; top: 25px; height: 1px; background: var(--muted); width: var(--x); } .lane-t i::after { content: ''; position: absolute; right: -5px; top: -5px; width: 10px; height: 10px; background: var(--x-supply); }
 .lane-t span { position: absolute; top: 4px; font-size: var(--t-detail); white-space: nowrap; } .lane-t span.after { top: 16px; }
 .months { display: grid; grid-template-columns: repeat(var(--m), 1fr); }
 

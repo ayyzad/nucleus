@@ -20,7 +20,7 @@ export default async function SupplyChain({ params }: PageProps) {
   };
   return (
     <div className="page">
-      <Head title="Supply chain">Every entity at the step it works in, with the money, government and people around it. Click anything to trace its links.</Head>
+      <Head title="Supply chain">Who works at each step, and the money, government and people around it. Click a name to trace its links, or a number to see everyone at that step.</Head>
       <NetworkExplorer nodes={m.nodes} edges={m.edges} view="chain" height={820} />
       <Section title="Step by step" note="Confirmed means the sources confirm that the company works at this step. It does not mean the output is commercial.">
         <Table look="dense">

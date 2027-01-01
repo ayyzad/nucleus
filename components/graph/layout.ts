@@ -4,7 +4,8 @@ import type { LaneLite } from '../ctx';
 import type { GEdge, GNode } from '@/lib/types';
 
 export interface Placed { id: string; x: number; y: number; w: number; h: number }
-export interface Frame { id: string; title: string; count: number; x: number; y: number; w: number; h: number }
+/** `left` is how many of its own a frame leaves out. */
+export interface Frame { id: string; title: string; count: number; left?: number; x: number; y: number; w: number; h: number }
 /** `start: 'left'` means it reads from its left edge, so a small screen opens there instead of in the middle. */
 export interface Layout { shape: 'card' | 'dot'; placed: Placed[]; frames: Frame[]; start?: 'left' }
 
@@ -74,6 +75,39 @@ function chainAt(nodes: GNode[], lanes: LaneLite[], rows: number): Layout {
   frames.slice(start).forEach(f => { f.h = bandH; });
   return { shape: 'card', placed, frames, start: 'left' };
 }
+
+/** The size names are drawn at when a picture has room for a few of them only. */
+const READ = .85;
+/**
+ * The same steps when there are too many names to read: the most linked ones of each, at a size that stays readable in a
+ * canvas this large. Steps run left to right and on into the next row; every frame says how many it leaves out.
+ */
+export function shortLayout(nodes: GNode[], groups: { id: string; title: string; of: (n: GNode) => boolean }[], canvas: { w: number; h: number }): Layout {
+  const list = groups.map(g => ({ ...g, all: nodes.filter(n => n.type !== 'stage' && g.of(n)).sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name)) })).filter(g => g.all.length);
+  const gut = 14, w = PAD * 2 + CARD.w + gut, wide = canvas.w - 86, high = canvas.h - 40;
+  // the largest names first, and then as many of them as fit
+  const [cols, rows] = range(3, Math.max(3, list.length)).filter(c => canvas.w >= 640 || c === 3).map(c => {
+    const lines = Math.ceil(list.length / c), tall = (high / READ - (lines - 1) * gut) / lines;
+    const r = Math.max(3, Math.min(12, Math.floor((tall - HEAD - PAD + CARD.gap) / (CARD.h + CARD.gap))));
+    const scale = Math.min(READ, wide / (c * w - gut), high / (lines * (HEAD + PAD + r * (CARD.h + CARD.gap) - CARD.gap + gut) - gut));
+    return [c, r, scale * 1000 + Math.min(r, 12)] as const;
+  }).reduce((p, x) => (x[2] > p[2] ? x : p));
+  const frames: Frame[] = [], placed: Placed[] = [];
+  let y = 0;
+  for (let i = 0; i < list.length; i += cols) {
+    const line = list.slice(i, i + cols).map((g, c) => { const p = pack(g.id, g.title, g.all.slice(0, rows), c * w, y, rows); return { ...p, frame: { ...p.frame, w: w - gut, count: g.all.length, left: Math.max(0, g.all.length - rows) } }; });
+    const h = Math.max(...line.map(p => p.frame.h));
+    line.forEach(p => { frames.push({ ...p.frame, h }); placed.push(...p.placed); });
+    y += h + gut;
+  }
+  return { shape: 'card', placed, frames, start: 'left' };
+}
+export const steps = (lanes: LaneLite[]) => [...lanes.filter(l => !under(l)), ...lanes.filter(under)].map(l => ({ id: l.id, title: under(l) ? l.name : `${l.index}. ${l.name}`, of: (n: GNode) => n.lane === l.id }));
+export const sorts = (nodes: GNode[], label: (g: string) => string) => {
+  const many = new Map<string, number>();
+  nodes.forEach(n => { if (n.type !== 'stage') many.set(n.group, (many.get(n.group) ?? 0) + 1); });
+  return [...many].sort((a, b) => b[1] - a[1]).map(([id]) => ({ id, title: label(id), of: (n: GNode) => n.group === id }));
+};
 
 /** Everything sorted by what it is: miners, enrichers, funds, agencies… */
 export const groupLayout = (nodes: GNode[], label: (g: string) => string, aspect = 1.6) => largest(range(2, 10), cols => groupAt(nodes, label, cols), aspect);

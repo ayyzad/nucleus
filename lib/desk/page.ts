@@ -31,6 +31,11 @@ export const readable = cache(async (): Promise<DeskModel | null> => {
   if (h.sample || await signedIn()) return modelsAt(h).own;
   return readNeedsPassword() ? null : modelsAt(h).open;
 });
+/** The research as every visitor sees it, for pages that are kept between visits and so can't look at who is reading. */
+export const openDesk = cache(async (): Promise<DeskModel | null> => {
+  const h = await heldDesk();
+  return !h || (readNeedsPassword() && !h.sample) ? null : h.sample ? modelsAt(h).own : modelsAt(h).open;
+});
 /** Every research page starts here. Nothing loaded yet leads to the page that says how. */
 export async function desk(path = ''): Promise<DeskModel> {
   const m = await readable();

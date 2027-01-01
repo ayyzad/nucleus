@@ -41,8 +41,8 @@ export default async function DataModel({ params }: PageProps) {
         <Table><thead><HeadRow><th /><th>From the core</th><th>From the {ind.sector.toLowerCase()} layer</th></HeadRow></thead><tbody>{vocab.map(v => <Row key={v.label}><td><b>{v.label}</b></td><td className="wide" data-l="Core">{list(v.core, v.show)}</td><td className="wide" data-l="Added">{list(v.own, v.show)}</td></Row>)}</tbody></Table>
       </Section>
       <Grid as="section" cols={2}>
-        <Cell flush title="What the shapes mean"><ul className="rows">{[...kinds].filter(([k]) => k !== 'stage').map(([k, t]) => <li className="rank" key={k}><span className="ent"><KindMark kind={k} />{KIND_LABEL[k]}</span><span className="muted small">{[...t].map(([x, n]) => `${n} ${human(x).toLowerCase()}`).join(', ')}</span></li>)}</ul></Cell>
-        <Cell flush title="What the line colours mean"><ul className="rows">{ind.edgeCategories.map(x => <li key={x.id}><span className="ent"><i style={{ width: 16, height: 3, background: `var(${x.color})` }} />{x.label}</span><span className="xs muted">{x.types.filter(t => used.types.has(t)).map(relHuman).join(', ')}</span></li>)}</ul></Cell>
+        <Cell flush title="What the icons mean"><ul className="rows">{[...kinds].filter(([k]) => k !== 'stage').map(([k, t]) => <li className="rank" key={k}><span className="ent"><KindMark kind={k} />{KIND_LABEL[k]}</span><span className="muted small">{[...t].map(([x, n]) => `${n} ${human(x).toLowerCase()}`).join(', ')}</span></li>)}</ul></Cell>
+        <Cell flush title="What the line colors mean"><ul className="rows">{ind.edgeCategories.map(x => <li key={x.id}><span className="ent"><i style={{ width: 16, height: 3, background: `var(${x.color})` }} />{x.label}</span><span className="xs muted">{x.types.filter(t => used.types.has(t)).map(relHuman).join(', ')}</span></li>)}</ul></Cell>
       </Grid>
     </div>
   );

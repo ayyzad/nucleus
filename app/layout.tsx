@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: { default: SITE, template: `%s | ${SI
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 // set the saved theme and menu width before first paint
-const theme = `try{var t=localStorage.getItem('nucleus.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(localStorage.getItem('nucleus.rail')==='slim')document.documentElement.dataset.rail='slim'}catch(e){}`;
+const theme = `try{var t=localStorage.getItem('nucleus.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function Root({ children }: { children: ReactNode }) {
   return (

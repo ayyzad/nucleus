@@ -19,6 +19,10 @@ export interface FlowProps {
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   onOpen?: (id: string) => void;
+  /** The size of the canvas, when a new size should be fitted again without a new layout. */
+  canvas?: string;
+  /** Shows all of a frame that leaves some of its own out. Keep it the same function between renders. */
+  onFrame?: (id: string) => void;
   /** Entities to keep lit; everything else fades. */
   lit?: Set<string> | null;
   /** Write the link type on every line, or only on the lines named here. */
@@ -53,7 +57,7 @@ const fit = (shape: Layout['shape']) => ({ padding: { top: '20px', bottom: shape
  */
 const OVER = 5;
 
-function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, labels = false, litLabels = false, trails, minimap = false, embedded = false, bare = false, children }: FlowProps) {
+function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, onFrame, canvas, lit, labels = false, litLabels = false, trails, minimap = false, embedded = false, bare = false, children }: FlowProps) {
   const { categories, asOf } = useInd();
   const { fitView, getZoom, setViewport, setCenter, zoomIn, zoomOut } = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
@@ -69,7 +73,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
 
   const base = useMemo((): FlowNode[] => {
     return [
-      ...layout.frames.map((f): FlowNode => ({ id: f.id, type: 'frame', position: { x: f.x, y: f.y }, width: f.w, height: f.h, data: { title: f.title, count: f.count }, draggable: false, selectable: false, focusable: false, zIndex: -1 })),
+      ...layout.frames.map((f): FlowNode => ({ id: f.id, type: 'frame', position: { x: f.x, y: f.y }, width: f.w, height: f.h, data: { title: f.title, count: f.count, left: f.left, open: onFrame && (() => onFrame(f.id.slice(2))) }, draggable: false, selectable: false, focusable: false, zIndex: -1 })),
       ...layout.placed.flatMap((p): FlowNode[] => {
         const n = byId.get(p.id);
         if (!n) return [];
@@ -77,7 +81,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
         return [layout.shape === 'card' ? { ...common, type: 'card', data: { n } } : { ...common, type: 'dot', data: { n } }];
       }),
     ];
-  }, [layout, byId]);
+  }, [layout, byId, onFrame]);
 
   const [flow, setFlow, onNodesChange] = useNodesState<FlowNode>(base);
   useEffect(() => {
@@ -94,7 +98,7 @@ function Inner({ nodes, edges, layout, selected = null, onSelect, onOpen, lit, l
       setHome(getZoom());
     }); }));
     return () => cancelAnimationFrame(t);
-  }, [base, setFlow, fitView, getZoom, setViewport, setCenter, layout]);
+  }, [base, setFlow, fitView, getZoom, setViewport, setCenter, layout, canvas]);
 
   const [zoom, setZoom] = useState(1);
   const at = hover ?? selected;
