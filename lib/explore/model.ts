@@ -38,7 +38,7 @@ export const FACTS: Group[] = ['bull', 'bear', 'supports', 'contradicts', 'more'
 /** The kinds that have a list, in the order of the menu. */
 export const LISTS: { kind: Kind; path: string; label: string; icon: IconName; /** What one of them is, for the page that explains it all. */ what: string }[] = [
   { kind: 'theme', path: 'themes', label: 'Themes', icon: 'theme', what: 'A broad field that groups many topics' },
-  { kind: 'idea', path: 'ideas', label: 'Ideas', icon: 'idea', what: 'The case for one stock, with bullish and bearish facts' },
+  { kind: 'idea', path: 'ideas', label: 'Ideas', icon: 'idea', what: 'One claim and the stock that could gain from it, with facts on both sides' },
   { kind: 'belief', path: 'beliefs', label: 'Beliefs', icon: 'belief', what: 'A broad view of the future that people can share or dispute' },
   { kind: 'company', path: 'companies', label: 'Companies', icon: 'company', what: 'A business, on the stock market or private' },
   { kind: 'topic', path: 'topics', label: 'Topics', icon: 'topic', what: 'One specific thing we follow, because business depends on it' },
@@ -203,12 +203,20 @@ function build(m: DeskModel): Explore {
     const had = effects.get(f) ?? [];
     if (!had.some(e => e.on === on && e.word === word)) effects.set(f, [...had, { on, word, mark, group, tone: tone(on, word.toLowerCase()) ?? group }]);
   };
-  for (const i of m.idea.values()) for (const [side, word] of [['for', 'Bullish'], ['against', 'Bearish']] as const) for (const f of i[side]) {
-    const g = side === 'for' ? 'bull' as const : 'bear' as const, co = i.company ? at(i.company) : null;
-    effect(f, co ?? key('idea', i.id), word, g, g);
-    for (const k of [co, key('idea', i.id)]) tie(key('fact', f), k, `${word.toLowerCase()} for`, `${word.toLowerCase()} fact`, g, g);
-  }
+  // good or bad for a company is one question, whether it speaks for a claim is another, so an idea without a stock only has the second
+  const stock = (f: string, co: string | null, good: boolean, idea?: string) => {
+    if (!co || !item.has(co)) return;
+    const word = good ? 'Bullish' : 'Bearish', g = good ? 'bull' as const : 'bear' as const, fk = key('fact', f), say = `${word.toLowerCase()} for`;
+    effect(f, co, word, g, g);
+    for (const k of [co, ...(idea ? [idea] : [])]) if (!links.get(fk)?.some(l => l.to === k && l.group === g)) tie(fk, k, k === co ? say : `${say} ${item.get(co)!.name} in`, `${word.toLowerCase()} fact`, g, g);
+  };
   const sides = (k: string, x: { for: string[]; against: string[] }) => { for (const [side, word, g] of [['for', 'Supports', 'supports'], ['against', 'Contradicts', 'contradicts']] as const) for (const f of x[side]) { effect(f, k, word, g, g); tie(key('fact', f), k, word.toLowerCase(), side === 'for' ? 'supported by' : 'contradicted by', g, g); } };
+  for (const i of m.idea.values()) {
+    const k = key('idea', i.id), co = i.company ? at(i.company) : null;
+    if (co) { i.for.forEach(f => stock(f, co, true, k)); i.against.forEach(f => stock(f, co, false, k)); } else sides(k, i);
+  }
+  for (const f of d.facts) { f.bullish?.forEach(c => stock(f.id, at(c), true)); f.bearish?.forEach(c => stock(f.id, at(c), false)); }
+  for (const i of m.idea.values()) if (i.company) sides(key('idea', i.id), { for: i.supports ?? [], against: i.contradicts ?? [] });
   d.grades.forEach(g => sides(key('belief', g.id), g));
   d.calls.forEach(c => sides(key('forecast', c.id), c));
   const moves = [...d.needs.flatMap(n => n.events.map(e => ({ ...e, thing: n.thing }))), ...d.facts.flatMap(f => (f.does ?? []).map(e => ({ ...e, fact: f.id })))];
@@ -242,11 +250,13 @@ function build(m: DeskModel): Explore {
 export const maker = (x: Explore, id: string) => { const t = x.m.thing.get(id); return t ? key(OF[t.type][0], id) : ''; };
 /** The item an id without its kind stands for. No two kinds that a brief can name share an id. */
 export const itemOf = (x: Explore, id: string) => [maker(x, id), ...(['idea', 'lead', 'belief', 'forecast'] as const).map(k => key(k, id))].find(k => x.item.has(k));
-/** What some facts do to an item. A fact says it about the stock of an idea, so for the idea itself the link tells. */
+/** What some facts do to an item. For an idea that can also be what they mean for its stock, and then the badge names the stock. */
 export function effectOf(x: Explore, facts: string[], k: string): Effect | undefined {
-  const g = facts.flatMap(f => linksOf(x, key('fact', f), 'bull', 'bear')).find(l => l.to === k)?.group as 'bull' | 'bear' | undefined;
-  return facts.flatMap(f => x.effects.get(f) ?? []).find(e => e.on === k) ?? (g && { on: k, word: GROUPS[g].short, mark: g, group: g, tone: g });
+  const all = facts.flatMap(f => x.effects.get(f) ?? []), co = stockOf(x, k);
+  return all.find(e => e.on === k) ?? all.find(e => e.on === co && (e.group === 'bull' || e.group === 'bear'));
 }
+/** The company an idea bets on, or the company itself: whoever "bullish" and "bearish" speak about on its page. */
+export const stockOf = (x: Explore, k: string): string | undefined => { const c = k.startsWith('idea:') ? x.m.idea.get(k.slice(5))?.company : undefined, co = c ? key('company', c) : k.startsWith('company:') ? k : undefined; return co && x.item.has(co) ? co : undefined; };
 /** Our reading of a forecast. It weighs how near its own test is, so it is not a count of what supports it. */
 export const LOOKS = { for: 'Looks likely', against: 'Looks unlikely', mixed: 'Could go either way', early: 'Too early to tell' } as const;
 const first = (a: Theme, b: Theme) => a.order - b.order;

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { IconName, MarkName } from '@/lib/explore/icons';
-import { maker, FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, type Group, type Item, type Link as L } from '@/lib/explore/model';
+import { maker, FACTS, GROUPS, linkCount, linksOf, ORDER, seen, source, stockOf, type Group, type Item, type Link as L } from '@/lib/explore/model';
 import { go, type Scope } from '@/lib/explore/scope';
 import { count } from '@/lib/explore/sides';
 import { chips, day, factsIn, itemAt, joined, linkWord, nameOf, nextDates, plural, pointOf, pointWords, type Joined } from './build';
@@ -16,6 +16,8 @@ export const counts = (s: Scope, k: string) => ORDER.map(g => ({ g, n: linksOf(s
 /** What a group is called on the page of this item. */
 export function titleOf(s: Scope, i: Item, g: Group, links = linksOf(s.x, i.key, g)): string {
   if (i.kind === 'fact') return ({ bull: 'Bullish for', bear: 'Bearish for', supports: 'Supports', contradicts: 'Contradicts', more: 'More pressure on', less: 'Less pressure on', mentions: 'What it mentions' } as Partial<Record<Group, string>>)[g] ?? GROUPS[g].title;
+  if (g === 'bull' || g === 'bear') { const co = stockOf(s.x, i.key); return `${GROUPS[g].short} for ${co ? s.x.item.get(co)!.name : i.name}`; }
+  if (i.kind === 'idea' && (g === 'supports' || g === 'contradicts')) return `Facts that ${g === 'supports' ? 'support' : 'contradict'} the idea`;
   if (g === 'facts' && i.word === 'Country') return 'News and facts';
   if (g === 'where') return i.word === 'Country' || links.length > 1 && i.kind === 'place' ? 'Companies, offices and sites here' : 'Where it is';
   if (i.word === 'Country' && g === 'comp' && links.every(l => l.to.startsWith('person:'))) return 'People in its government';
@@ -70,8 +72,8 @@ export function Top({ s, i, side }: { s: Scope; i: Item; side?: ReactNode }) {
   const title = i.name.endsWith('…') && i.full.length <= 90 ? i.full : i.name, c = counts(s, i.key), about = i.kind === 'idea' || i.kind === 'lead' ? i.about : i.about ?? (i.full !== title ? i.full : undefined), fx = i.kind === 'fact' ? s.x.effects.get(i.id)?.[0] : undefined, point = pointOf(s, i), tick = i.ticker ? `Stock market symbol ${i.ticker}` : undefined;
   return (
     <Hero icon={i.icon} word={<><span>{i.word}</span>{i.ticker && <span className="x-tick" aria-label={tick}>{i.ticker}</span>}</>} title={title} about={about} boxes={boxesFor(s, i)} sum={linkWord(s, i.key)}
-      side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.tone} mark={fx.mark} word={fx.word} />}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
-      {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, label: GROUPS[o.g].short, n: o.n, href: `#${o.g}` }))} /></>}
+      side={<>{side}{point && <span>{pointWords(point)}</span>}{fx && <Fx tone={fx.tone} mark={fx.mark} word={fx.word}><span className="x-name"><Ico n={itemAt(s, fx.on).icon} /><span>{itemAt(s, fx.on).name}</span></span></Fx>}{chips(s, i).map(t => <Chip key={t.name} i={t} soft />)}</>}>
+      {c.length > 0 && <><div className="x-tw"><Ticks groups={c.map(o => ({ tone: o.g, n: o.n }))} /></div><Counts list={c.map(o => ({ tone: o.g, ...(i.kind !== 'fact' && (o.g === 'bull' || o.g === 'bear') ? { label: titleOf(s, i, o.g), wide: true } : { label: GROUPS[o.g].short }), n: o.n, href: `#${o.g}` }))} /></>}
     </Hero>
   );
 }
@@ -86,8 +88,8 @@ export const Hero = ({ icon, word, side, title, about, boxes, sum, mark, childre
     <div className="x-sum"><div className="x-ph"><Tile n={mark ?? 'link'} tone={mark ? undefined : 'link'} /><h2>{sum}</h2></div>{children}<Fill /></div>
   </Row>
 );
-export const Counts = ({ list }: { list: { tone?: Group; icon?: IconName | MarkName; label: string; n: number | string; href?: string }[] }) => (
-  <ul className={cx('x-counts', list.length > 4 && 'two')}>{list.map(c => <li key={c.label}>{c.icon ? <Ico n={c.icon} /> : <i className={`t-${c.tone}`} />}{c.href?.startsWith('/') ? <Link href={c.href} prefetch={false}>{c.label}</Link> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}<b>{c.n}</b></li>)}{list.length > 4 && list.length % 2 === 1 && <li className="x-fill" aria-hidden="true" />}</ul>
+export const Counts = ({ list }: { list: { tone?: Group; icon?: IconName | MarkName; label: string; n: number | string; href?: string; /** A long label, on a row of its own. Comes before the short ones. */ wide?: boolean }[] }) => (
+  <ul className={cx('x-counts', list.length > 4 && 'two')}>{list.map(c => <li key={c.label} className={list.length > 4 && c.wide ? 'wide' : undefined}>{c.icon ? <Ico n={c.icon} /> : <i className={`t-${c.tone}`} />}{c.href?.startsWith('/') ? <Link href={c.href} prefetch={false}>{c.label}</Link> : c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}<b>{c.n}</b></li>)}{list.length > 4 && list.filter(c => !c.wide).length % 2 === 1 && <li className="x-fill" aria-hidden="true" />}</ul>
 );
 
 /* ---------- Panels of links ---------- */
@@ -97,13 +99,14 @@ export function LinkCard({ s, self, j, lines }: { s: Scope; self: Item; j: Joine
   if (isDate) return <Card icon={j.i.icon} name={j.i.name} href={go(s, j.i)} date={day(s.x, j.i.on!)} lines={2} />;
   return <Card icon={j.i.icon} name={j.i.name} about={quote ? undefined : j.note ?? j.i.about} href={go(s, j.i)} lines={lines ?? 2} legs={j.links.slice(0, 3).map(l => ({ say: l.back, i: me, past: l.when === 'past' }))} />;
 }
-/** A fact in two lines, with what it mentions, its day and where it was read. */
-export function FactCard({ s, id, self }: { s: Scope; id: string; self?: string }) {
-  const { x } = s, f = x.m.fact.get(id)!, said = new Set((x.effects.get(id) ?? []).map(e => e.on)), all = [...new Set((x.links.get(`fact:${id}`) ?? []).map(l => l.to))].filter(k => k !== self), show = [...all.filter(k => !said.has(k)), ...all.filter(k => said.has(k))].filter(k => !k.startsWith('cause:'));
+/** A fact with what it is linked to. Who it is good or bad for as an investment comes first, unless the heading above already says so (`named`). */
+export function FactCard({ s, id, self, named }: { s: Scope; id: string; self?: string; named?: boolean }) {
+  const { x } = s, f = x.m.fact.get(id)!, said = new Set((x.effects.get(id) ?? []).map(e => e.on)), all = [...new Set((x.links.get(`fact:${id}`) ?? []).map(l => l.to))].filter(k => k !== self), gains = (x.effects.get(id) ?? []).filter(e => (e.group === 'bull' || e.group === 'bear') && e.on !== self && !(named && e.on === stockOf(x, self ?? ''))), show = [...all.filter(k => !said.has(k)), ...all.filter(k => said.has(k))].filter(k => !k.startsWith('cause:') && !gains.some(e => e.on === k));
   return (
     <li className="x-fact">
       <Link className="x-n" href={go(s, `facts/${id}`)} prefetch={false}>{f.text}</Link>
-      <span className="x-one">{show[0] ? <Chip i={nameOf(s, show[0])} /> : <span className="x-none">–</span>}{show.length > 1 && <span className="x-chip soft count">+{show.length - 1}</span>}</span>
+      <span className="x-one wrap">{gains.map(e => <Fx key={e.on + e.word} tone={e.tone} mark={e.mark} word={e.word}><span className="x-name"><Ico n={itemAt(s, e.on).icon} /><span>{itemAt(s, e.on).name}</span></span></Fx>)}
+        {show[0] ? <span className="x-one"><Chip i={nameOf(s, show[0])} />{show.length > 1 && <span className="x-chip soft count">+{show.length - 1}</span>}</span> : !gains.length && <span className="x-none">–</span>}</span>
       <Foot day={day(x, f.on)} read={seen(f)} src={source(f.src)} />
     </li>
   );

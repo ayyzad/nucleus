@@ -69,6 +69,15 @@ test('a fact shows what it does to a topic without a signal, and that reads from
   assert.equal(of('Risk up').tone, 'more', 'a risk can be an opening or a problem');
 });
 
+test('good for a stock and good for a claim are two things', () => {
+  const d = raw(), i = d.ideas.ideas.find(o => o.company)!, rival = d.world.things.find(o => o.type === 'company' && o.id !== i.company)!, f = d.facts.find(o => ![...i.for, ...i.against, ...i.market].includes(o.id))!;
+  i.supports = [f.id]; i.against = [f.id]; f.bullish = [rival.id];
+  const other = { ...i, id: 'without-a-stock', company: undefined, supports: undefined }; d.ideas.ideas.push(other);
+  const y = explore(deskModel(d, true)), on = (k: string) => (y.effects.get(f.id) ?? []).filter(e => e.on === k).map(e => e.word), groups = (k: string) => y.links.get(k)!.filter(l => l.to === `fact:${f.id}`).map(l => l.group);
+  assert.deepEqual(on(`company:${i.company}`), ['Bearish']); assert.deepEqual(on(`company:${rival.id}`), ['Bullish']); assert.deepEqual(on(`idea:${i.id}`), ['Supports']);
+  assert.deepEqual(groups(`idea:${i.id}`).sort(), ['bear', 'supports']); assert.deepEqual(groups('idea:without-a-stock'), ['contradicts'], 'without a stock nothing is bullish or bearish');
+});
+
 test('a company goes by the name people say', () => {
   for (const [long, short] of [['Alpha Neuro, Inc.', 'Alpha Neuro'], ['The Beta Company', 'Beta'], ['Gamma & Co., Inc.', 'Gamma'], ['Delta Corporation Ltd.', 'Delta'], ['Epsilon N.V.', 'Epsilon'], ['Zeta Energy Group Ltd', 'Zeta Energy Group'], ['Incline', 'Incline'], ['Eta plc', 'Eta'], ['Company', 'Company']]) assert.equal(said(long), short);
 });

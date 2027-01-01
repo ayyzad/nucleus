@@ -69,7 +69,7 @@ function News({ s, n }: { s: Scope; n: number }) {
 /** Ideas with how much speaks for the stock and how much against it. */
 export function IdeaTable({ s, items, wide }: { s: Scope; items: Item[]; /** Room for the links as well. */ wide?: boolean }) {
   const book = new Book(s), rows = items.map((i): RowOf => { const co = linksOf(s.x, i.key, 'comp')[0], n = (g: Group) => linksOf(s.x, i.key, g).length; return { id: i.key, href: go(s, i), cells: [
-    { t: 'name', k: book.add(i.key), about: i.about }, { t: 'chips', v: co ? [book.add(co.to)] : [] }, { t: 'mark', mark: 'bull', tone: 'bull', n: n('bull') }, { t: 'mark', mark: 'bear', tone: 'bear', n: n('bear') }, wide ? linksCell(book, i.key, /^company:/) : { t: 'num', v: linkCount(s.x, i.key) }] }; });
+    { t: 'name', k: book.add(i.key), about: i.about }, { t: 'chips', v: co ? [book.add(co.to)] : [] }, ...(co ? [{ t: 'mark' as const, mark: 'bull' as const, tone: 'bull' as const, n: n('bull') }, { t: 'mark' as const, mark: 'bear' as const, tone: 'bear' as const, n: n('bear') }] : [{ t: 'text' as const, v: '' }, { t: 'text' as const, v: '' }]), wide ? linksCell(book, i.key, /^company:/) : { t: 'num', v: linkCount(s.x, i.key) }] }; });
   return <Rows label="Ideas" cols={wide ? [{ name: 'Name', w: 400 }, { name: 'Company', w: 220 }, { name: 'Bullish', w: 90 }, { name: 'Bearish', w: 90 }, { name: 'Links', w: 376, late: true }] : [{ name: 'Name', w: 284 }, { name: 'Company', w: 208 }, { name: 'Bullish', w: 90 }, { name: 'Bearish', w: 90 }, { name: 'Links', w: 112, right: true, late: true }]} rows={rows} names={book.names} />;
 }
 function CompanyTable({ s, items }: { s: Scope; items: Item[] }) {

@@ -11,7 +11,7 @@ export const newestFirst = (s: Scope) => [...s.x.d.briefs].sort((a, b) => b.on.l
 
 /** One line, and the item it matters to most: one it speaks for or against, or else the first. */
 function Piece({ s, n }: { s: Scope; n: Note }) {
-  const all = n.on.map(id => itemOf(s.x, id)).filter(k => k !== undefined).map(k => ({ k, e: effectOf(s.x, n.facts, k) })), top = all.find(o => o.e) ?? all[0], i = top && nameOf(s, top.k);
+  const all = n.on.map(id => itemOf(s.x, id)).filter(k => k !== undefined).map(k => ({ k, e: effectOf(s.x, n.facts, k) })), top = all.find(o => o.e) ?? all[0], i = top && nameOf(s, top.e?.on ?? top.k);
   return (
     <li>
       <h3>{n.facts[0] ? <Link href={go(s, `facts/${n.facts[0]}`)} prefetch={false}>{n.title}</Link> : n.title}</h3>
